@@ -187,28 +187,26 @@ gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,
 gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Simple rectangular Roblox-style first-person arms (intentionally box-shaped).
+// Roblox-style first-person arms: chunky cuboid sleeves and solid square hands.
 const arms = new THREE.Group();
-const sleeveMat=material(0x263b50,.96), sleeveLight=material(0x385b79,.94);
-const skinMat=material(0xc98e69,.94), gloveMat=material(0x252a2e,.92);
-function armBox(x,y,z,w,h,d,mat,rz=0){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- m.position.set(x,y,z);m.rotation.z=rz;arms.add(m);return m;
+const sleeveMat = material(0x263b50, .98);
+const sleeveTop = material(0x385b79, .98);
+const handMat = material(0xc98e69, .98);
+function armBlock(x,y,z,w,h,d,mat,rz=0){
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);
+  mesh.rotation.z = rz;
+  arms.add(mesh);
+  return mesh;
 }
-// Left arm: long rectangular sleeve, square cuff, block palm and four block fingers.
-armBox(-.73,-.91,-.43,.34,.72,.34,sleeveMat,-.58);
-armBox(-.50,-.73,-.72,.30,.34,.30,sleeveLight,-.58);
-armBox(-.30,-.60,-.89,.23,.22,.24,gloveMat,-.58);
-armBox(-.18,-.56,-.96,.28,.18,.22,gloveMat,-.15);
-for(let i=0;i<4;i++) armBox(-.08+i*.065,-.66,-1.02,.055,.16,.07,skinMat,-.12);
-armBox(-.29,-.48,-.98,.07,.17,.07,skinMat,-.65);
-// Right arm: matching block sleeve and square hand around the grip.
-armBox(.87,-.94,-.38,.34,.72,.34,sleeveMat,.48);
-armBox(.69,-.76,-.66,.30,.34,.30,sleeveLight,.48);
-armBox(.52,-.62,-.82,.23,.22,.24,gloveMat,.48);
-armBox(.43,-.57,-.89,.27,.18,.22,gloveMat,.15);
-for(let i=0;i<4;i++) armBox(.33+i*.065,-.67,-.95,.055,.16,.07,skinMat,.12);
-armBox(.60,-.49,-.91,.07,.17,.07,skinMat,.65);
+// Left block arm reaching inward toward the weapon.
+armBlock(-.78,-.91,-.43,.42,.78,.42,sleeveMat,-.42);
+armBlock(-.54,-.73,-.72,.38,.48,.38,sleeveTop,-.42);
+armBlock(-.34,-.57,-.91,.34,.30,.34,handMat,-.20);
+// Right block arm, mirrored; hands are single cubes (no fingers or rounded parts).
+armBlock(.88,-.93,-.40,.42,.78,.42,sleeveMat,.42);
+armBlock(.68,-.75,-.67,.38,.48,.38,sleeveTop,.42);
+armBlock(.49,-.59,-.84,.34,.30,.34,handMat,.20);
 camera.add(arms);
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
