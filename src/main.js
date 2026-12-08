@@ -65,7 +65,6 @@ function windowFrame(x,y,z,w,h,depth=0.16){
   deco(x,y,z-.02,.12,h-.3,.12,trim);
 }
 // Ground: subtle stone paving lanes, sand shoulders and scattered slabs.
-block(0,-.2,0,100,.4,100,sand,false);
 for(let row=0;row<8;row++)for(let col=0;col<10;col++){
   const x=-22+col*4.85+(row%2)*.35,z=-18+row*5.1;
   const mat=(row+col)%3===0?tileAlt:tileMat;
@@ -93,8 +92,6 @@ for(let z=-22;z<=22;z+=6){
 // Mid lane: recognizable central passage, side walls, and layered cover.
 block(-10,1.5,0,1.1,3,13,plaster);block(10,1.5,0,1.1,3,13,plaster);
 block(0,1.15,-7,6,2.3,2.2,trim);block(0,1.15,8,6,2.3,2.2,trim);
-block(-17,1.1,-14,5,2.2,4,crateMat);block(17,1.1,-14,5,2.2,4,crateMat);
-block(-17,1.1,14,5,2.2,4,crateMat);block(17,1.1,14,5,2.2,4,crateMat);
 block(-20,2.2,0,5,4.4,1,plaster);block(20,2.2,0,5,4.4,1,plaster);
 block(-20,4.5,-7,8,.45,5,trim);block(20,4.5,7,8,.45,5,trim);
 block(-6,1.1,-20,4,2.2,3,crateMat);block(6,1.1,20,4,2.2,3,crateMat);
@@ -107,13 +104,13 @@ for(const [x,z] of [[-18,-17],[18,17]]){
   deco(x,.27,z, .16,.035,2.1,lightStone);
 }
 function detailedCrate(x,z,scale=1){
-  block(x,.65*scale,z,2.2*scale,1.3*scale,2.2*scale,woodDark);
+  block(x,.9*scale,z,3.8*scale,1.8*scale,3.0*scale,woodDark);
   for(let i=-1;i<=1;i++){
-    deco(x+i*.62*scale, .66*scale,z-1.12*scale,.16*scale,1.22*scale,.08*scale,woodLight);
-    deco(x+i*.62*scale, .66*scale,z+1.12*scale,.16*scale,1.22*scale,.08*scale,woodLight);
+    deco(x+i*1.15*scale,.9*scale,z-1.53*scale,.18*scale,1.68*scale,.08*scale,woodLight);
+    deco(x+i*1.15*scale,.9*scale,z+1.53*scale,.18*scale,1.68*scale,.08*scale,woodLight);
   }
-  deco(x,1.31*scale,z,2.25*scale,.12*scale,2.25*scale,woodLight);
-  deco(x,.66*scale,z,2.26*scale,.10*scale,.12*scale,woodLight);
+  deco(x,1.82*scale,z,3.9*scale,.14*scale,3.1*scale,woodLight);
+  deco(x,.9*scale,z,3.85*scale,.12*scale,.14*scale,woodLight);
 }
 detailedCrate(-17,-14,1);detailedCrate(17,-14,1);detailedCrate(-17,14,1);detailedCrate(17,14,1);
 // Side architecture: shallow windows, arched doorways, balconies and decorative columns.
