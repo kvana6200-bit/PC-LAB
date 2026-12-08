@@ -11,3 +11,5 @@
 #toast{top:90px;padding:8px 16px;background:#111c29d9;border:1px solid #ffffff24;border-radius:3px;letter-spacing:1px}
 .menu-card{border-radius:3px;border-top:3px solid #d5a34d;background:linear-gradient(145deg,#17232eF5,#0d151ef7)}
 .menu-card button{border-radius:2px;background:#d9a64e;color:#101820}
+
+#killFeed{position:absolute;top:88px;right:28px;width:min(330px,45vw);display:flex;flex-direction:column;gap:5px;align-items:stretch}.kill-row{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 11px;background:linear-gradient(90deg,#101820aa,#101820e8);border-right:3px solid #d5a34d;color:#eef3f6;font-size:12px;text-shadow:0 1px 3px #000;animation:feedIn .18s ease-out}.kill-row b{font-weight:800;color:#fff}.kill-weapon{font-size:16px;color:#e5b55e}.kill-row.fade{opacity:0;transform:translateX(20px);transition:.45s}@keyframes feedIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
