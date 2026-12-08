@@ -36,43 +36,53 @@ function block(x, y, z, w, h, d, mat, solid = true) {
   return mesh;
 }
 block(0, -.2, 0, 100, .4, 100, sand, false);
-// Outer walls
+// MIRAGE DUEL — компактная тренировочная арена с центральным мидом и двумя плентами
 block(0, 3, -26, 54, 6, 1, plaster); block(0, 3, 26, 54, 6, 1, plaster);
 block(-27, 3, 0, 1, 6, 52, plaster); block(27, 3, 0, 1, 6, 52, plaster);
-// Mid-lane cover and side structures
-block(-12, 1.5, 0, 1.2, 3, 17, plaster); block(12, 1.5, 0, 1.2, 3, 17, plaster);
-block(0, 1.15, -9, 7, 2.3, 2.2, trim); block(0, 1.15, 10, 7, 2.3, 2.2, trim);
-block(-19, 1.1, -12, 5, 2.2, 4, crateMat); block(19, 1.1, -12, 5, 2.2, 4, crateMat);
-block(-19, 1.1, 13, 5, 2.2, 4, crateMat); block(19, 1.1, 13, 5, 2.2, 4, crateMat);
-block(-7, .8, 19, 4, 1.6, 3, trim); block(7, .8, -19, 4, 1.6, 3, trim);
-for (let i=0;i<32;i++) {
-  const peb = new THREE.Mesh(new THREE.DodecahedronGeometry(.12 + Math.random()*.22, 0), trim);
-  peb.position.set((Math.random()-.5)*48,.04,(Math.random()-.5)*48);
+// Центральный мид, проходы и укрытия
+block(-10, 1.5, 0, 1.1, 3, 13, plaster); block(10, 1.5, 0, 1.1, 3, 13, plaster);
+block(0, 1.15, -7, 6, 2.3, 2.2, trim); block(0, 1.15, 8, 6, 2.3, 2.2, trim);
+block(-17, 1.1, -14, 5, 2.2, 4, crateMat); block(17, 1.1, -14, 5, 2.2, 4, crateMat);
+block(-17, 1.1, 14, 5, 2.2, 4, crateMat); block(17, 1.1, 14, 5, 2.2, 4, crateMat);
+// Архитектура в духе Mirage: арки, стены, балконы и ящики
+block(-20, 2.2, 0, 5, 4.4, 1, plaster); block(20, 2.2, 0, 5, 4.4, 1, plaster);
+block(-20, 4.5, -7, 8, .45, 5, trim); block(20, 4.5, 7, 8, .45, 5, trim);
+block(-6, 1.1, -20, 4, 2.2, 3, crateMat); block(6, 1.1, 20, 4, 2.2, 3, crateMat);
+block(-22, 1.2, -20, 3, 2.4, 3, trim); block(22, 1.2, 20, 3, 2.4, 3, trim);
+for (let i=0;i<18;i++) {
+  const peb = new THREE.Mesh(new THREE.DodecahedronGeometry(.12 + Math.random()*.16, 0), trim);
+  peb.position.set((Math.random()-.5)*46,.04,(Math.random()-.5)*46);
   peb.rotation.set(Math.random(),Math.random(),Math.random()); scene.add(peb);
 }
-// Distant simple skyline silhouettes
-for (let i=0;i<13;i++) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(2+Math.random()*5,3+Math.random()*8,2), plaster);
-  b.position.set(-32+i*5, b.geometry.parameters.height/2-1, -34-Math.random()*5); scene.add(b);
+for (let i=0;i<12;i++) {
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(3+Math.random()*3,5+Math.random()*5,3),plaster);
+  tower.position.set(-34+i*6,tower.geometry.parameters.height/2-1,-34);scene.add(tower);
 }
-
 const weaponDefs = {
-  1: { name:'RIFLE', mag:30, reserve:120, delay:125, damage:34, reload:1450, spread:.004 },
-  2: { name:'PISTOL', mag:12, reserve:48, delay:260, damage:48, reload:1050, spread:.0025 },
+  1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
+  2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
   3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:100, reload:0, spread:0 }
 };
-let weapon = 1, ammo = 30, reserve = 120, reloading = false, reloadToken = 0;
+let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
+const ammoPools={1:{ammo:30,reserve:90},2:{ammo:12,reserve:36}};
 const gun = new THREE.Group();
-const gunBody = material(0x252b30,.5), gunMetal = material(0x68747c,.45), gripMat = material(0x171b1e);
-function gunBox(x,y,z,w,h,d,m) {
-  const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); gun.add(o); return o;
-}
-gunBox(.34,-.28,-.72,.22,.2,.72,gunBody);
-gunBox(.34,-.17,-.37,.12,.1,.84,gunMetal);
-gunBox(.34,-.42,-.49,.14,.34,.2,gripMat);
-gunBox(.34,-.17,-1.12,.075,.075,.5,gunBody);
-gunBox(.34,-.1,-.28,.13,.06,.22,gunMetal);
+const gunBody = material(0x24292d,.48), gunMetal = material(0x68747c,.42), gripMat = material(0x171b1e), woodMat = material(0x765033);
+function gunBox(parent,x,y,z,w,h,d,m) { const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o; }
+// AK-47: отдельная стилизованная 3D-модель с деревянным цевьём и прикладом
+const akModel=new THREE.Group();
+gunBox(akModel,.34,-.28,-.72,.2,.18,.72,gunBody);gunBox(akModel,.34,-.18,-.4,.13,.09,.75,gunMetal);
+gunBox(akModel,.34,-.29,-.12,.12,.13,.34,gunMetal);gunBox(akModel,.34,-.42,-.5,.14,.32,.18,gripMat);
+gunBox(akModel,.34,-.28,-1.15,.075,.075,.65,gunBody);gunBox(akModel,.34,-.25,-.73,.19,.12,.32,woodMat);
+gunBox(akModel,.34,-.25,-.05,.08,.08,.22,gunMetal);gunBox(akModel,.34,-.17,-.95,.06,.04,.16,gunMetal);
+gun.add(akModel);
+// USP-S: компактная модель пистолета с глушителем
+const uspModel=new THREE.Group();
+gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,.09,.075,.48,gunMetal);
+gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
+gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
+uspModel.visible=false;gun.add(uspModel);
 camera.add(gun); gun.position.set(.1,-.12,0);
+let recoilKick=0,recoilSide=0,recoilRoll=0;
 const knife = new THREE.Group();
 const handle = new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.42),gripMat); handle.position.set(.32,-.32,-.65); knife.add(handle);
 const blade = new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.58),metal); blade.position.set(.32,-.26,-1.12); knife.add(blade);
@@ -101,12 +111,12 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, index };
   bots.push(bot); return bot;
 }
-const spawnPoints = [[-21,-19],[21,-19],[-21,19],[21,19],[0,-20],[0,20],[-8,4],[8,-4]];
+const spawnPoints = [[-21,-19],[21,19],[-21,19],[21,-19],[0,-20],[0,20]];
 function freeSpawn(exclude=null) {
   const options = spawnPoints.filter(([x,z]) => !exclude || Math.hypot(x-exclude.x,z-exclude.z)>9);
   return options[Math.floor(Math.random()*options.length)] || [0,18];
 }
-for(let i=0;i<6;i++){const p=freeSpawn();makeBot(i,p[0],p[1]);}
+for(let i=0;i<1;i++){const p=freeSpawn();makeBot(i,p[0],p[1]);}
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, kills=0, deaths=0, matchSeconds=300, matchActive=false, matchEnded=false;
@@ -120,12 +130,15 @@ function hudUpdate(){
   $('#ammo').textContent=weapon===3?'∞':ammo+' / '+reserve;
   $('#weaponName').textContent=weaponDefs[weapon].name;
   $('#timer').textContent=formatTime(matchSeconds);
-  $('#score').textContent=kills+' / 20';
+  $('#score').textContent=kills+' / 10';
 }
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function setWeapon(n){
-  if(!weaponDefs[n])return; weapon=n; reloading=false; reloadToken++;
-  gun.visible=n!==3; knife.visible=n===3; hudUpdate();
+  if(!weaponDefs[n])return;
+  if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
+  weapon=n;reloading=false;reloadToken++;
+  if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
+  gun.visible=n!==3;knife.visible=n===3;akModel.visible=n===1;uspModel.visible=n===2;hudUpdate();
 }
 function reload(){
   const def=weaponDefs[weapon];
@@ -133,7 +146,7 @@ function reload(){
   reloading=true;const token=++reloadToken;notify('ПЕРЕЗАРЯДКА');
   setTimeout(()=>{
     if(token!==reloadToken)return;
-    const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;reloading=false;hudUpdate();
+    const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;if(ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}reloading=false;hudUpdate();
   },def.reload);
 }
 function collides(x,z,r=.38){
@@ -152,7 +165,7 @@ function damagePlayer(amount){
 function killBot(bot){
   if(!bot.alive)return;bot.alive=false;scene.remove(bot.root);kills++;hudUpdate();
   notify('ПРОТИВНИК УСТРАНЁН');
-  if(kills>=20)endMatch(true);
+  if(kills>=10)endMatch(true);
   bot.nextRespawn=performance.now()+3000;
 }
 function clearShot(from,to){
@@ -166,6 +179,7 @@ function shoot(){
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
+  if(weapon!==3){recoilKick=Math.min(recoilKick+.075,.22);recoilSide+=(Math.random()-.5)*.035;recoilRoll+=(Math.random()-.5)*.018;}
   if(weapon===3){
     const candidates=bots.filter(b=>b.alive);
     const target=candidates.map(b=>({b,d:camera.position.distanceTo(b.root.position)})).filter(o=>o.d<2.7).sort((a,b)=>a.d-b.d)[0];
@@ -173,7 +187,7 @@ function shoot(){
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
-  ammo--;hudUpdate();
+  ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
   const spread=def.spread;
   raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
   raycaster.far=90;
@@ -187,12 +201,12 @@ function shoot(){
 }
 function startMatch(){
   kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;
-  camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');
+  camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;}
   const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
 function endMatch(won){
-  if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА! 20 ФРАГОВ':'ВРЕМЯ ВЫШЛО');
+  if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА! 10 ФРАГОВ':'ВРЕМЯ ВЫШЛО');
   setTimeout(()=>{controls.unlock();menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 $('#start').addEventListener('click',startMatch);
@@ -251,9 +265,12 @@ function animate(now){
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endMatch(false);
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
-    gun.position.y=-.12+Math.sin(now*.009)*.008;
-    gun.position.x=.1+Math.sin(now*.006)*.006;
-    if(weapon!==3 && gun.position.y < -.16) gun.position.y=-.16;
+    recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
+    recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
+    gun.position.y=-.12+Math.sin(now*.009)*.008-recoilKick*.62;
+    gun.position.z=recoilKick*.9;
+    gun.position.x=.1+Math.sin(now*.006)*.006+recoilSide;
+    gun.rotation.x=-recoilKick*1.35;gun.rotation.z=recoilRoll;
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
   }
   renderer.render(scene,camera);
