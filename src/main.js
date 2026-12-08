@@ -170,6 +170,7 @@ const weaponDefs = {
   3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:100, reload:0, spread:0 }
 };
 let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
+let mouseFireHeld=false;
 const ammoPools={1:{ammo:30,reserve:90},2:{ammo:12,reserve:36}};
 const gun = new THREE.Group();
 const gunBody=material(0x24292d,.42),gunEdge=material(0x424a4f,.48),gunMetal=material(0x778087,.38);
@@ -424,7 +425,14 @@ addEventListener('keyup',e=>{
   if(e.code==='KeyA')move.left=false;if(e.code==='KeyD')move.right=false;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')move.shift=false;
 });
-addEventListener('mousedown',e=>{if(e.button===0)shoot();});
+addEventListener('mousedown',e=>{
+  if(e.button!==0)return;
+  mouseFireHeld=true;
+  shoot();
+});
+addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;});
+addEventListener('blur',()=>{mouseFireHeld=false;});
+document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
   const living=bots.filter(b=>b.alive);
   for(const bot of bots){
@@ -512,6 +520,7 @@ function animate(now){
       velocityY-=16*dt;camera.position.y+=velocityY*dt;
       if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     }
+    if(mouseFireHeld&&weapon===1&&playerAlive)shoot();
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endRound(bots.filter(b=>b.alive&&b.team==='blue').length>bots.filter(b=>b.alive&&b.team==='red').length);
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
