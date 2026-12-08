@@ -221,22 +221,21 @@ gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunCylinder(uspModel,.34,-.21,-1.42,.055,.055,.16,gunMetal,12);
 gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Roblox-like first-person arms: visibly chunky rectangular sleeves and square hands.
-// The hands sit close to the AK foregrip and pistol grip, without fingers or rounded shapes.
+// First-person arms styled after the reference: large, plain white, angular block forearms.
 const arms=new THREE.Group();
-const sleeveMat=material(0x263b50,.98),sleeveTop=material(0x385b79,.98),handMat=material(0xc98e69,.98);
-function armBlock(x,y,z,w,h,d,mat,rz=0){
+const armWhite=material(0xf0f2f5,.98);
+const armShade=material(0xdce1e7,.98);
+function armBlock(x,y,z,w,h,d,mat,rz=0,rx=0){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  mesh.position.set(x,y,z);mesh.rotation.z=rz;arms.add(mesh);return mesh;
+  mesh.position.set(x,y,z);mesh.rotation.set(rx,0,rz);arms.add(mesh);return mesh;
 }
-// Left arm comes in from lower-left; square hand supports the forward handguard.
-armBlock(-.77,-1.02,-.30,.43,.78,.43,sleeveMat,-.48);
-armBlock(-.54,-.82,-.60,.40,.48,.40,sleeveTop,-.48);
-armBlock(-.28,-.62,-.91,.31,.29,.31,handMat,-.22);
-// Right arm comes in from lower-right; square hand sits at the grip.
-armBlock(.88,-1.03,-.28,.43,.78,.43,sleeveMat,.48);
-armBlock(.67,-.82,-.55,.40,.48,.40,sleeveTop,.48);
-armBlock(.47,-.62,-.77,.31,.29,.31,handMat,.20);
+// Left support arm: a single broad white rectangular forearm reaching toward the rifle.
+armBlock(-.34,-.88,-.83,.43,.38,1.42,armWhite,-.16,-.10);
+// Small squared-off wrist/hand tucked under the front handguard.
+armBlock(-.12,-.57,-1.03,.39,.34,.43,armShade,-.10,-.08);
+// Right trigger arm: broad white block visible beneath the receiver and extending off-screen.
+armBlock(.91,-1.00,-.47,.48,.42,1.38,armWhite,.12,.06);
+armBlock(.66,-.72,-.78,.40,.34,.45,armShade,.08,.04);
 camera.add(arms);
 
 camera.add(gun); gun.position.set(.1,-.12,0);
