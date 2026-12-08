@@ -247,18 +247,18 @@ function makeBot(index, x, z) {
 }
 // Separate Terrorist and Counter-Terrorist spawn rooms.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
-function spawnRoom(cx,cz,paint){
+function spawnRoom(cx,cz,paint,doorDir=1){
   block(cx,.12,cz,10,.12,10,paint,false);
   block(cx-5,1.8,cz,.35,3.6,10,plaster);
   block(cx+5,1.8,cz,.35,3.6,10,plaster);
-  block(cx,1.8,cz-5,10,3.6,.35,plaster);
-  block(cx-3.4,1.8,cz+5,3.2,3.6,.35,plaster);
-  block(cx+3.4,1.8,cz+5,3.2,3.6,.35,plaster);
+  block(cx,1.8,cz-doorDir*5,10,3.6,.35,plaster);
+  block(cx-3.4,1.8,cz+doorDir*5,3.2,3.6,.35,plaster);
+  block(cx+3.4,1.8,cz+doorDir*5,3.2,3.6,.35,plaster);
   deco(cx,3.65,cz,9.7,.18,9.7,lightStone);
-  for(const x of [-3.6,3.6])deco(cx+x,1.1,cz-2.6,.55,2.2,.55,trim);
+  for(const x of [-3.6,3.6])deco(cx+x,1.1,cz-doorDir*2.6,.55,2.2,.55,trim);
 }
 spawnRoom(0,-20,spawnRed);
-spawnRoom(0,20,spawnBlue);
+spawnRoom(0,20,spawnBlue,-1);
 deco(0,.22,-20,3.6,.04,1.0,cloth);
 deco(0,.22,20,3.6,.04,1.0,bluePaint);
 const ctSpawnPoints=[[-2,21],[2,21],[-2,18],[2,18]];
