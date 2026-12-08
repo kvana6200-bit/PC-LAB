@@ -340,7 +340,7 @@ function collides(x,z,r=.38){
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
-  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;
+  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
@@ -397,7 +397,7 @@ function endRound(won){
   if(won)roundsBlue++;else roundsRed++;
   hudUpdate();notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
