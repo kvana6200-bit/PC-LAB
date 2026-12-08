@@ -136,7 +136,7 @@ function collides(x,z,r=.38){
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
-  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;
+  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);camera.rotation.z=0;velocityY=0;grounded=true;health=100;recoil=0;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
@@ -181,7 +181,7 @@ function shoot(){
   recoil=Math.min(recoil+(weapon===1?.018:.012),.09);
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;
+  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;recoil=0;camera.rotation.z=0;camera.rotation.x=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;}
   const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
@@ -244,7 +244,10 @@ function animate(now){
     if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endMatch(false);
-    camera.rotation.x-=recoil;recoil*=Math.pow(.001,dt);
+    // Keep recoil as a small, bounded vertical camera kick; never allow camera roll or inversion.
+    camera.rotation.x=clamp(camera.rotation.x-recoil,-1.42,1.42);
+    camera.rotation.z=0;
+    recoil*=Math.pow(.001,dt);
     gun.position.y=-.12+Math.sin(now*.009)*.008;
     gun.position.x=.1+Math.sin(now*.006)*.006;
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
