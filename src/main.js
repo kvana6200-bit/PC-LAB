@@ -324,7 +324,7 @@ function setWeapon(n){
   if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
   weapon=n;reloading=false;reloadToken++;
   if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
-  gun.visible=n!==3;knife.visible=n===3;akModel.visible=n===1;uspModel.visible=n===2;hudUpdate();
+  gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;akModel.visible=n===1;uspModel.visible=n===2;hudUpdate();
 }
 function reload(){
   const def=weaponDefs[weapon];
@@ -348,6 +348,7 @@ function damagePlayer(amount){
   health=Math.max(0,health-amount);hudUpdate();
   if(health===0){
     deaths++;playerAlive=false;spectatorMode=true;
+    gun.visible=false;arms.visible=false;knife.visible=false;
     spectatorBot=bots.find(b=>b.alive&&b.team==='blue')||null;
     notify('ВЫ УБИТЫ — РЕЖИМ НАБЛЮДАТЕЛЯ');
     hudUpdate();
@@ -391,7 +392,7 @@ function shoot(){
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
   const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
@@ -401,7 +402,7 @@ function endRound(won){
   if(won)roundsBlue++;else roundsRed++;
   hudUpdate();notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
