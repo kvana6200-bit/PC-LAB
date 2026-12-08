@@ -14,6 +14,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 const controls = new PointerLockControls(camera, renderer.domElement);
+// Keep the player looking forward: prevent near-vertical pitch that makes the map appear sideways.
+controls.minPolarAngle = Math.PI / 2 - 1.05;
+controls.maxPolarAngle = Math.PI / 2 + 1.05;
 scene.add(camera);
 
 scene.add(new THREE.HemisphereLight(0xe4eff4, 0x806344, 2.0));
@@ -105,7 +108,7 @@ for(let i=0;i<6;i++){const p=freeSpawn();makeBot(i,p[0],p[1]);}
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, kills=0, deaths=0, matchSeconds=300, matchActive=false, matchEnded=false;
-let velocityY=0, grounded=true, lastShot=0, recoil=0, playerInvulnerableUntil=0;
+let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 const move={forward:false,back:false,left:false,right:false,shift:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let toastTimer=0;
@@ -136,7 +139,7 @@ function collides(x,z,r=.38){
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
-  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);camera.rotation.z=0;velocityY=0;grounded=true;health=100;recoil=0;
+  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);camera.rotation.z=0;velocityY=0;grounded=true;health=100;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
@@ -178,10 +181,11 @@ function shoot(){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){bot.hp-=def.damage;if(bot.hp<=0)killBot(bot);else notify('ПОПАДАНИЕ');}
   }
-  recoil=Math.min(recoil+(weapon===1?.018:.012),.09);
+  // A single small camera kick per shot; do not integrate recoil every animation frame.
+  camera.rotation.x=clamp(camera.rotation.x-(weapon===1?.035:.022),-1.05,1.05);
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;recoil=0;camera.rotation.z=0;camera.rotation.x=0;
+  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;camera.rotation.z=0;camera.rotation.x=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;}
   const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
@@ -244,10 +248,8 @@ function animate(now){
     if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endMatch(false);
-    // Keep recoil as a small, bounded vertical camera kick; never allow camera roll or inversion.
-    camera.rotation.x=clamp(camera.rotation.x-recoil,-1.42,1.42);
+    // Never allow camera roll. Pitch limits are enforced by PointerLockControls.
     camera.rotation.z=0;
-    recoil*=Math.pow(.001,dt);
     gun.position.y=-.12+Math.sin(now*.009)*.008;
     gun.position.x=.1+Math.sin(now*.006)*.006;
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
