@@ -305,6 +305,7 @@ for(let i=0;i<7;i++){const team=i<3?'blue':'red',p=chooseSpawn(team);const bot=m
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
+let playerAlive=true, spectatorMode=false, spectatorBot=null;
 const move={forward:false,back:false,left:false,right:false,shift:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let toastTimer=0;
@@ -343,16 +344,20 @@ function respawnPlayer(){
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
-  if(performance.now()<playerInvulnerableUntil||!matchActive)return;
+  if(!playerAlive||performance.now()<playerInvulnerableUntil||!matchActive)return;
   health=Math.max(0,health-amount);hudUpdate();
-  if(health===0){deaths++;hudUpdate();endRound(false);}
+  if(health===0){
+    deaths++;playerAlive=false;spectatorMode=true;
+    spectatorBot=bots.find(b=>b.alive&&b.team==='blue')||null;
+    notify('ВЫ УБИТЫ — РЕЖИМ НАБЛЮДАТЕЛЯ');
+    hudUpdate();
+  }
 }
 function killBot(bot){
   if(!bot.alive)return;bot.alive=false;scene.remove(bot.root);kills++;hudUpdate();
   addKillFeed('ВЫ',weaponDefs[weapon]?.name||'AK-47');
   notify('ПРОТИВНИК УСТРАНЁН');
-  if(kills>=4)endRound(true);
-  bot.nextRespawn=performance.now()+3000;
+  bot.nextRespawn=Infinity;
 }
 function clearShot(from,to){
   const dir=new THREE.Vector3().subVectors(to,from);const distance=dir.length();dir.normalize();
@@ -361,7 +366,7 @@ function clearShot(from,to){
   return hits.length===0;
 }
 function shoot(){
-  if(!controls.isLocked||!matchActive||matchEnded)return;
+  if(!controls.isLocked||!matchActive||matchEnded||!playerAlive)return;
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
@@ -386,7 +391,7 @@ function shoot(){
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
   const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
@@ -396,7 +401,7 @@ function endRound(won){
   if(won)roundsBlue++;else roundsRed++;
   hudUpdate();notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;playerAlive=true;spectatorMode=false;spectatorBot=null;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -422,19 +427,19 @@ addEventListener('mousedown',e=>{if(e.button===0)shoot();});
 function updateBots(dt,now){
   const living=bots.filter(b=>b.alive);
   for(const bot of bots){
-    if(!bot.alive){
-      if(now>bot.nextRespawn&&!matchEnded){
-        const p=chooseSpawn(bot.team,{x:camera.position.x,z:camera.position.z});
-        bot.root.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;
-        scene.add(bot.root);bot.nextShot=now+900;bot.nextThink=0;
-      }
-      continue;
-    }
+    if(!bot.alive)continue;
     const pos=bot.root.position;
     let target=null,dist=Infinity;
     if(bot.team==='red'){
-      target={position:camera.position,isPlayer:true};
-      dist=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
+      if(playerAlive){
+        target={position:camera.position,isPlayer:true};
+        dist=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
+      }
+      for(const ally of living){
+        if(!ally.alive||ally.team!=='blue')continue;
+        const d=Math.hypot(ally.root.position.x-pos.x,ally.root.position.z-pos.z);
+        if(d<dist){dist=d;target={position:ally.root.position,bot:ally};}
+      }
     }else{
       // CT teammates hunt only red-team bots; never treat the player as an enemy or follow target.
       for(const enemy of living){
@@ -471,10 +476,23 @@ function updateBots(dt,now){
       if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
       else if(target.bot&&target.bot.alive){
         target.bot.hp-=12;
-        if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=now+3500;}
+        if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;}
       }
     }
   }
+  // A dead player spectates a surviving CT teammate until the round is decided.
+  if(spectatorMode){
+    if(!spectatorBot||!spectatorBot.alive)spectatorBot=bots.find(b=>b.alive&&b.team==='blue')||null;
+    if(spectatorBot){
+      const p=spectatorBot.root.position, a=spectatorBot.root.rotation.y;
+      camera.position.set(p.x-Math.sin(a)*3.2,2.25,p.z-Math.cos(a)*3.2);
+      camera.lookAt(p.x,1.35,p.z);
+    }
+  }
+  const blueAlive=bots.some(b=>b.alive&&b.team==='blue');
+  const redAlive=bots.some(b=>b.alive&&b.team==='red');
+  if(!redAlive)endRound(true);
+  else if(!blueAlive&&!playerAlive)endRound(false);
 }
 let previous=performance.now(),hudClock=0;
 function animate(now){
@@ -484,15 +502,17 @@ function animate(now){
     const speed=(move.shift?7.2:4.8)*dt;
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
     const len=Math.hypot(forward,side)||1;
-    const oldX=camera.position.x,oldZ=camera.position.z;
-    if(forward)controls.moveForward(forward/len*speed);
-    if(side)controls.moveRight(side/len*speed);
-    if(collides(camera.position.x,oldZ))camera.position.x=oldX;
-    if(collides(camera.position.x,camera.position.z))camera.position.z=oldZ;
-    velocityY-=16*dt;camera.position.y+=velocityY*dt;
-    if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
+    if(playerAlive){
+      const oldX=camera.position.x,oldZ=camera.position.z;
+      if(forward)controls.moveForward(forward/len*speed);
+      if(side)controls.moveRight(side/len*speed);
+      if(collides(camera.position.x,oldZ))camera.position.x=oldX;
+      if(collides(camera.position.x,camera.position.z))camera.position.z=oldZ;
+      velocityY-=16*dt;camera.position.y+=velocityY*dt;
+      if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
+    }
     updateBots(dt,now);matchSeconds-=dt;
-    if(matchSeconds<=0)endRound(kills>=2);
+    if(matchSeconds<=0)endRound(bots.filter(b=>b.alive&&b.team==='blue').length>bots.filter(b=>b.alive&&b.team==='red').length);
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
