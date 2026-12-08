@@ -9,16 +9,16 @@
 <body>
 <div id="menu" class="overlay"><div class="menu-card">
 <div class="eyebrow">TACTICAL FPS · WEB EDITION</div><h1>COUNTER STRIKE<br><span>REBORN</span></h1>
-<p id="menuText">MIRAGE DUEL · 1 НА 1 · 5 минут · Побеждает первый, кто наберёт 10 фрагов.</p>
-<button id="start">НАЧАТЬ ДУЭЛЬ</button>
+<p id="menuText">СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ · 4 НА 4 · ДО 13 ПОБЕДНЫХ РАУНДОВ.</p>
+<button id="start">НАЧАТЬ МАТЧ</button>
 <div class="controls">WASD — движение · SHIFT — бег · SPACE — прыжок · мышь — обзор<br>ЛКМ — стрелять / удар · R — перезарядка · 1/2/3 — оружие · ESC — пауза</div>
 <small>Three.js · 3D Mirage Duel · версия 0.3</small>
 </div></div>
 <div id="hud">
-<div class="topline"><span>REBORN <b>MIRAGE DUEL · 1v1</b></span><span id="timer">05:00</span><span>ФРАГИ <b id="score">0 / 10</b></span></div>
+<div class="topline"><span class="brand">REBORN <b>COMPETITIVE</b></span><span class="round-info"><b id="round">РАУНД 1 / 24</b><br><span id="timer">01:40</span></span><span class="team-score"><b id="score">0 : 0</b><small>BLUE&nbsp;&nbsp;&nbsp; RED</small></span></div>
 <div class="crosshair">+</div>
 <div class="bottom">
-<div class="stat"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div>
+<div class="stat health"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div><div class="stat"><small>БРОНЯ</small><strong>100</strong></div>
 <div class="stat"><small>УБИЙСТВА</small><strong id="kills">0</strong></div>
 <div class="stat"><small>СМЕРТИ</small><strong id="deaths">0</strong></div>
 <div class="weapon"><small id="weaponName">AK-47</small><strong id="ammo">30 / 90</strong></div>
