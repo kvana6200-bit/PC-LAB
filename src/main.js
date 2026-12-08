@@ -81,36 +81,39 @@ gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,
 gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Руки от первого лица: открытые предплечья и тёмные тактические перчатки
+// Roblox-inspired first-person arms: blocky R6-like forearms, hands and shirt cuffs
 const arms = new THREE.Group();
-const skinMat = material(0xa87555, .92);
-const gloveMat = material(0x202326, .88);
-const gloveEdge = material(0x41484b, .8);
-function armSegment(a,b,r1,r2,mat) {
-  const start=new THREE.Vector3(...a), end=new THREE.Vector3(...b);
-  const delta=new THREE.Vector3().subVectors(end,start);
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,delta.length(),9),mat);
-  mesh.position.copy(start).add(end).multiplyScalar(.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
-  arms.add(mesh); return mesh;
+const skinMat = material(0xd69a70, .95);
+const sleeveMat = material(0xe8edf2, .98);
+const sleeveBlue = material(0x4b82b7, .9);
+const gloveMat = material(0x252a30, .9);
+function armBlockBetween(start,end,width,depth,mat) {
+  const p1=new THREE.Vector3(...start),p2=new THREE.Vector3(...end);
+  const direction=new THREE.Vector3().subVectors(p2,p1);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,direction.length(),depth),mat);
+  mesh.position.copy(p1).add(p2).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  arms.add(mesh);return mesh;
 }
-function armHand(x,y,z,sx,sy,sz,mat) {
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat);
-  mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);arms.add(mesh);return mesh;
+function armCube(x,y,z,w,h,d,mat) {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);arms.add(mesh);return mesh;
 }
-// Левая рука поддерживает цевьё автомата
-armSegment([-.82,-.91,-.28],[-.12,-.53,-.82],.155,.105,skinMat);
-armSegment([-.12,-.53,-.82],[.19,-.39,-.98],.11,.085,skinMat);
-armHand(.12,-.39,-.98,.17,.105,.13,gloveMat);
-armHand(.22,-.34,-.88,.12,.075,.19,gloveEdge);
-// Правая рука держит рукоять
-armSegment([.91,-.94,-.25],[.64,-.57,-.62],.16,.11,skinMat);
-armSegment([.64,-.57,-.62],[.43,-.46,-.72],.11,.085,skinMat);
-armHand(.39,-.43,-.66,.14,.12,.16,gloveMat);
-armHand(.35,-.49,-.57,.105,.12,.105,gloveEdge);
-// Манжеты перчаток и несколько накладок для объёма
-armSegment([-.18,-.52,-.81],[-.08,-.47,-.88],.115,.11,gloveMat);
-armSegment([.62,-.59,-.61],[.55,-.54,-.68],.12,.115,gloveMat);
+// Left arm: white/blue blocky sleeve at the bottom, exposed square forearm and hand on the rifle.
+armBlockBetween([-.91,-1.12,-.12],[-.18,-.59,-.84],.29,.29,sleeveMat);
+armBlockBetween([-.91,-1.12,-.12],[-.72,-.98,-.31],.31,.31,sleeveBlue);
+armBlockBetween([-.18,-.59,-.84],[.12,-.39,-1.02],.235,.235,skinMat);
+armCube(.17,-.37,-1.02,.25,.16,.22,skinMat);
+armCube(.19,-.34,-.91,.16,.12,.12,gloveMat);
+// Right arm: partly visible beneath the rifle, matching the same blocky avatar style.
+armBlockBetween([.98,-1.13,-.08],[.68,-.72,-.57],.3,.3,sleeveMat);
+armBlockBetween([.98,-1.13,-.08],[.88,-1.00,-.24],.315,.315,sleeveBlue);
+armBlockBetween([.68,-.72,-.57],[.46,-.49,-.77],.23,.23,skinMat);
+armCube(.43,-.46,-.76,.23,.17,.22,skinMat);
+armCube(.4,-.44,-.67,.16,.13,.12,gloveMat);
+// Square cuffs and simple block fingers give the arms a Roblox-like silhouette.
+armCube(-.18,-.59,-.84,.27,.12,.27,sleeveMat);
+armCube(.68,-.72,-.57,.29,.12,.29,sleeveMat);
 camera.add(arms);
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
