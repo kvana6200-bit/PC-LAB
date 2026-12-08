@@ -172,42 +172,73 @@ const weaponDefs = {
 let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
 const ammoPools={1:{ammo:30,reserve:90},2:{ammo:12,reserve:36}};
 const gun = new THREE.Group();
-const gunBody = material(0x24292d,.48), gunMetal = material(0x68747c,.42), gripMat = material(0x171b1e), woodMat = material(0x765033);
-function gunBox(parent,x,y,z,w,h,d,m) { const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o; }
-// AK-47: отдельная стилизованная 3D-модель с деревянным цевьём и прикладом
-const akModel=new THREE.Group();
-gunBox(akModel,.34,-.28,-.72,.2,.18,.72,gunBody);gunBox(akModel,.34,-.18,-.4,.13,.09,.75,gunMetal);
-gunBox(akModel,.34,-.29,-.12,.12,.13,.34,gunMetal);gunBox(akModel,.34,-.42,-.5,.14,.32,.18,gripMat);
-gunBox(akModel,.34,-.28,-1.15,.075,.075,.65,gunBody);gunBox(akModel,.34,-.25,-.73,.19,.12,.32,woodMat);
-gunBox(akModel,.34,-.25,-.05,.08,.08,.22,gunMetal);gunBox(akModel,.34,-.17,-.95,.06,.04,.16,gunMetal);
-gun.add(akModel);
-// USP-S: компактная модель пистолета с глушителем
-const uspModel=new THREE.Group();
-gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,.09,.075,.48,gunMetal);
-gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
-gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
-uspModel.visible=false;gun.add(uspModel);
-// Roblox-style first-person arms: chunky cuboid sleeves and solid square hands.
-const arms = new THREE.Group();
-const sleeveMat = material(0x263b50, .98);
-const sleeveTop = material(0x385b79, .98);
-const handMat = material(0xc98e69, .98);
-function armBlock(x,y,z,w,h,d,mat,rz=0){
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  mesh.position.set(x,y,z);
-  mesh.rotation.z = rz;
-  arms.add(mesh);
-  return mesh;
+const gunBody=material(0x24292d,.42),gunEdge=material(0x424a4f,.48),gunMetal=material(0x778087,.38);
+const gripMat=material(0x171b1e),woodMat=material(0x80552f),woodHi=material(0xa07143);
+function gunBox(parent,x,y,z,w,h,d,m,rz=0){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;parent.add(o);return o;
 }
-// Left block arm reaching inward toward the weapon.
-armBlock(-.78,-.91,-.43,.42,.78,.42,sleeveMat,-.42);
-armBlock(-.54,-.73,-.72,.38,.48,.38,sleeveTop,-.42);
-armBlock(-.34,-.57,-.91,.34,.30,.34,handMat,-.20);
-// Right block arm, mirrored; hands are single cubes (no fingers or rounded parts).
-armBlock(.88,-.93,-.40,.42,.78,.42,sleeveMat,.42);
-armBlock(.68,-.75,-.67,.38,.48,.38,sleeveTop,.42);
-armBlock(.49,-.59,-.84,.34,.30,.34,handMat,.20);
+function gunCylinder(parent,x,y,z,r1,r2,len,mat,radial=10){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,radial),mat);
+  o.position.set(x,y,z);o.rotation.x=Math.PI/2;parent.add(o);return o;
+}
+// Detailed low-poly AK silhouette: wooden stock/handguard, receiver, magazine,
+// barrel, muzzle, front/rear sights and readable top cover.
+const akModel=new THREE.Group();
+// Wooden shoulder stock, extending toward the player.
+gunBox(akModel,.34,-.29,-.12,.19,.20,.48,woodMat,-.04);
+gunBox(akModel,.34,-.29,.10,.21,.23,.12,woodHi,-.04);
+// Receiver and dust cover.
+gunBox(akModel,.34,-.27,-.55,.22,.23,.58,gunBody);
+gunBox(akModel,.34,-.145,-.57,.20,.055,.52,gunEdge);
+gunBox(akModel,.34,-.39,-.55,.18,.045,.50,gunEdge);
+// Barrel and muzzle, aligned down the view direction.
+gunCylinder(akModel,.34,-.255,-1.03,.047,.047,.48,gunMetal,12);
+gunCylinder(akModel,.34,-.255,-1.31,.062,.047,.12,gunBody,12);
+gunCylinder(akModel,.34,-.255,-1.39,.047,.047,.06,gunMetal,12);
+// Wooden handguard around the forward receiver.
+gunBox(akModel,.34,-.27,-.91,.24,.20,.34,woodMat);
+gunBox(akModel,.34,-.17,-.91,.22,.035,.30,woodHi);
+// Slanted magazine and pistol grip.
+gunBox(akModel,.34,-.49,-.55,.15,.31,.19,gunBody,-.13);
+gunBox(akModel,.34,-.51,-.55,.12,.25,.20,gunEdge,-.13);
+gunBox(akModel,.34,-.43,-.34,.14,.29,.16,gripMat,-.18);
+// Front sight block, front post and rear sight.
+gunBox(akModel,.34,-.16,-1.13,.13,.13,.10,gunBody);
+gunBox(akModel,.34,-.075,-1.13,.035,.09,.035,gunMetal);
+gunBox(akModel,.34,-.14,-.38,.14,.09,.10,gunBody);
+gunBox(akModel,.34,-.075,-.38,.08,.035,.07,gunMetal);
+// Small receiver details.
+gunBox(akModel,.22,-.28,-.58,.025,.11,.28,gunEdge);
+gunBox(akModel,.46,-.28,-.58,.025,.11,.28,gunEdge);
+gunBox(akModel,.34,-.20,-.73,.045,.035,.08,gunMetal);
+gun.add(akModel);
+// USP-S: compact sidearm with separate suppressor.
+const uspModel=new THREE.Group();
+gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);
+gunBox(uspModel,.34,-.22,-.92,.09,.075,.48,gunMetal);
+gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);
+gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
+gunCylinder(uspModel,.34,-.21,-1.42,.055,.055,.16,gunMetal,12);
+gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
+uspModel.visible=false;gun.add(uspModel);
+// Roblox-like first-person arms: visibly chunky rectangular sleeves and square hands.
+// The hands sit close to the AK foregrip and pistol grip, without fingers or rounded shapes.
+const arms=new THREE.Group();
+const sleeveMat=material(0x263b50,.98),sleeveTop=material(0x385b79,.98),handMat=material(0xc98e69,.98);
+function armBlock(x,y,z,w,h,d,mat,rz=0){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);mesh.rotation.z=rz;arms.add(mesh);return mesh;
+}
+// Left arm comes in from lower-left; square hand supports the forward handguard.
+armBlock(-.77,-1.02,-.30,.43,.78,.43,sleeveMat,-.48);
+armBlock(-.54,-.82,-.60,.40,.48,.40,sleeveTop,-.48);
+armBlock(-.28,-.62,-.91,.31,.29,.31,handMat,-.22);
+// Right arm comes in from lower-right; square hand sits at the grip.
+armBlock(.88,-1.03,-.28,.43,.78,.43,sleeveMat,.48);
+armBlock(.67,-.82,-.55,.40,.48,.40,sleeveTop,.48);
+armBlock(.47,-.62,-.77,.31,.29,.31,handMat,.20);
 camera.add(arms);
+
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
 const knife = new THREE.Group();
