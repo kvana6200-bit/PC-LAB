@@ -81,12 +81,15 @@ gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,
 gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Roblox-inspired first-person arms: blocky R6-like forearms, hands and shirt cuffs
+// Detailed Roblox-style first-person arms: layered blocky sleeves, cuffs, palms and fingers.
 const arms = new THREE.Group();
-const skinMat = material(0xd69a70, .95);
-const sleeveMat = material(0xe8edf2, .98);
-const sleeveBlue = material(0x4b82b7, .9);
-const gloveMat = material(0x252a30, .9);
+const skinMat = material(0xd69a70, .92);
+const skinLight = material(0xe4ad83, .92);
+const skinShade = material(0xb77b58, .95);
+const sleeveMat = material(0xe9edf0, .98);
+const sleeveBlue = material(0x477fb5, .92);
+const seamMat = material(0x9caab5, .95);
+const gloveMat = material(0x252a30, .92);
 function armBlockBetween(start,end,width,depth,mat) {
   const p1=new THREE.Vector3(...start),p2=new THREE.Vector3(...end);
   const direction=new THREE.Vector3().subVectors(p2,p1);
@@ -95,25 +98,43 @@ function armBlockBetween(start,end,width,depth,mat) {
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
   arms.add(mesh);return mesh;
 }
-function armCube(x,y,z,w,h,d,mat) {
+function armCube(x,y,z,w,h,d,mat,bevel=false) {
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   mesh.position.set(x,y,z);arms.add(mesh);return mesh;
 }
-// Left arm: white/blue blocky sleeve at the bottom, exposed square forearm and hand on the rifle.
-armBlockBetween([-.91,-1.12,-.12],[-.18,-.59,-.84],.29,.29,sleeveMat);
-armBlockBetween([-.91,-1.12,-.12],[-.72,-.98,-.31],.31,.31,sleeveBlue);
-armBlockBetween([-.18,-.59,-.84],[.12,-.39,-1.02],.235,.235,skinMat);
-armCube(.17,-.37,-1.02,.25,.16,.22,skinMat);
-armCube(.19,-.34,-.91,.16,.12,.12,gloveMat);
-// Right arm: partly visible beneath the rifle, matching the same blocky avatar style.
-armBlockBetween([.98,-1.13,-.08],[.68,-.72,-.57],.3,.3,sleeveMat);
-armBlockBetween([.98,-1.13,-.08],[.88,-1.00,-.24],.315,.315,sleeveBlue);
-armBlockBetween([.68,-.72,-.57],[.46,-.49,-.77],.23,.23,skinMat);
-armCube(.43,-.46,-.76,.23,.17,.22,skinMat);
-armCube(.4,-.44,-.67,.16,.13,.12,gloveMat);
-// Square cuffs and simple block fingers give the arms a Roblox-like silhouette.
-armCube(-.18,-.59,-.84,.27,.12,.27,sleeveMat);
-armCube(.68,-.72,-.57,.29,.12,.29,sleeveMat);
+// Left arm: white Roblox shirt sleeve, blue cuff, forearm, palm and individually modeled fingers.
+armBlockBetween([-.98,-1.2,-.08],[-.34,-.72,-.72],.34,.34,sleeveMat);
+armBlockBetween([-.98,-1.2,-.08],[-.79,-1.05,-.25],.355,.355,sleeveBlue);
+armCube(-.84,-1.055,-.255,.36,.055,.36,seamMat);
+armCube(-.30,-.69,-.74,.25,.13,.27,sleeveMat);
+armBlockBetween([-.34,-.72,-.72],[.02,-.48,-.98],.235,.235,skinMat);
+armCube(.09,-.435,-1.005,.27,.16,.28,skinMat);
+armCube(.10,-.365,-1.025,.23,.055,.25,skinLight);
+// Four block fingers curl around the foregrip.
+armCube(.205,-.455,-.91,.075,.105,.17,skinMat);
+armCube(.205,-.505,-.925,.075,.075,.16,skinShade);
+armCube(.115,-.515,-.875,.07,.09,.16,skinLight);
+armCube(.035,-.515,-.875,.07,.09,.16,skinMat);
+armCube(-.045,-.49,-.91,.065,.09,.15,skinShade);
+// Right arm: matching sleeve and hand around the rifle pistol grip.
+armBlockBetween([1.02,-1.2,-.05],[.75,-.82,-.51],.34,.34,sleeveMat);
+armBlockBetween([1.02,-1.2,-.05],[.91,-1.055,-.23],.355,.355,sleeveBlue);
+armCube(.91,-1.06,-.235,.36,.055,.36,seamMat);
+armCube(.72,-.79,-.54,.26,.13,.28,sleeveMat);
+armBlockBetween([.75,-.82,-.51],[.48,-.56,-.73],.23,.23,skinMat);
+armCube(.43,-.515,-.755,.25,.17,.25,skinMat);
+armCube(.43,-.44,-.77,.22,.055,.22,skinLight);
+// Individual fingers and thumb make the right hand read as a gripping hand, not a plain block.
+armCube(.34,-.535,-.67,.075,.105,.16,skinMat);
+armCube(.34,-.585,-.685,.075,.075,.15,skinShade);
+armCube(.42,-.59,-.66,.07,.09,.15,skinLight);
+armCube(.50,-.585,-.68,.07,.09,.15,skinMat);
+armCube(.55,-.535,-.78,.075,.12,.13,skinShade);
+// Sleeve stitching, panel strips and small wrist details.
+armCube(-.53,-.85,-.61,.045,.30,.30,seamMat);
+armCube(.82,-.94,-.35,.045,.25,.30,seamMat);
+armCube(-.31,-.68,-.755,.27,.035,.28,sleeveBlue);
+armCube(.72,-.78,-.555,.27,.035,.28,sleeveBlue);
 camera.add(arms);
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
