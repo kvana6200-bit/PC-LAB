@@ -222,21 +222,28 @@ gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunCylinder(uspModel,.34,-.21,-1.42,.055,.055,.16,gunMetal,12);
 gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// First-person arms styled after the reference: large, plain white, angular block forearms.
+// Blocky white Roblox-style arms, physically attached to the AK grip and handguard.
 const arms=new THREE.Group();
 const armWhite=material(0xf0f2f5,.98);
 const armShade=material(0xdce1e7,.98);
-function armBlock(x,y,z,w,h,d,mat,rz=0,rx=0){
+function armBlock(x,y,z,w,h,d,mat,rz=0){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  mesh.position.set(x,y,z);mesh.rotation.set(rx,0,rz);arms.add(mesh);return mesh;
+  mesh.position.set(x,y,z);mesh.rotation.z=rz;arms.add(mesh);return mesh;
 }
-// Left support arm: a single broad white rectangular forearm reaching toward the rifle.
-armBlock(-.34,-.88,-.83,.43,.38,1.42,armWhite,-.16,-.10);
-// Small squared-off wrist/hand tucked under the front handguard.
-armBlock(-.12,-.57,-1.03,.39,.34,.43,armShade,-.10,-.08);
-// Right trigger arm: broad white block visible beneath the receiver and extending off-screen.
-armBlock(.91,-1.00,-.47,.48,.42,1.38,armWhite,.12,.06);
-armBlock(.66,-.72,-.78,.40,.34,.45,armShade,.08,.04);
+function armSegment(start,end,width,depth,mat){
+  const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end);
+  const delta=b.clone().sub(a);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,delta.length(),depth),mat);
+  mesh.position.copy(a.add(b).multiplyScalar(.5));
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  arms.add(mesh);return mesh;
+}
+// Left support arm reaches diagonally from the lower-left edge to the AK handguard.
+armSegment([-.62,-1.48,-.10],[.29,-.62,-.78],.38,.40,armWhite);
+armBlock(.30,-.53,-.88,.34,.30,.34,armShade,-.12);
+// Right arm reaches from the lower-right edge to the pistol grip.
+armSegment([1.02,-1.42,-.04],[.52,-.57,-.34],.39,.40,armWhite);
+armBlock(.49,-.54,-.40,.32,.30,.34,armShade,.08);
 camera.add(arms);
 
 camera.add(gun); gun.position.set(.1,-.12,0);
