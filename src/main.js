@@ -192,65 +192,31 @@ gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,
 gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Smooth stylized first-person arms (Roblox shooter look, not block-built).
+// Shaped first-person arms with rounded forearms, wrists, gloves and fingers.
 const arms = new THREE.Group();
-const skinMat = material(0xc98e69, .94);
-const skinLight = material(0xdca17c, .94);
-const skinShade = material(0xa96f52, .98);
-const sleeveMat = material(0xe5e9ec, .98);
-const sleeveBlue = material(0x477fb5, .92);
-const seamMat = material(0x9caab5, .95);
-const gloveMat = material(0x24292d, .9);
-const gloveLight = material(0x41494e, .88);
-function limbBetween(start,end,rStart,rEnd,mat,radial=12) {
-  const p1=new THREE.Vector3(...start),p2=new THREE.Vector3(...end);
-  const direction=new THREE.Vector3().subVectors(p2,p1);
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rEnd,rStart,direction.length(),radial,1),mat);
-  mesh.position.copy(p1).add(p2).multiplyScalar(.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
-  arms.add(mesh);return mesh;
+const skinMat=material(0xc98e69,.94), sleeveMat=material(0x263b50,.96), sleeveHi=material(0x385b79,.94), seamMat=material(0x9caab5,.95), gloveMat=material(0x22282d,.92);
+function armSegment(start,end,radius,mat,radial=16){
+ const p=new THREE.Vector3(...start),q=new THREE.Vector3(...end),d=q.clone().sub(p);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(radius*.88,radius,d.length(),radial,1),mat);
+ m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());arms.add(m);
+ for(const [v,k] of [[p,1],[q,.88]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(radius*k,radial,12),mat);cap.position.copy(v);arms.add(cap);}return m;
 }
-function joint(x,y,z,sx,sy,sz,mat) {
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),mat);
-  mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);arms.add(mesh);return mesh;
-}
-function cuff(x,y,z,axis,mat) {
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.12,12),mat);
-  mesh.position.set(x,y,z);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...axis).normalize());
-  arms.add(mesh);return mesh;
-}
-// Left support arm: rounded sleeve, cuff, forearm, palm and curled fingers.
-limbBetween([-.98,-1.18,-.08],[-.34,-.72,-.72],.19,.145,sleeveMat,14);
-limbBetween([-.98,-1.18,-.08],[-.78,-1.04,-.25],.195,.19,sleeveBlue,14);
-joint(-.34,-.72,-.72,.15,.15,.15,sleeveMat);
-limbBetween([-.34,-.72,-.72],[.015,-.48,-.98],.125,.09,skinMat,14);
-joint(.015,-.48,-.98,.105,.10,.11,skinMat);
-joint(.12,-.43,-1.00,.13,.075,.15,skinLight);
-// Four curled fingers are individual tapered segments with rounded knuckles.
-for(let i=0;i<4;i++){
-  const x=.205-i*.065, y=-.455-(i%2)*.018, z=-.91+i*.025;
-  limbBetween([x,y,z],[x+.005,y-.055,z-.035],.033,.027,skinMat,8);
-  joint(x+.005,y-.055,z-.035,.031,.032,.034,skinLight);
-}
-limbBetween([.045,-.40,-.88],[.15,-.36,-.94],.045,.035,skinMat,8);
-// Right firing arm: sleeve and forearm with glove details.
-limbBetween([1.02,-1.18,-.05],[.75,-.82,-.51],.19,.145,sleeveMat,14);
-limbBetween([1.02,-1.18,-.05],[.91,-1.04,-.23],.195,.19,sleeveBlue,14);
-joint(.75,-.82,-.51,.15,.15,.15,sleeveMat);
-limbBetween([.75,-.82,-.51],[.48,-.56,-.73],.125,.09,skinMat,14);
-joint(.48,-.56,-.73,.11,.11,.12,skinMat);
-joint(.42,-.50,-.76,.13,.085,.14,skinLight);
-for(let i=0;i<4;i++){
-  const x=.34+i*.055, y=-.52-(i%2)*.018, z=-.68-i*.018;
-  limbBetween([x,y,z],[x-.005,y-.055,z-.025],.032,.026,skinMat,8);
-  joint(x-.005,y-.055,z-.025,.03,.03,.032,skinLight);
-}
-// Gloves at the palm contact points and subtle wrist seams.
-joint(.13,-.39,-.91,.12,.065,.13,gloveMat);
-joint(.43,-.47,-.69,.12,.07,.13,gloveMat);
-cuff(-.78,-1.04,-.25,[-.3,.25,-.9],seamMat);
-cuff(.91,-1.04,-.23,[-.3,.25,-.9],seamMat);
+function handJoint(x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);arms.add(m);return m;}
+function finger(a,b,r=.027){armSegment(a,b,r,gloveMat,10);}
+armSegment([-.92,-1.2,-.12],[-.52,-.88,-.48],.17,sleeveMat);
+armSegment([-.52,-.88,-.48],[-.24,-.64,-.79],.145,sleeveHi);
+armSegment([-.24,-.64,-.79],[-.06,-.53,-.94],.105,gloveMat);
+handJoint(-.02,-.52,-.96,.14,.085,.16,gloveMat);
+for(let i=0;i<4;i++){const x=-.12+i*.065;finger([x,-.53,-.99],[x+.035,-.59,-1.04]);}
+finger([-.08,-.48,-.9],[.01,-.44,-.98],.032);
+armSegment([-.56,-.86,-.47],[-.48,-.80,-.55],.15,seamMat,12);
+armSegment([.96,-1.2,-.1],[.78,-.91,-.43],.17,sleeveMat);
+armSegment([.78,-.91,-.43],[.58,-.68,-.68],.145,sleeveHi);
+armSegment([.58,-.68,-.68],[.47,-.55,-.83],.105,gloveMat);
+handJoint(.45,-.54,-.84,.13,.09,.15,gloveMat);
+for(let i=0;i<4;i++){const x=.37+i*.055;finger([x,-.55,-.88],[x-.01,-.61,-.94],.025);}
+finger([.53,-.52,-.82],[.57,-.48,-.91],.032);
+armSegment([.78,-.91,-.43],[.72,-.84,-.51],.15,seamMat,12);
 camera.add(arms);
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
@@ -268,6 +234,13 @@ function makeBot(index, x, z) {
   const skin = material(0xc59d79), boots = material(0x292d30), vest = material(0x343b3c);
   const torso = new THREE.Mesh(new THREE.BoxGeometry(.68,.82,.34),uniform); torso.position.y=1.28; root.add(torso);
   const chest = new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.37),vest); chest.position.set(0,1.42,.015); root.add(chest);
+  const slungGun=new THREE.Group();
+  const botGunBody=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.72),material(0x20272b,.55));botGunBody.position.set(.48,1.56,.12);slungGun.add(botGunBody);
+  const botGunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.42,8),material(0x68747a,.5));botGunBarrel.rotation.x=Math.PI/2;botGunBarrel.position.set(.48,1.57,-.43);slungGun.add(botGunBarrel);
+  const botGunStock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.28),material(0x765033,.85));botGunStock.position.set(.48,1.56,.58);slungGun.add(botGunStock);
+  const botGunGrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.24,.13),material(0x252a2d,.9));botGunGrip.position.set(.48,1.39,.05);slungGun.add(botGunGrip);
+  const sling=new THREE.Mesh(new THREE.BoxGeometry(.045,.65,.045),material(0x343b40,.95));sling.position.set(.19,1.48,.06);sling.rotation.z=-.42;root.add(sling);
+  slungGun.rotation.x=-.12;slungGun.rotation.z=-.08;root.add(slungGun);
   const head = new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),skin); head.position.y=1.88; root.add(head);
   const legs=[];
   for (const side of [-1,1]) {
@@ -296,6 +269,7 @@ const move={forward:false,back:false,left:false,right:false,shift:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let toastTimer=0;
 function notify(s){toast.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',1800);}
+function addKillFeed(killerName,weaponName){const feed=$('#killFeed');if(!feed)return;const row=document.createElement('div');row.className='kill-row';const killer=document.createElement('b');killer.textContent=killerName;const icon=document.createElement('span');icon.className='kill-weapon';icon.textContent=weaponName==='USP-S'?'◆':'▰';const victim=document.createElement('span');victim.textContent='БОТ';row.append(killer,icon,victim);feed.prepend(row);while(feed.children.length>5)feed.lastElementChild.remove();setTimeout(()=>{row.classList.add('fade');setTimeout(()=>row.remove(),500);},5000);}
 function hudUpdate(){
   $('#health').textContent=health; $('#kills').textContent=kills; $('#deaths').textContent=deaths;
   $('#ammo').textContent=weapon===3?'∞':ammo+' / '+reserve;
@@ -335,6 +309,7 @@ function damagePlayer(amount){
 }
 function killBot(bot){
   if(!bot.alive)return;bot.alive=false;scene.remove(bot.root);kills++;hudUpdate();
+  addKillFeed('ВЫ',weaponDefs[weapon]?.name||'AK-47');
   notify('ПРОТИВНИК УСТРАНЁН');
   if(kills>=4)endRound(true);
   bot.nextRespawn=performance.now()+3000;
