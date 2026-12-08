@@ -279,7 +279,7 @@ function makeBot(index, x, z) {
     arm.position.set(side*.46,1.28,-.02); root.add(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, index };
+  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
 const spawnPoints = [[-21,-19],[21,19],[-21,19],[21,-19],[0,-20],[0,20]];
@@ -287,10 +287,10 @@ function freeSpawn(exclude=null) {
   const options = spawnPoints.filter(([x,z]) => !exclude || Math.hypot(x-exclude.x,z-exclude.z)>9);
   return options[Math.floor(Math.random()*options.length)] || [0,18];
 }
-for(let i=0;i<1;i++){const p=freeSpawn();makeBot(i,p[0],p[1]);}
+for(let i=0;i<7;i++){const p=freeSpawn();const bot=makeBot(i,p[0],p[1]);bot.team=i<3?'blue':'red';}
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
-let health=100, kills=0, deaths=0, matchSeconds=300, matchActive=false, matchEnded=false;
+let health=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 const move={forward:false,back:false,left:false,right:false,shift:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -301,7 +301,7 @@ function hudUpdate(){
   $('#ammo').textContent=weapon===3?'∞':ammo+' / '+reserve;
   $('#weaponName').textContent=weaponDefs[weapon].name;
   $('#timer').textContent=formatTime(matchSeconds);
-  $('#score').textContent=kills+' / 10';
+  $('#score').textContent=roundsBlue+' : '+roundsRed;$('#round').textContent='РАУНД '+roundNumber+' / 24';
 }
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function setWeapon(n){
@@ -331,12 +331,12 @@ function respawnPlayer(){
 function damagePlayer(amount){
   if(performance.now()<playerInvulnerableUntil||!matchActive)return;
   health=Math.max(0,health-amount);hudUpdate();
-  if(health===0){deaths++;hudUpdate();notify('ВАС ПОБЕДИЛ БОТ');setTimeout(respawnPlayer,1800);}
+  if(health===0){deaths++;hudUpdate();endRound(false);}
 }
 function killBot(bot){
   if(!bot.alive)return;bot.alive=false;scene.remove(bot.root);kills++;hudUpdate();
   notify('ПРОТИВНИК УСТРАНЁН');
-  if(kills>=10)endMatch(true);
+  if(kills>=4)endRound(true);
   bot.nextRespawn=performance.now()+3000;
 }
 function clearShot(from,to){
@@ -371,13 +371,20 @@ function shoot(){
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;
+  kills=0;deaths=0;health=100;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
-  for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;}
+  for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;b.team=b.index<3?'blue':'red';scene.add(b.root);b.nextShot=performance.now()+1000;}
   const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
+function endRound(won){
+  if(!matchActive||matchEnded)return;matchActive=false;
+  if(won)roundsBlue++;else roundsRed++;
+  hudUpdate();notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
+  if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+}
 function endMatch(won){
-  if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА! 10 ФРАГОВ':'ВРЕМЯ ВЫШЛО');
+  if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
   setTimeout(()=>{controls.unlock();menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 $('#start').addEventListener('click',startMatch);
@@ -399,6 +406,7 @@ addEventListener('keyup',e=>{
 addEventListener('mousedown',e=>{if(e.button===0)shoot();});
 function updateBots(dt,now){
   for(const bot of bots){
+    if(bot.team==='blue')continue;
     if(!bot.alive){
       if(now>bot.nextRespawn&&!matchEnded){const p=freeSpawn({x:camera.position.x,z:camera.position.z});bot.root.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;scene.add(bot.root);bot.nextShot=now+900;}
       continue;
@@ -434,7 +442,7 @@ function animate(now){
     velocityY-=16*dt;camera.position.y+=velocityY*dt;
     if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     updateBots(dt,now);matchSeconds-=dt;
-    if(matchSeconds<=0)endMatch(false);
+    if(matchSeconds<=0)endRound(kills>=2);
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
