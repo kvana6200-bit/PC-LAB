@@ -2,12 +2,27 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820"><title>COUNTER STRIKE: REBORN</title>
+<meta name="theme-color" content="#101820"><title>COUNTER STRIKE: REBORN — Deathmatch</title>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="menu" class="overlay"><div class="menu-card"><div class="eyebrow">TACTICAL FPS · WEB EDITION</div><h1>COUNTER STRIKE<br><span>REBORN</span></h1><p>Тренировочная арена в пустынном стиле. Нажми «Начать», чтобы войти в игру.</p><button id="start">НАЧАТЬ ИГРУ</button><div class="controls">WASD — движение · SHIFT — бег · SPACE — прыжок<br>ЛКМ — действие · R — перезарядка · 1/2/3 — смена предмета · ESC — меню</div><small>Three.js · low-poly 3D · версия 0.1</small></div></div>
-<div id="hud"><div class="topline"><span>REBORN <b>TRAINING</b></span><span id="status">ОЖИДАНИЕ</span></div><div class="crosshair">+</div><div class="bottom"><div class="stat"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div><div class="stat"><small>БРОНЯ</small><strong>100</strong></div><div class="weapon"><small id="weaponName">RIFLE</small><strong id="ammo">30 / 90</strong></div></div><div id="toast"></div></div>
+<div id="menu" class="overlay"><div class="menu-card">
+<div class="eyebrow">TACTICAL FPS · WEB EDITION</div><h1>COUNTER STRIKE<br><span>REBORN</span></h1>
+<p id="menuText">DEATHMATCH · 6 ботов · 5 минут · Побеждает первый, кто наберёт 20 фрагов.</p>
+<button id="start">НАЧАТЬ DEATHMATCH</button>
+<div class="controls">WASD — движение · SHIFT — бег · SPACE — прыжок · мышь — обзор<br>ЛКМ — стрелять / удар · R — перезарядка · 1/2/3 — оружие · ESC — пауза</div>
+<small>Three.js · 3D Deathmatch · версия 0.2</small>
+</div></div>
+<div id="hud">
+<div class="topline"><span>REBORN <b>DEATHMATCH</b></span><span id="timer">05:00</span><span>ФРАГИ <b id="score">0 / 20</b></span></div>
+<div class="crosshair">+</div>
+<div class="bottom">
+<div class="stat"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div>
+<div class="stat"><small>УБИЙСТВА</small><strong id="kills">0</strong></div>
+<div class="stat"><small>СМЕРТИ</small><strong id="deaths">0</strong></div>
+<div class="weapon"><small id="weaponName">RIFLE</small><strong id="ammo">30 / 120</strong></div>
+</div><div id="toast"></div>
+</div>
 <script type="module" src="./src/main.js"></script>
 </body></html>
