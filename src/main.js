@@ -192,31 +192,28 @@ gunBox(uspModel,.34,-.3,-.62,.16,.15,.48,gunBody);gunBox(uspModel,.34,-.22,-.92,
 gunBox(uspModel,.34,-.43,-.48,.13,.32,.17,gripMat);gunBox(uspModel,.34,-.21,-1.2,.085,.085,.36,gunBody);
 gunBox(uspModel,.34,-.2,-1.42,.105,.105,.16,gunMetal);gunBox(uspModel,.34,-.15,-.52,.08,.04,.2,gunMetal);
 uspModel.visible=false;gun.add(uspModel);
-// Shaped first-person arms with rounded forearms, wrists, gloves and fingers.
+// Simple rectangular Roblox-style first-person arms (intentionally box-shaped).
 const arms = new THREE.Group();
-const skinMat=material(0xc98e69,.94), sleeveMat=material(0x263b50,.96), sleeveHi=material(0x385b79,.94), seamMat=material(0x9caab5,.95), gloveMat=material(0x22282d,.92);
-function armSegment(start,end,radius,mat,radial=16){
- const p=new THREE.Vector3(...start),q=new THREE.Vector3(...end),d=q.clone().sub(p);
- const m=new THREE.Mesh(new THREE.CylinderGeometry(radius*.88,radius,d.length(),radial,1),mat);
- m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());arms.add(m);
- for(const [v,k] of [[p,1],[q,.88]]){const cap=new THREE.Mesh(new THREE.SphereGeometry(radius*k,radial,12),mat);cap.position.copy(v);arms.add(cap);}return m;
+const sleeveMat=material(0x263b50,.96), sleeveLight=material(0x385b79,.94);
+const skinMat=material(0xc98e69,.94), gloveMat=material(0x252a2e,.92);
+function armBox(x,y,z,w,h,d,mat,rz=0){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);m.rotation.z=rz;arms.add(m);return m;
 }
-function handJoint(x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);arms.add(m);return m;}
-function finger(a,b,r=.027){armSegment(a,b,r,gloveMat,10);}
-armSegment([-.92,-1.2,-.12],[-.52,-.88,-.48],.17,sleeveMat);
-armSegment([-.52,-.88,-.48],[-.24,-.64,-.79],.145,sleeveHi);
-armSegment([-.24,-.64,-.79],[-.06,-.53,-.94],.105,gloveMat);
-handJoint(-.02,-.52,-.96,.14,.085,.16,gloveMat);
-for(let i=0;i<4;i++){const x=-.12+i*.065;finger([x,-.53,-.99],[x+.035,-.59,-1.04]);}
-finger([-.08,-.48,-.9],[.01,-.44,-.98],.032);
-armSegment([-.56,-.86,-.47],[-.48,-.80,-.55],.15,seamMat,12);
-armSegment([.96,-1.2,-.1],[.78,-.91,-.43],.17,sleeveMat);
-armSegment([.78,-.91,-.43],[.58,-.68,-.68],.145,sleeveHi);
-armSegment([.58,-.68,-.68],[.47,-.55,-.83],.105,gloveMat);
-handJoint(.45,-.54,-.84,.13,.09,.15,gloveMat);
-for(let i=0;i<4;i++){const x=.37+i*.055;finger([x,-.55,-.88],[x-.01,-.61,-.94],.025);}
-finger([.53,-.52,-.82],[.57,-.48,-.91],.032);
-armSegment([.78,-.91,-.43],[.72,-.84,-.51],.15,seamMat,12);
+// Left arm: long rectangular sleeve, square cuff, block palm and four block fingers.
+armBox(-.73,-.91,-.43,.34,.72,.34,sleeveMat,-.58);
+armBox(-.50,-.73,-.72,.30,.34,.30,sleeveLight,-.58);
+armBox(-.30,-.60,-.89,.23,.22,.24,gloveMat,-.58);
+armBox(-.18,-.56,-.96,.28,.18,.22,gloveMat,-.15);
+for(let i=0;i<4;i++) armBox(-.08+i*.065,-.66,-1.02,.055,.16,.07,skinMat,-.12);
+armBox(-.29,-.48,-.98,.07,.17,.07,skinMat,-.65);
+// Right arm: matching block sleeve and square hand around the grip.
+armBox(.87,-.94,-.38,.34,.72,.34,sleeveMat,.48);
+armBox(.69,-.76,-.66,.30,.34,.30,sleeveLight,.48);
+armBox(.52,-.62,-.82,.23,.22,.24,gloveMat,.48);
+armBox(.43,-.57,-.89,.27,.18,.22,gloveMat,.15);
+for(let i=0;i<4;i++) armBox(.33+i*.065,-.67,-.95,.055,.16,.07,skinMat,.12);
+armBox(.60,-.49,-.91,.07,.17,.07,skinMat,.65);
 camera.add(arms);
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
