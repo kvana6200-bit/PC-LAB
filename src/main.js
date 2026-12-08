@@ -436,13 +436,12 @@ function updateBots(dt,now){
       target={position:camera.position,isPlayer:true};
       dist=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
     }else{
+      // CT teammates hunt only red-team bots; never treat the player as an enemy or follow target.
       for(const enemy of living){
         if(enemy===bot||!enemy.alive||enemy.team===bot.team)continue;
         const d=Math.hypot(enemy.root.position.x-pos.x,enemy.root.position.z-pos.z);
         if(d<dist){dist=d;target={position:enemy.root.position,bot:enemy};}
       }
-      const pd=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
-      if(pd<dist){dist=pd;target={position:camera.position,isPlayer:true};}
     }
     bot.phase+=dt*7;
     bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;
