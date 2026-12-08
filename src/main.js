@@ -13,10 +13,12 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
+camera.rotation.order = 'YXZ';
 const controls = new PointerLockControls(camera, renderer.domElement);
-// Keep the player looking forward: prevent near-vertical pitch that makes the map appear sideways.
-controls.minPolarAngle = Math.PI / 2 - 1.05;
-controls.maxPolarAngle = Math.PI / 2 + 1.05;
+// Stable FPS camera: allow looking up/down, but never let the view flip over.
+controls.minPolarAngle = 0.35;
+controls.maxPolarAngle = Math.PI - 0.35;
+controls.pointerSpeed = 0.8;
 scene.add(camera);
 
 scene.add(new THREE.HemisphereLight(0xe4eff4, 0x806344, 2.0));
@@ -139,7 +141,7 @@ function collides(x,z,r=.38){
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
-  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);camera.rotation.z=0;velocityY=0;grounded=true;health=100;
+  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
@@ -181,11 +183,11 @@ function shoot(){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){bot.hp-=def.damage;if(bot.hp<=0)killBot(bot);else notify('ПОПАДАНИЕ');}
   }
-  // A single small camera kick per shot; do not integrate recoil every animation frame.
-  camera.rotation.x=clamp(camera.rotation.x-(weapon===1?.035:.022),-1.05,1.05);
+  // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
-  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;camera.rotation.z=0;camera.rotation.x=0;
+  kills=0;deaths=0;health=100;matchSeconds=300;matchEnded=false;matchActive=true;
+  camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;}
   const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
@@ -248,10 +250,10 @@ function animate(now){
     if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endMatch(false);
-    // Never allow camera roll. Pitch limits are enforced by PointerLockControls.
-    camera.rotation.z=0;
+    // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     gun.position.y=-.12+Math.sin(now*.009)*.008;
     gun.position.x=.1+Math.sin(now*.006)*.006;
+    if(weapon!==3 && gun.position.y < -.16) gun.position.y=-.16;
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
   }
   renderer.render(scene,camera);
