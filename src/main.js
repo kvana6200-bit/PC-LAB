@@ -245,12 +245,32 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
-const spawnPoints = [[-21,-19],[21,19],[-21,19],[21,-19],[0,-20],[0,20]];
-function freeSpawn(exclude=null) {
-  const options = spawnPoints.filter(([x,z]) => !exclude || Math.hypot(x-exclude.x,z-exclude.z)>9);
-  return options[Math.floor(Math.random()*options.length)] || [0,18];
+// Separate Terrorist and Counter-Terrorist spawn rooms.
+const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
+function spawnRoom(cx,cz,paint){
+  block(cx,.12,cz,10,.12,10,paint,false);
+  block(cx-5,1.8,cz,.35,3.6,10,plaster);
+  block(cx+5,1.8,cz,.35,3.6,10,plaster);
+  block(cx,1.8,cz-5,10,3.6,.35,plaster);
+  block(cx-3.4,1.8,cz+5,3.2,3.6,.35,plaster);
+  block(cx+3.4,1.8,cz+5,3.2,3.6,.35,plaster);
+  deco(cx,3.65,cz,9.7,.18,9.7,lightStone);
+  for(const x of [-3.6,3.6])deco(cx+x,1.1,cz-2.6,.55,2.2,.55,trim);
 }
-for(let i=0;i<7;i++){const p=freeSpawn();const bot=makeBot(i,p[0],p[1]);bot.team=i<3?'blue':'red';}
+spawnRoom(0,-20,spawnRed);
+spawnRoom(0,20,spawnBlue);
+deco(0,.22,-20,3.6,.04,1.0,cloth);
+deco(0,.22,20,3.6,.04,1.0,bluePaint);
+const ctSpawnPoints=[[-2,21],[2,21],[-2,18],[2,18]];
+const tSpawnPoints=[[-2,-21],[2,-21],[-2,-18],[2,-18]];
+function chooseSpawn(team,exclude=null){
+  const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
+  const options=list.filter(([x,z])=>!exclude||Math.hypot(x-exclude.x,z-exclude.z)>2.5);
+  const p=options[Math.floor(Math.random()*options.length)]||list[0];
+  return [p[0],p[1]];
+}
+function freeSpawn(exclude=null){return chooseSpawn(Math.random()<.5?'blue':'red',exclude);}
+for(let i=0;i<7;i++){const team=i<3?'blue':'red',p=chooseSpawn(team);const bot=makeBot(i,p[0],p[1]);bot.team=team;}
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
@@ -338,8 +358,8 @@ function shoot(){
 function startMatch(){
   kills=0;deaths=0;health=100;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
-  for(const b of bots){scene.remove(b.root);b.alive=false;const p=freeSpawn();b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;b.team=b.index<3?'blue':'red';scene.add(b.root);b.nextShot=performance.now()+1000;}
-  const p=freeSpawn();camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
+  for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
+  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
@@ -370,24 +390,60 @@ addEventListener('keyup',e=>{
 });
 addEventListener('mousedown',e=>{if(e.button===0)shoot();});
 function updateBots(dt,now){
+  const living=bots.filter(b=>b.alive);
   for(const bot of bots){
-    if(bot.team==='blue')continue;
     if(!bot.alive){
-      if(now>bot.nextRespawn&&!matchEnded){const p=freeSpawn({x:camera.position.x,z:camera.position.z});bot.root.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;scene.add(bot.root);bot.nextShot=now+900;}
+      if(now>bot.nextRespawn&&!matchEnded){
+        const p=chooseSpawn(bot.team,{x:camera.position.x,z:camera.position.z});
+        bot.root.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;
+        scene.add(bot.root);bot.nextShot=now+900;bot.nextThink=0;
+      }
       continue;
     }
-    const pos=bot.root.position,dx=camera.position.x-pos.x,dz=camera.position.z-pos.z;
-    const dist=Math.hypot(dx,dz);bot.phase+=dt*7;
-    bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;bot.legs[1].rotation.x=-Math.sin(bot.phase)*.45;
-    if(dist>5.5){
-      let vx=dx/(dist||1),vz=dz/(dist||1);
-      const nx=pos.x+vx*dt*1.65,nz=pos.z+vz*dt*1.65;
-      if(!collides(nx,nz,.42)){pos.x=nx;pos.z=nz;}
-      else if(!collides(pos.x+vz*dt*1.5,pos.z-vx*dt*1.5,.42)){pos.x+=vz*dt*1.5;pos.z-=vx*dt*1.5;}
-      bot.root.rotation.y=Math.atan2(dx,dz);
-    }else if(dist<23&&now>bot.nextShot&&clearShot(new THREE.Vector3(pos.x,1.45,pos.z),camera.position)){
-      bot.nextShot=now+1250+Math.random()*700;
-      damagePlayer(8+Math.floor(Math.random()*5));
+    const pos=bot.root.position;
+    let target=null,dist=Infinity;
+    if(bot.team==='red'){
+      target={position:camera.position,isPlayer:true};
+      dist=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
+    }else{
+      for(const enemy of living){
+        if(enemy===bot||!enemy.alive||enemy.team===bot.team)continue;
+        const d=Math.hypot(enemy.root.position.x-pos.x,enemy.root.position.z-pos.z);
+        if(d<dist){dist=d;target={position:enemy.root.position,bot:enemy};}
+      }
+      const pd=Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z);
+      if(pd<dist){dist=pd;target={position:camera.position,isPlayer:true};}
+    }
+    bot.phase+=dt*7;
+    bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;
+    bot.legs[1].rotation.x=-Math.sin(bot.phase)*.45;
+    if(!target)continue;
+    const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
+    bot.root.rotation.y=Math.atan2(dx,dz);
+    if(d>4.2){
+      const step=1.8*dt,ux=dx/(d||1),uz=dz/(d||1);
+      const dirs=[[ux,uz],[ux+uz*.7,uz-ux*.7],[ux-uz*.7,uz+ux*.7],[uz,-ux],[-uz,ux]];
+      let best=null,bestDist=d;
+      for(const [vx,vz] of dirs){
+        const l=Math.hypot(vx,vz)||1,nx=pos.x+vx/l*step,nz=pos.z+vz/l*step;
+        if(collides(nx,nz,.38))continue;
+        const nd=Math.hypot(target.position.x-nx,target.position.z-nz);
+        if(nd<bestDist-.0001){bestDist=nd;best=[nx,nz];}
+      }
+      if(best){pos.x=best[0];pos.z=best[1];}
+      else{
+        const side=bot.strafe||(bot.strafe=Math.random()<.5?-1:1);
+        const nx=pos.x-uz*side*step,nz=pos.z+ux*side*step;
+        if(!collides(nx,nz,.38))pos.set(nx,0,nz);
+        if(now>(bot.nextThink||0)){bot.nextThink=now+700;bot.strafe=-side;}
+      }
+    }else if(now>bot.nextShot){
+      bot.nextShot=now+1000+Math.random()*600;
+      if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
+      else if(target.bot&&target.bot.alive){
+        target.bot.hp-=12;
+        if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=now+3500;}
+      }
     }
   }
 }
