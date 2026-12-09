@@ -19,7 +19,7 @@
       <button id="start" class="cs-play-button"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ<small>МАТЧ С БОТАМИ</small></span><b>›</b></button>
       <div class="cs-nav-item"><span>▦</span><span>ИНВЕНТАРЬ<small>СКОРО</small></span></div>
       <div class="cs-nav-item"><span>◈</span><span>НАГРАДЫ<small>СКОРО</small></span></div>
-      <div class="cs-nav-item"><span>⚙</span><span>НАСТРОЙКИ<small>СКОРО</small></span></div>
+      <button id="openSettings" class="cs-nav-item cs-nav-button"><span>⚙</span><span>НАСТРОЙКИ<small>ИЗМЕНИТЬ ПАРАМЕТРЫ</small></span></button>
       <div class="cs-sidebar-bottom"><span class="cs-build">BUILD 0.4</span><span>PC · WEB EDITION</span></div>
     </aside>
     <main class="cs-main">
@@ -50,6 +50,16 @@
   </div>
   <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
 </div>
+<div id="settingsModal" class="settings-modal" aria-hidden="true">
+  <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="settings-head"><div><small>REBORN · ПАРАМЕТРЫ</small><h2 id="settingsHeading">НАСТРОЙКИ</h2></div><button id="closeSettings" class="settings-close" aria-label="Закрыть">×</button></div>
+    <div class="settings-group"><label for="sensitivity">ЧУВСТВИТЕЛЬНОСТЬ МЫШИ <b id="sensitivityValue">0.8</b></label><input id="sensitivity" type="range" min="0.3" max="1.5" step="0.1" value="0.8"><small>Скорость поворота камеры</small></div>
+    <div class="settings-group"><label for="fov">УГОЛ ОБЗОРА (FOV) <b id="fovValue">76°</b></label><input id="fov" type="range" min="70" max="100" step="1" value="76"><small>Ширина обзора во время матча</small></div>
+    <div class="settings-group"><label for="graphics">КАЧЕСТВО ГРАФИКИ</label><select id="graphics"><option value="0.75">Низкое · максимум FPS</option><option value="1">Среднее · баланс</option><option value="1.25">Высокое · чётче изображение</option></select><small>Влияет на разрешение рендеринга, не на размер окна</small></div>
+    <div class="settings-actions"><button id="resetSettings" type="button">СБРОСИТЬ</button><button id="saveSettings" type="button">ГОТОВО</button></div>
+    <p class="settings-note">Настройки сохраняются в этом браузере.</p>
+  </section>
+</div>
 <div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
   <div class="loading-card"><div class="loading-emblem">R</div><div class="loading-kicker">REBORN · ЗАГРУЗКА</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>НЕ ЗАКРЫВАЙТЕ ЭТУ ВКЛАДКУ</small></div>
 </div>
@@ -74,6 +84,20 @@
   </div>
 </div>
 <script type="module">
+const settingsModal=document.querySelector('#settingsModal');
+const settingDefaults={sensitivity:0.8,fov:76,graphics:1};
+const readSettings=()=>{try{return {...settingDefaults,...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {...settingDefaults}}};
+const settingInputs={sensitivity:document.querySelector('#sensitivity'),fov:document.querySelector('#fov'),graphics:document.querySelector('#graphics')};
+function syncSettings(){const v=readSettings();settingInputs.sensitivity.value=v.sensitivity;settingInputs.fov.value=v.fov;settingInputs.graphics.value=String(v.graphics);document.querySelector('#sensitivityValue').textContent=Number(v.sensitivity).toFixed(1);document.querySelector('#fovValue').textContent=v.fov+'°';}
+function closeSettings(){settingsModal.classList.remove('visible');settingsModal.setAttribute('aria-hidden','true');}
+document.querySelector('#openSettings').addEventListener('click',()=>{syncSettings();settingsModal.classList.add('visible');settingsModal.setAttribute('aria-hidden','false');});
+document.querySelector('#closeSettings').addEventListener('click',closeSettings);
+document.querySelector('#saveSettings').addEventListener('click',()=>{const v={sensitivity:Number(settingInputs.sensitivity.value),fov:Number(settingInputs.fov.value),graphics:Number(settingInputs.graphics.value)};localStorage.setItem('rebornSettings',JSON.stringify(v));closeSettings();});
+document.querySelector('#resetSettings').addEventListener('click',()=>{localStorage.setItem('rebornSettings',JSON.stringify(settingDefaults));syncSettings();});
+settingInputs.sensitivity.addEventListener('input',()=>document.querySelector('#sensitivityValue').textContent=Number(settingInputs.sensitivity.value).toFixed(1));
+settingInputs.fov.addEventListener('input',()=>document.querySelector('#fovValue').textContent=settingInputs.fov.value+'°');
+settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)closeSettings();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&settingsModal.classList.contains('visible'))closeSettings();});
 const play=document.querySelector('#start');
 const menu=document.querySelector('#menu');
 const loading=document.querySelector('#loadingScreen');
