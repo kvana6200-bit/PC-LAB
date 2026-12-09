@@ -507,10 +507,31 @@ function killBot(bot){
   bot.nextRespawn=Infinity;
 }
 function clearShot(from,to){
-  const dir=new THREE.Vector3().subVectors(to,from);const distance=dir.length();dir.normalize();
-  raycaster.set(from,dir);raycaster.far=distance;
-  const hits=raycaster.intersectObjects(solids.map(s=>s.mesh),false);
-  return hits.length===0;
+  // Segment-vs-box test against every solid map block. This avoids missed
+  // wall hits from mesh raycasting and prevents bots firing through cover.
+  const delta=new THREE.Vector3().subVectors(to,from);
+  for(const solid of solids){
+    const mesh=solid.mesh;
+    const height=mesh.geometry?.parameters?.height||0;
+    const min=[solid.minX,mesh.position.y-height/2,solid.minZ];
+    const max=[solid.maxX,mesh.position.y+height/2,solid.maxZ];
+    const origin=[from.x,from.y,from.z];
+    const direction=[delta.x,delta.y,delta.z];
+    let enter=0,exit=1,miss=false;
+    for(let axis=0;axis<3;axis++){
+      const d=direction[axis],o=origin[axis];
+      if(Math.abs(d)<1e-8){
+        if(o<min[axis]||o>max[axis]){miss=true;break;}
+      }else{
+        let a=(min[axis]-o)/d,b=(max[axis]-o)/d;
+        if(a>b){const swap=a;a=b;b=swap;}
+        enter=Math.max(enter,a);exit=Math.min(exit,b);
+        if(enter>exit){miss=true;break;}
+      }
+    }
+    if(!miss&&exit>.015&&enter<.985)return false;
+  }
+  return true;
 }
 function shoot(){
   if(!controls.isLocked||!matchActive||matchEnded||!playerAlive||roundFreezeSeconds>0)return;
