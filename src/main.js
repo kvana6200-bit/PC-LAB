@@ -91,6 +91,25 @@ function stonePillar(x,z,h=4){
   deco(x,h+.12,z,1.15,.24,1.15,lightStone);
   deco(x,.16,z,1.12,.32,1.12,lightStone);
 }
+const selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
+if(selectedMap==='urban'){
+  const concrete=material(0x77766c),brick=material(0x754b39),darkBrick=material(0x493a32),roof=material(0x9a8060),metalDoor=material(0x4b514f);
+  scene.background=new THREE.Color(0x171716);scene.fog=new THREE.Fog(0x77736b,58,112);sun.color.setHex(0xffdfb8);sun.position.set(-18,34,14);
+  block(0,-.18,0,78,.36,78,concrete,false);
+  block(0,2.1,-38,76,4.2,1,brick);block(0,2.1,38,76,4.2,1,brick);block(-38,2.1,0,1,4.2,76,brick);block(38,2.1,0,1,4.2,76,brick);
+  block(-25,2.2,-25,24,4.4,19,brick);block(-25,4.45,-25,21,.25,16,roof,false);
+  block(-2,2,-32,15,4,10,darkBrick);block(8,2,-34,5,4,7,brick);
+  block(25,2.1,-27,22,4.2,20,brick);block(25,4.25,-27,19,.25,17,roof,false);
+  block(0,2.1,-9,25,4.2,1.2,brick);block(-12,2.1,1,1.2,4.2,19,brick);block(12,2.1,-1,1.2,4.2,15,brick);block(0,2.1,10,25,4.2,1.2,brick);
+  block(-4,1.7,-18,1.1,3.4,8,darkBrick);block(6,1.7,18,1.1,3.4,9,darkBrick);
+  block(31,2,-4,1.2,4,24,brick);block(23,2,12,16,4,1.2,brick);block(17,2,20,1.2,4,14,brick);block(29,2,27,17,4,1.2,brick);block(35,2,19,1.2,4,15,brick);
+  block(-22,2,12,1.2,4,23,brick);block(-12,2,23,20,4,1.2,brick);block(-3,2,31,1.2,4,13,brick);block(7,2,28,16,4,1.2,brick);block(12,2,19,1.2,4,11,brick);block(-32,2,18,1.2,4,16,brick);block(-30,2,30,14,4,1.2,brick);
+  block(-28,2,4,13,4,1.2,brick);block(-34,2,-1,1.2,4,11,brick);block(-28,2,9,13,4,1.2,brick);block(27,2,31,17,4,1.2,brick);block(36,2,25,1.2,4,12,brick);
+  for(const [x,z,w,d] of [[-25,-35,17,.35],[25,-37,17,.35],[-28,14,9,.35],[27,33,12,.35],[0,20,10,.35]])deco(x,3.85,z,w,.18,d,roof);
+  for(const [x,z,w,d] of [[-13,-15,2.4,2],[5,-15,2,2],[17,-10,2.2,2],[29,2,2,2],[-16,18,2,2],[3,25,2,2],[23,17,2.3,2],[-31,25,2,2]])crate(x,z,w,1.35,d,woodDark);
+  for(const [x,z] of [[-5,3],[8,14],[30,-15],[-31,-8],[0,34]])block(x,.7,z,1.8,1.4,1.8,metal);
+  for(let x=-35;x<=35;x+=4){deco(x,4.25,-37.35,3.7,.16,.18,brick);deco(x,4.25,37.35,3.7,.16,.18,brick);}
+}else{
 // Wide, flat sandy yard and tall sandstone perimeter, like the reference.
 block(0,-.2,0,78,.4,78,sand,false);
 block(0,3.4,-38.5,78,6.8,1.0,plaster);
@@ -346,14 +365,20 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
-// Team spawn pads at opposite ends of the same open sandstone yard.
+}
+// Four separated spawn positions per team for the selected arena.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
-block(-15,.08,33,10,.16,7,spawnBlue,false);
-block(15,.08,-33,10,.16,7,spawnRed,false);
-deco(-15,.18,29.4,4,.05,.22,lightStone);
-deco(15,.18,-29.4,4,.05,.22,lightStone);
-const ctSpawnPoints=[[-17,34],[-14,34],[-17,31],[-14,31]];
-const tSpawnPoints=[[14,-34],[17,-34],[14,-31],[17,-31]];
+let ctSpawnPoints,tSpawnPoints;
+if(selectedMap==='urban'){
+  block(-30,.08,-22,8,.16,7,spawnBlue,false);block(30,.08,30,8,.16,7,spawnRed,false);
+  ctSpawnPoints=[[-32,-23],[-29,-23],[-32,-20],[-29,-20]];
+  tSpawnPoints=[[28,30],[31,30],[28,33],[31,33]];
+}else{
+  block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
+  deco(-15,.18,29.4,4,.05,.22,lightStone);deco(15,.18,-29.4,4,.05,.22,lightStone);
+  ctSpawnPoints=[[-17,34],[-14,34],[-17,31],[-14,31]];
+  tSpawnPoints=[[14,-34],[17,-34],[14,-31],[17,-31]];
+}
 function chooseSpawn(team,exclude=null,occupied=[]){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
   const available=list.filter(([x,z])=>
