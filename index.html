@@ -7,13 +7,29 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="menu" class="overlay"><div class="menu-card">
-<div class="eyebrow">TACTICAL FPS · WEB EDITION</div><h1>COUNTER STRIKE<br><span>REBORN</span></h1>
-<p id="menuText">СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ · 4 НА 4 · ДО 13 ПОБЕДНЫХ РАУНДОВ.</p>
-<button id="start">НАЧАТЬ МАТЧ</button>
-<div class="controls">WASD — движение · SHIFT — бег · SPACE — прыжок · мышь — обзор<br>ЛКМ — стрелять / удар · R — перезарядка · 1/2/3 — оружие · ESC — пауза</div>
-<small>Three.js · 3D Mirage Duel · версия 0.3</small>
-</div></div>
+<div id="menu" class="overlay main-menu">
+  <div class="menu-noise"></div>
+  <header class="menu-header"><div class="menu-brand"><span class="brand-mark">R</span><span>REBORN<small>TACTICAL OPERATIONS</small></span></div><div class="menu-version">WEB EDITION <b>0.4</b></div></header>
+  <main class="menu-layout">
+    <section class="menu-copy">
+      <div class="eyebrow"><span class="live-dot"></span> ОДИНОЧНАЯ ИГРА · БОТЫ 4 НА 4</div>
+      <h1 id="menuTitle">COUNTER STRIKE<br><span>REBORN</span></h1>
+      <p id="menuText">Тактический матч против ботов. Подготовься, выбери снаряжение и выходи на карту.</p>
+      <button id="start" class="play-button"><span class="play-icon">▶</span> ИГРАТЬ <span class="play-arrow">→</span></button>
+      <div class="menu-note">КАРТА ЗАГРУЗИТСЯ ПОСЛЕ НАЖАТИЯ</div>
+    </section>
+    <aside class="menu-side">
+      <div class="side-label">ТЕКУЩИЙ РЕЖИМ</div><div class="mode-title">COMPETITIVE</div>
+      <div class="mode-line"><span>КОМАНДЫ</span><b>4 × 4</b></div><div class="mode-line"><span>ФОРМАТ</span><b>ДО 13 ПОБЕД</b></div><div class="mode-line"><span>КАРТА</span><b>MIRAGE DUEL</b></div>
+      <div class="side-divider"></div><div class="side-label">УПРАВЛЕНИЕ</div>
+      <div class="key-row"><kbd>W A S D</kbd><span>Движение</span></div><div class="key-row"><kbd>SHIFT</kbd><span>Бег</span></div><div class="key-row"><kbd>ЛКМ</kbd><span>Стрельба</span></div><div class="key-row"><kbd>R</kbd><span>Перезарядка</span></div><div class="key-row"><kbd>1 / 2 / 3</kbd><span>Оружие</span></div><div class="key-row"><kbd>B</kbd><span>Закупка</span></div>
+    </aside>
+  </main>
+  <footer class="menu-footer"><span>REBORN PROJECT</span><span>ТРЕНИРОВКА ПРОТИВ ИИ · БЕЗ СЕТЕВОЙ ИГРЫ</span></footer>
+</div>
+<div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
+  <div class="loading-card"><div class="loading-emblem">R</div><div class="loading-kicker">REBORN · ЗАГРУЗКА</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>НЕ ЗАКРЫВАЙТЕ ЭТУ ВКЛАДКУ</small></div>
+</div>
 <div id="hud">
 <div class="topline"><span class="brand">REBORN <b>COMPETITIVE</b></span><span class="round-info"><b id="round">РАУНД 1 / 24</b><br><span id="timer">01:40</span></span><span class="team-score"><b id="score">0 : 0</b><small>BLUE&nbsp;&nbsp;&nbsp; RED</small></span></div>
 <div id="killFeed" aria-live="polite"></div><div class="crosshair">+</div>
@@ -34,5 +50,34 @@
     <div id="buyMessage" class="buy-message">Выбери предмет для покупки</div>
   </div>
 </div>
-<script type="module" src="./src/main.js"></script>
+<script type="module">
+const play=document.querySelector('#start');
+const menu=document.querySelector('#menu');
+const loading=document.querySelector('#loadingScreen');
+const loadingTitle=document.querySelector('#loadingTitle');
+const loadingText=document.querySelector('#loadingText');
+let loadingGame=false,gameLoaded=false;
+play.addEventListener('click',async()=>{
+  if(loadingGame)return;
+  loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
+  menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';loadingText.textContent='Загружаем игровой движок…';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  try{
+    loadingText.textContent='Создаём карту и расставляем ботов…';
+    await import('./src/main.js');
+    gameLoaded=true;
+    loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
+    play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
+    play.click();
+  }catch(error){
+    console.error('Game loading failed:',error);
+    loadingTitle.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ';
+    loadingText.textContent='Проверь интернет-соединение и обнови страницу. Ошибка: '+(error?.message||error);
+    const retry=document.createElement('button');retry.className='loading-retry';retry.textContent='ВЕРНУТЬСЯ В МЕНЮ';
+    retry.addEventListener('click',()=>{loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');menu.style.display='grid';play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;retry.remove();});
+    document.querySelector('.loading-card').append(retry);
+  }
+});
+</script>
 </body></html>
