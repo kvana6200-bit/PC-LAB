@@ -129,6 +129,20 @@ function renderTeam(){const ct=selectedTeam==='blue';teamButtons.ct.classList.to
 function chooseTeam(team){if(window.rebornGameLoaded)return;selectedTeam=team;localStorage.setItem('rebornTeam',team);renderTeam();}
 teamButtons.ct.addEventListener('click',()=>chooseTeam('blue'));
 teamButtons.t.addEventListener('click',()=>chooseTeam('red'));
+const mapButtons={sandstone:document.querySelector('#mapSandstone'),urban:document.querySelector('#mapUrban')};
+let selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
+function renderMap(){
+  const urban=selectedMap==='urban';
+  mapButtons.sandstone.classList.toggle('selected',!urban);mapButtons.urban.classList.toggle('selected',urban);
+  mapButtons.sandstone.setAttribute('aria-pressed',String(!urban));mapButtons.urban.setAttribute('aria-pressed',String(urban));
+  document.querySelector('#selectedMapLabel').textContent='КАРТА: '+(urban?'URBAN MAZE':'SANDSTONE YARD');
+  document.querySelector('.map-label').textContent=urban?'URBAN MAZE':'SANDSTONE';
+  document.querySelector('.cs-map-info strong').textContent=urban?'URBAN MAZE':'SANDSTONE YARD';
+}
+function chooseMap(map){if(window.rebornGameLoaded)return;selectedMap=map;localStorage.setItem('rebornMap',map);renderMap();}
+mapButtons.sandstone.addEventListener('click',()=>chooseMap('sandstone'));
+mapButtons.urban.addEventListener('click',()=>chooseMap('urban'));
+renderMap();
 renderTeam();
 let selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
 function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.toggle('selected',one);modeButtons.four.classList.toggle('selected',!one);modeButtons.one.setAttribute('aria-pressed',String(one));modeButtons.four.setAttribute('aria-pressed',String(!one));document.querySelector('#mapModeLabel').textContent='КЛАССИЧЕСКАЯ КАРТА · '+(one?'1 НА 1':'4 НА 4');document.querySelector('#modeArtText').innerHTML=one?'1 <small>VS</small> 1':'4 <small>VS</small> 4';document.querySelector('#teamSizeLabel').textContent=one?'1 × 1':'4 × 4';}
@@ -151,7 +165,7 @@ play.addEventListener('click',async()=>{
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
     await import('./src/main.js');
-    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;
+    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
     play.click();
