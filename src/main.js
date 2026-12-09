@@ -411,7 +411,7 @@ const buyItems={
  grenades:[{name:'Светошумовая граната',price:200,icon:'●',disabled:true},{name:'Дымовая граната',price:300,icon:'●',disabled:true},{name:'Осколочная граната',price:300,icon:'●',disabled:true}]
 };
 const buyMenu=document.querySelector('#buyMenu'),buyGrid=document.querySelector('#buyGrid');
-let buyTab='gear';
+let buyTab='pistols';
 const shopShapes={
   'AK-47':'<path d="M12 30h18l7-5h35l9 5h20v7H79l-9 5H42l-8-5H12z"/><path d="M45 42l8 0 4 17-8 0zM75 26l18-3 3 4-17 4z"/>',
   'M4A1-S':'<path d="M10 31h22l8-5h35l8 5h18v7H79l-7 5H42l-8-5H10z"/><path d="M44 42h9l3 15h-9zM83 28h19v5H83z"/>',
@@ -462,7 +462,8 @@ function renderBuyMenu(){
     const unaffordable=money<item.price;
     card.className='buy-card';
     card.dataset.index=String(index);
-    card.disabled=!!item.disabled;
+    card.disabled=false;
+    card.classList.toggle('coming-soon',!!item.disabled);
     card.classList.toggle('unaffordable',!item.disabled&&unaffordable);
     card.setAttribute('aria-label',item.name+' — $'+item.price);
     const shape=shopShapes[item.name]||'<circle cx="60" cy="36" r="13"/>';
