@@ -74,14 +74,37 @@
 <div class="weapon"><small id="weaponName">AK-47</small><strong id="ammo">30 / 90</strong></div>
 </div><div id="toast"></div>
 </div>
-<div id="buyMenu" class="buy-overlay" aria-hidden="true">
-  <div class="buy-panel">
-    <div class="buy-top"><strong id="buyMoney">$10000</strong><span>ОСТАВШЕЕСЯ ДЛЯ ПОКУПКИ ВРЕМЯ: <b id="buyTimer">00:20</b></span><button id="buyClose">ЗАКРЫТЬ · B</button></div>
-    <div class="buy-tabs">
-      <button data-tab="gear" class="active">1&nbsp; Снаряжение</button><button data-tab="pistols">2&nbsp; Пистолеты</button><button data-tab="smg">3&nbsp; Промежуточное</button><button data-tab="rifles">4&nbsp; Винтовки</button><button data-tab="grenades">5&nbsp; Гранаты</button>
+<div id="buyMenu" class="buy-overlay cs2-buy" aria-hidden="true">
+  <div class="buy-panel cs2-buy-panel">
+    <div class="buy-top cs2-buy-top">
+      <div class="buy-brand"><b>REBORN</b><span>АРСЕНАЛ</span></div>
+      <div class="buy-wallet"><small>ДОСТУПНО</small><strong id="buyMoney">$800</strong></div>
+      <div class="buy-round-info"><small id="buyTeamLabel">СТОРОНА · КТ</small><b>ВРЕМЯ ПОКУПКИ <span id="buyTimer">00:06</span></b></div>
+      <button id="buyClose" aria-label="Закрыть магазин">× <small>ESC</small></button>
     </div>
-    <div id="buyGrid" class="buy-grid"></div>
-    <div id="buyMessage" class="buy-message">Выбери предмет для покупки</div>
+    <div class="cs2-buy-layout">
+      <nav class="buy-tabs cs2-buy-tabs" aria-label="Категории закупки">
+        <button data-tab="pistols" class="active"><i>01</i><span>ПИСТОЛЕТЫ</span></button>
+        <button data-tab="smg"><i>02</i><span>ПП</span></button>
+        <button data-tab="rifles"><i>03</i><span>ВИНТОВКИ</span></button>
+        <button data-tab="gear"><i>04</i><span>СНАРЯЖЕНИЕ</span></button>
+        <button data-tab="grenades"><i>05</i><span>ГРАНАТЫ</span></button>
+      </nav>
+      <section class="cs2-buy-catalog">
+        <div class="cs2-catalog-heading"><div><small>ВЫБЕРИ СНАРЯЖЕНИЕ</small><h2>МАГАЗИН ОРУЖИЯ</h2></div><span>МАТЧ С БОТАМИ</span></div>
+        <div id="buyGrid" class="buy-grid cs2-buy-grid"></div>
+        <div id="buyMessage" class="buy-message">Выбери предмет, чтобы посмотреть его характеристики.</div>
+      </section>
+      <aside class="cs2-buy-preview">
+        <div class="cs2-preview-top"><span>ПРЕДПРОСМОТР</span><b id="buyPreviewType">СТАРТОВОЕ ОРУЖИЕ</b></div>
+        <div class="cs2-preview-stage"><div class="cs2-preview-glow"></div><div id="buyPreviewSvg" class="cs2-preview-art"></div></div>
+        <div class="cs2-preview-info"><small id="buyPreviewCategory">ПИСТОЛЕТ</small><h2 id="buyPreviewName">USP-S</h2><p id="buyPreviewDesc">Стандартный пистолет выбранной стороны.</p><div class="cs2-preview-price"><span>ЦЕНА</span><b id="buyPreviewPrice">$200</b></div>
+          <div class="cs2-preview-stats"><div><span>УРОН</span><b id="buyStatDamage">42</b></div><div><span>МАГАЗИН</span><b id="buyStatAmmo">12 / 36</b></div><div><span>ДИСТАНЦИЯ</span><b id="buyStatRange">СРЕДНЯЯ</b></div></div>
+          <button id="buyPurchase" class="cs2-purchase">КУПИТЬ <span>↗</span></button>
+        </div>
+      </aside>
+    </div>
+    <div class="cs2-buy-footer"><span>ВЫБЕРИ ПРЕДМЕТ · ПОДТВЕРДИ ПОКУПКУ</span><span>ЗАКРЫТЬ: <kbd>B</kbd> ИЛИ <kbd>ESC</kbd></span></div>
   </div>
 </div>
 <script type="module">
