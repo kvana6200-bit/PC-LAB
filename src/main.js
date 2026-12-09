@@ -506,7 +506,11 @@ function updateBots(dt,now){
     if(!target)continue;
     const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
     bot.root.rotation.y=Math.atan2(dx,dz);
-    if(target.isWaypoint||d>9){
+    const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
+    const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
+    aim.y=target.isPlayer?camera.position.y:1.25;
+    const hasSight=!target.isWaypoint&&clearShot(muzzle,aim);
+    if(target.isWaypoint||d>9||!hasSight){
       if(target.isWaypoint&&d<.65)continue;
       const step=Math.min((target.isWaypoint?2.5:1.8)*dt,d),ux=dx/(d||1),uz=dz/(d||1);
       const dirs=[[ux,uz],[ux+uz*.7,uz-ux*.7],[ux-uz*.7,uz+ux*.7],[uz,-ux],[-uz,ux]];
@@ -524,17 +528,15 @@ function updateBots(dt,now){
         if(!collides(nx,nz,.38))pos.set(nx,0,nz);
         if(now>(bot.nextThink||0)){bot.nextThink=now+700;bot.strafe=-side;}
       }
-    }else if(!target.isWaypoint&&now>bot.nextShot){
+    }else if(!target.isWaypoint&&hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?720:950)+Math.random()*420;
-      const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
-      const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
-      aim.y=target.isPlayer?camera.position.y:1.25;
-      if(clearShot(muzzle,aim)){
-        spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
-        if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
-        else if(target.bot&&target.bot.alive){
-          target.bot.hp-=bot.team==='blue'?18:14;
-          if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;}
+      spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
+      if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
+      else if(target.bot&&target.bot.alive){
+        target.bot.hp-=bot.team==='blue'?18:14;
+        if(target.bot.hp<=0){
+          target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;
+          addKillFeed(bot.team==='blue'?'СОЮЗНИК':'ПРОТИВНИК','AK-47');
         }
       }
     }
