@@ -403,7 +403,7 @@ for(let i=0;i<blueBotCount+redBotCount;i++){
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
-let money=10000,buySeconds=20,buyMenuOpen=false,hasHelmet=false;
+let money=10000,buySeconds=6,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
 const move={forward:false,back:false,left:false,right:false,shift:false};
@@ -513,7 +513,7 @@ function clearShot(from,to){
   return hits.length===0;
 }
 function shoot(){
-  if(!controls.isLocked||!matchActive||matchEnded||!playerAlive)return;
+  if(!controls.isLocked||!matchActive||matchEnded||!playerAlive||roundFreezeSeconds>0)return;
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
@@ -566,17 +566,17 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=20;hasHelmet=false;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=6;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
-  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);controls.lock();
+  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');controls.lock();
 }
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
   if(won)roundsBlue++;else roundsRed++;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=20;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=6;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -590,7 +590,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')move.shift=true;
-  if(e.code==='Space'&&grounded&&controls.isLocked){playSound('jump',.55);velocityY=6.2;grounded=false;}
+  if(e.code==='Space'&&grounded&&controls.isLocked&&roundFreezeSeconds<=0){playSound('jump',.55);velocityY=6.2;grounded=false;}
   if(e.code==='KeyB'){openBuyMenu();return;}
   if(e.code==='KeyR')reload();if(e.code==='Digit1')setWeapon(1);
   if(e.code==='Digit2')setWeapon(2);if(e.code==='Digit3')setWeapon(3);
@@ -609,6 +609,7 @@ addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;});
 addEventListener('blur',()=>{mouseFireHeld=false;});
 document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
+  if(roundFreezeSeconds>0)return;
   const living=bots.filter(b=>b.alive);
   // Keep bot capsules separated so teammates and enemies cannot occupy the same spot.
   for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
@@ -724,8 +725,16 @@ let previous=performance.now(),hudClock=0;
 function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min((now-previous)/1000,.04);previous=now;
-  if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)renderBuyMenu();}
-  if(controls.isLocked&&matchActive&&!matchEnded){
+  if(matchActive&&roundFreezeSeconds>0){
+    roundFreezeSeconds=Math.max(0,roundFreezeSeconds-dt);
+    buySeconds=Math.max(0,buySeconds-dt);
+    if(buyMenuOpen)renderBuyMenu();
+    if(roundFreezeSeconds===0){
+      if(buyMenuOpen)closeBuyMenu();
+      notify('БОЙ НАЧАЛСЯ');
+    }
+  }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)renderBuyMenu();}
+  if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
     const speed=(move.shift?7.2:4.8)*dt;
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
     const len=Math.hypot(forward,side)||1;
