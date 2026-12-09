@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { playSound, setLoop } from './audio.js';
 
 // COUNTER STRIKE: REBORN — single-player Deathmatch prototype
@@ -204,105 +205,81 @@ function gunCylinder(parent,x,y,z,r1,r2,len,mat,radial=10){
   const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,radial),mat);
   o.position.set(x,y,z);o.rotation.x=Math.PI/2;parent.add(o);return o;
 }
-// Stylized cyan/green/blue collector-skin rifle prop, based on the
-// uploaded visual reference. Decorative game geometry only; not a real-world
-// firearm replica. The silhouette is intentionally exaggerated for readability.
+// Detailed low-poly game props with beveled surfaces and layered materials.
+// Stylized fictional game models, not functional replicas.
 const akModel=new THREE.Group();
-const matteBlack=material(0x20262d,.48);
-const darkSteel=material(0x414a53,.32);
-const brushedSteel=material(0x89949a,.28);
-const carbon=material(0x111820,.62);
-const turquoise=material(0x343a3d,.42);
-const cyan=material(0x596168,.38);
-const blue=material(0x20272c,.48);
-const neonGreen=material(0x454b4b,.55);
-const whiteMark=material(0xb1a58f,.65);
-const warmMetal=material(0xc69b65,.38);
-function skinBox(x,y,z,w,h,d,mat,rz=0){
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  mesh.position.set(x,y,z);mesh.rotation.z=rz;akModel.add(mesh);return mesh;
+const matteBlack=material(0x171c20,.52),darkSteel=material(0x343d43,.34),brushedSteel=material(0x78838a,.3),carbon=material(0x101519,.72);
+const rifleWood=material(0x67452e,.78),rifleWoodLight=material(0x956a43,.72),olive=material(0x343c35,.68),gunAccent=material(0x9b8668,.55);
+function propBox(parent,x,y,z,w,h,d,mat,rz=0,radius=.025){
+  const bevel=Math.max(.006,Math.min(radius,w*.22,h*.22,d*.22));
+  const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,bevel),mat);
+  mesh.position.set(x,y,z);mesh.rotation.z=rz;parent.add(mesh);return mesh;
 }
-function skinCylinder(x,y,z,r,len,mat,sides=12){
+function propCylinder(parent,x,y,z,r,len,mat,sides=12){
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,sides),mat);
-  mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);akModel.add(mesh);return mesh;
+  mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);parent.add(mesh);return mesh;
 }
-function skinPanel(x,y,z,w,h,d,mat,rz=0){
-  return skinBox(x,y,z,w,h,d,mat,rz);
-}
-// Long dark forward assembly and oversized front shroud.
-skinBox(.34,-.265,-.78,.22,.20,.78,matteBlack);
-skinBox(.34,-.20,-1.05,.25,.13,.43,darkSteel);
-skinCylinder(.34,-.255,-1.30,.055,.48,brushedSteel,12);
-skinCylinder(.34,-.255,-1.56,.075,.10,matteBlack,12);
-skinCylinder(.34,-.255,-1.625,.052,.045,brushedSteel,12);
-skinBox(.34,-.145,-1.17,.12,.08,.28,carbon);
-// Bright perforated green upper shroud with visible round vents.
-skinBox(.34,-.095,-.86,.27,.15,.48,neonGreen);
-skinBox(.34,-.018,-.86,.24,.025,.42,turquoise);
-for(let i=0;i<8;i++){
-  const vent=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,10),carbon);
-  vent.position.set(.205+(i%2)*.27,-.015,-1.045+Math.floor(i/2)*.105);
-  vent.rotation.z=Math.PI/2;akModel.add(vent);
-}
-// Main receiver: layered turquoise and blue panels with a dark lower frame.
-skinBox(.34,-.265,-.39,.29,.28,.68,matteBlack);
-skinPanel(.34,-.155,-.39,.295,.075,.63,darkSteel);
-skinPanel(.34,-.365,-.39,.27,.06,.62,carbon);
-skinPanel(.34,-.265,-.39,.012,.16,.49,turquoise);
-skinPanel(.34,-.26,-.045,.285,.24,.13,blue);
-skinPanel(.34,-.26,-.73,.29,.23,.11,neonGreen);
-// Graphic color blocks on the side evoke the uploaded custom skin.
-skinPanel(.195,-.255,-.38,.018,.19,.30,blue);
-skinPanel(.485,-.255,-.38,.018,.19,.30,cyan);
-skinPanel(.34,-.215,-.40,.012,.035,.43,whiteMark);
-// Stylized stock with a broad dark shoulder pad.
-skinBox(.34,-.285,.12,.27,.27,.44,carbon,-.04);
-skinBox(.34,-.285,.345,.29,.30,.13,matteBlack,-.04);
-skinBox(.34,-.22,.13,.24,.045,.32,darkSteel,-.04);
-skinBox(.34,-.34,.34,.22,.035,.08,carbon);
-// Angled grip and decorative trigger guard, simplified as nonfunctional shapes.
-skinBox(.34,-.49,-.23,.16,.28,.18,woodMat,-.16);
-skinBox(.34,-.45,-.48,.21,.10,.18,matteBlack);
-skinBox(.34,-.45,-.48,.14,.035,.12,brushedSteel);
-// Curved oversized dark power magazine, an intentionally stylized silhouette.
+function propLine(parent,x,y,z,w,h,d,mat,rz=0){return propBox(parent,x,y,z,w,h,d,mat,rz,.009);}
+// AK-47: shaped furniture, layered receiver, ribbed handguard and curved magazine.
+propBox(akModel,.34,-.285,.105,.27,.25,.48,rifleWood,-.035,.045);
+propBox(akModel,.34,-.285,.355,.285,.28,.105,matteBlack,-.035,.025);
+propBox(akModel,.34,-.205,.115,.235,.035,.34,rifleWoodLight,-.035,.012);
+propBox(akModel,.34,-.265,-.385,.30,.255,.72,matteBlack,0,.035);
+propBox(akModel,.34,-.135,-.39,.305,.055,.69,darkSteel,0,.018);
+propBox(akModel,.34,-.385,-.39,.27,.045,.66,carbon,0,.012);
+propBox(akModel,.185,-.255,-.39,.018,.145,.43,rifleWood,0,.012);
+propBox(akModel,.495,-.255,-.39,.018,.145,.43,rifleWood,0,.012);
+propBox(akModel,.34,-.16,-.875,.285,.17,.48,olive,0,.035);
+propBox(akModel,.34,-.075,-.875,.25,.035,.43,darkSteel,0,.012);
+for(let i=0;i<6;i++)propLine(akModel,.34,-.245,-1.055+i*.073,.29,.018,.025,carbon);
+for(const side of [-1,1])for(let i=0;i<5;i++)propBox(akModel,.34+side*.151,-.17,-1.015+i*.065,.012,.035,.032,carbon,0,.006);
+propCylinder(akModel,.34,-.255,-1.245,.052,.47,brushedSteel,12);
+propCylinder(akModel,.34,-.255,-1.49,.067,.09,matteBlack,12);
+propCylinder(akModel,.34,-.255,-1.555,.052,.045,brushedSteel,12);
+propBox(akModel,.34,-.145,-1.19,.11,.07,.17,carbon,0,.015);
 const magShape=new THREE.Shape();
-magShape.moveTo(-.075,.02);magShape.lineTo(.075,.02);
-magShape.lineTo(.085,-.20);magShape.quadraticCurveTo(.075,-.34,-.005,-.49);
-magShape.lineTo(-.12,-.66);magShape.lineTo(-.23,-.59);
-magShape.lineTo(-.12,-.39);magShape.quadraticCurveTo(-.055,-.25,-.075,-.10);
-magShape.closePath();
-const magGeo=new THREE.ExtrudeGeometry(magShape,{depth:.13,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.012,bevelThickness:.012});
-const mag=new THREE.Mesh(magGeo,matteBlack);mag.position.set(.34,-.39,-.60);akModel.add(mag);
-for(let i=0;i<5;i++){
-  skinBox(.34,-.49-i*.055,-.60-i*.018,.16,.012,.145,i%2?darkSteel:turquoise,-.18);
-}
-// Raised top optic and small luminous details.
-skinBox(.34,-.005,-.48,.17,.10,.22,carbon);
-skinBox(.34,.055,-.48,.11,.025,.15,brushedSteel);
-skinBox(.34,.015,-.48,.08,.045,.018,cyan);
-for(let i=0;i<4;i++){
-  skinBox(.49,-.21,-.57+i*.09,.018,.018,.025,whiteMark);
-}
-skinBox(.34,-.095,-.24,.08,.035,.11,whiteMark);
-skinBox(.34,-.095,-.13,.045,.025,.06,blue);
+magShape.moveTo(-.075,.02);magShape.lineTo(.075,.02);magShape.lineTo(.085,-.20);
+magShape.quadraticCurveTo(.075,-.34,-.005,-.49);magShape.lineTo(-.12,-.66);magShape.lineTo(-.23,-.59);
+magShape.lineTo(-.12,-.39);magShape.quadraticCurveTo(-.055,-.25,-.075,-.10);magShape.closePath();
+const magGeo=new THREE.ExtrudeGeometry(magShape,{depth:.145,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:5});
+const mag=new THREE.Mesh(magGeo,matteBlack);mag.position.set(.34,-.39,-.675);akModel.add(mag);
+for(let i=0;i<5;i++)propLine(akModel,.34,-.49-i*.052,-.62-i*.018,.145,.012,.155,i%2?darkSteel:carbon,-.17);
+propBox(akModel,.34,-.065,-.43,.12,.045,.58,carbon,0,.012);
+for(let i=0;i<7;i++)propLine(akModel,.34,-.035,-.66+i*.075,.13,.018,.025,brushedSteel);
+propBox(akModel,.34,.005,-.13,.09,.105,.075,matteBlack,0,.012);
+propBox(akModel,.34,.015,-.13,.045,.09,.025,brushedSteel,0,.008);
+propBox(akModel,.34,.005,-1.02,.08,.105,.075,matteBlack,0,.012);
+for(const side of [-1,1])for(let i=0;i<4;i++)propCylinder(akModel,.34+side*.158,-.285,-.57+i*.105,.018,.012,gunAccent,8);
+propBox(akModel,.34,-.475,-.235,.16,.29,.19,matteBlack,-.16,.025);
+propBox(akModel,.34,-.485,-.235,.145,.20,.035,rifleWood,-.16,.018);
+propBox(akModel,.34,-.445,-.48,.19,.075,.22,darkSteel,0,.018);
+propBox(akModel,.34,-.445,-.48,.13,.025,.17,carbon,0,.01);
 gun.add(akModel);
-// USP-S: compact sidearm with separate suppressor.
+
+// USP-S: layered compact frame, slide grooves, textured grip and suppressor.
 const uspModel=new THREE.Group();
-// Clean, stylized sidearm prop: slide, frame, grip panels and suppressor.
-gunBox(uspModel,.34,-.285,-.62,.205,.18,.58,gunBody);
-gunBox(uspModel,.34,-.205,-.64,.21,.045,.54,gunEdge);
-gunBox(uspModel,.34,-.365,-.62,.17,.04,.51,gunMetal);
-gunBox(uspModel,.34,-.17,-.55,.10,.025,.22,brushedSteel);
-gunBox(uspModel,.34,-.17,-.78,.11,.025,.13,carbon);
-for(let i=0;i<5;i++)gunBox(uspModel,.34,-.235,-.82+i*.075,.13,.012,.018,darkSteel);
-gunBox(uspModel,.34,-.43,-.47,.16,.34,.20,gripMat,.08);
-gunBox(uspModel,.34,-.43,-.48,.17,.24,.028,carbon,.08);
-gunBox(uspModel,.34,-.48,-.43,.17,.08,.20,gunEdge,.08);
-gunBox(uspModel,.34,-.20,-.94,.11,.09,.16,gunBody);
-gunBox(uspModel,.34,-.205,-1.13,.105,.105,.42,gunBody);
-gunCylinder(uspModel,.34,-.205,-1.40,.065,.065,.20,gunMetal,12);
-gunCylinder(uspModel,.34,-.205,-1.505,.068,.068,.035,gunEdge,12);
-gunBox(uspModel,.34,-.145,-.52,.09,.035,.20,gunMetal);
+const pistolBlack=material(0x171b1f,.4),pistolSlide=material(0x3e474d,.3),pistolEdge=material(0x89949a,.26),pistolGrip=material(0x242a2e,.82),pistolRubber=material(0x111518,.9);
+propBox(uspModel,.34,-.285,-.615,.205,.17,.62,pistolBlack,0,.035);
+propBox(uspModel,.34,-.195,-.625,.205,.055,.59,pistolSlide,0,.018);
+propBox(uspModel,.34,-.365,-.62,.18,.045,.54,pistolEdge,0,.014);
+propBox(uspModel,.34,-.245,-.34,.19,.11,.16,pistolBlack,0,.018);
+for(let i=0;i<6;i++)propLine(uspModel,.34,-.205,-.81+i*.045,.218,.012,.018,pistolRubber);
+propBox(uspModel,.232,-.29,-.58,.012,.075,.30,pistolEdge,0,.006);
+propBox(uspModel,.448,-.29,-.58,.012,.075,.30,pistolBlack,0,.006);
+propBox(uspModel,.34,-.475,-.425,.17,.32,.22,pistolGrip,.13,.028);
+propBox(uspModel,.34,-.475,-.445,.174,.235,.025,pistolRubber,.13,.014);
+for(let i=0;i<5;i++)propLine(uspModel,.34,-.39-i*.037,-.46,.145,.012,.035,pistolSlide,.13);
+const guard=new THREE.Mesh(new THREE.TorusGeometry(.095,.012,6,16),pistolEdge);
+guard.position.set(.34,-.405,-.56);guard.rotation.x=Math.PI/2;uspModel.add(guard);
+propBox(uspModel,.34,-.395,-.56,.025,.12,.025,pistolBlack,.08,.008);
+propBox(uspModel,.34,-.205,-.94,.13,.10,.17,pistolBlack,0,.02);
+propCylinder(uspModel,.34,-.205,-1.225,.067,.49,pistolSlide,14);
+propCylinder(uspModel,.34,-.205,-1.485,.073,.055,pistolBlack,14);
+propCylinder(uspModel,.34,-.205,-1.52,.052,.018,pistolEdge,14);
+propBox(uspModel,.34,-.115,-.54,.085,.035,.19,pistolEdge,0,.01);
+propBox(uspModel,.34,-.145,-.86,.075,.045,.055,pistolBlack,0,.01);
+propBox(uspModel,.34,-.145,-.36,.075,.045,.055,pistolBlack,0,.01);
+propBox(uspModel,.34,-.14,-.36,.025,.022,.018,pistolEdge,0,.004);
 uspModel.visible=false;gun.add(uspModel);
 // Blocky white Roblox-style arms, physically attached to the AK grip and handguard.
 const arms=new THREE.Group();
