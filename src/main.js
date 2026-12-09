@@ -505,8 +505,8 @@ function shoot(){
   if(hits.length){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){
-      if(bot.team==='blue')notify('ОГОНЬ ПО СВОИМ ОТКЛЮЧЁН');
-      else {const zone=hit.object.userData.hitZone||'body';const multiplier=zone==='head'?3:zone==='legs'?.75:1;const dealt=Math.round(def.damage*multiplier);bot.hp=Math.max(0,bot.hp-dealt);if(bot.hp<=0)killBot(bot);else notify((zone==='head'?'В ГОЛОВУ · ':'ПОПАДАНИЕ · ')+dealt);}
+      if(bot.team==='blue'){}
+      else {const zone=hit.object.userData.hitZone||'body';const multiplier=zone==='head'?3:zone==='legs'?.75:1;const dealt=Math.round(def.damage*multiplier);bot.hp=Math.max(0,bot.hp-dealt);if(bot.hp<=0)killBot(bot);else {}}
     }
   }
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
