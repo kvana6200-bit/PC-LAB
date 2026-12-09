@@ -346,7 +346,6 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
-}
 // Four separated spawn positions per team for the selected arena.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
