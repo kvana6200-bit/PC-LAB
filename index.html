@@ -7,25 +7,48 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="menu" class="overlay main-menu">
-  <div class="menu-noise"></div>
-  <header class="menu-header"><div class="menu-brand"><span class="brand-mark">R</span><span>REBORN<small>TACTICAL OPERATIONS</small></span></div><div class="menu-version">WEB EDITION <b>0.4</b></div></header>
-  <main class="menu-layout">
-    <section class="menu-copy">
-      <div class="eyebrow"><span class="live-dot"></span> ОДИНОЧНАЯ ИГРА · БОТЫ 4 НА 4</div>
-      <h1 id="menuTitle">COUNTER STRIKE<br><span>REBORN</span></h1>
-      <p id="menuText">Тактический матч против ботов. Подготовься, выбери снаряжение и выходи на карту.</p>
-      <button id="start" class="play-button"><span class="play-icon">▶</span> ИГРАТЬ <span class="play-arrow">→</span></button>
-      <div class="menu-note">КАРТА ЗАГРУЗИТСЯ ПОСЛЕ НАЖАТИЯ</div>
-    </section>
-    <aside class="menu-side">
-      <div class="side-label">ТЕКУЩИЙ РЕЖИМ</div><div class="mode-title">COMPETITIVE</div>
-      <div class="mode-line"><span>КОМАНДЫ</span><b>4 × 4</b></div><div class="mode-line"><span>ФОРМАТ</span><b>ДО 13 ПОБЕД</b></div><div class="mode-line"><span>КАРТА</span><b>MIRAGE DUEL</b></div>
-      <div class="side-divider"></div><div class="side-label">УПРАВЛЕНИЕ</div>
-      <div class="key-row"><kbd>W A S D</kbd><span>Движение</span></div><div class="key-row"><kbd>SHIFT</kbd><span>Бег</span></div><div class="key-row"><kbd>ЛКМ</kbd><span>Стрельба</span></div><div class="key-row"><kbd>R</kbd><span>Перезарядка</span></div><div class="key-row"><kbd>1 / 2 / 3</kbd><span>Оружие</span></div><div class="key-row"><kbd>B</kbd><span>Закупка</span></div>
+<div id="menu" class="overlay main-menu cs-menu">
+  <header class="cs-topbar">
+    <div class="cs-logo"><span class="cs-logo-mark">CS</span><span>COUNTER-STRIKE<small>REBORN EDITION</small></span></div>
+    <div class="cs-top-status"><span class="cs-status-dot"></span> ОФЛАЙН · ТРЕНИРОВКА</div>
+    <div class="cs-profile"><span class="cs-avatar">P</span><span>ИГРОК<small>ЛОКАЛЬНЫЙ ПРОФИЛЬ</small></span></div>
+  </header>
+  <div class="cs-menu-body">
+    <aside class="cs-sidebar">
+      <div class="cs-section-label">ГЛАВНОЕ МЕНЮ</div>
+      <button id="start" class="cs-play-button"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ<small>МАТЧ С БОТАМИ</small></span><b>›</b></button>
+      <div class="cs-nav-item"><span>▦</span><span>ИНВЕНТАРЬ<small>СКОРО</small></span></div>
+      <div class="cs-nav-item"><span>◈</span><span>НАГРАДЫ<small>СКОРО</small></span></div>
+      <div class="cs-nav-item"><span>⚙</span><span>НАСТРОЙКИ<small>СКОРО</small></span></div>
+      <div class="cs-sidebar-bottom"><span class="cs-build">BUILD 0.4</span><span>PC · WEB EDITION</span></div>
     </aside>
-  </main>
-  <footer class="menu-footer"><span>REBORN PROJECT</span><span>ТРЕНИРОВКА ПРОТИВ ИИ · БЕЗ СЕТЕВОЙ ИГРЫ</span></footer>
+    <main class="cs-main">
+      <div class="cs-main-shade"></div><div class="cs-architecture"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cs-hero-copy">
+        <div class="cs-kicker"><span></span> COMPETITIVE · OFFLINE</div>
+        <h1 id="menuTitle">COUNTER-STRIKE<br><em>REBORN</em></h1>
+        <p id="menuText">Тактический матч против ботов. Собери команду и выходи на Mirage.</p>
+      </div>
+      <div class="cs-map-card">
+        <div class="cs-map-thumb"><span class="map-sun"></span><span class="map-block map-block-a"></span><span class="map-block map-block-b"></span><span class="map-block map-block-c"></span><span class="map-label">DE_MIRAGE</span></div>
+        <div class="cs-map-info"><small>ВЫБРАННАЯ КАРТА</small><strong>MIRAGE DUEL</strong><span>КЛАССИЧЕСКАЯ КАРТА · 4 НА 4</span></div>
+      </div>
+      <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>КАРТА ЗАГРУЗИТСЯ ПОСЛЕ НАЖАТИЯ «ИГРАТЬ»</span></div>
+    </main>
+    <aside class="cs-right">
+      <div class="cs-right-heading">ИНФОРМАЦИЯ О МАТЧЕ</div>
+      <div class="cs-mode-art"><div class="cs-crosshair-art">+</div><div class="cs-mode-art-text">4 <small>VS</small> 4</div><span>БОИ ПРОТИВ ИИ</span></div>
+      <div class="cs-detail"><span>ТИП МАТЧА</span><b>COMPETITIVE</b></div>
+      <div class="cs-detail"><span>СОСТАВ КОМАНДЫ</span><b>4 × 4</b></div>
+      <div class="cs-detail"><span>ПОБЕДА</span><b>13 РАУНДОВ</b></div>
+      <div class="cs-controls-title">УПРАВЛЕНИЕ</div>
+      <div class="cs-control"><kbd>W A S D</kbd><span>Перемещение</span></div>
+      <div class="cs-control"><kbd>ЛКМ</kbd><span>Стрельба</span></div>
+      <div class="cs-control"><kbd>R</kbd><span>Перезарядка</span></div>
+      <div class="cs-control"><kbd>B</kbd><span>Закупка</span></div>
+    </aside>
+  </div>
+  <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
 </div>
 <div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
   <div class="loading-card"><div class="loading-emblem">R</div><div class="loading-kicker">REBORN · ЗАГРУЗКА</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>НЕ ЗАКРЫВАЙТЕ ЭТУ ВКЛАДКУ</small></div>
