@@ -24,5 +24,15 @@
 <div class="weapon"><small id="weaponName">AK-47</small><strong id="ammo">30 / 90</strong></div>
 </div><div id="toast"></div>
 </div>
+<div id="buyMenu" class="buy-overlay" aria-hidden="true">
+  <div class="buy-panel">
+    <div class="buy-top"><strong id="buyMoney">$10000</strong><span>ОСТАВШЕЕСЯ ДЛЯ ПОКУПКИ ВРЕМЯ: <b id="buyTimer">00:20</b></span><button id="buyClose">ЗАКРЫТЬ · B</button></div>
+    <div class="buy-tabs">
+      <button data-tab="gear" class="active">1&nbsp; Снаряжение</button><button data-tab="pistols">2&nbsp; Пистолеты</button><button data-tab="smg">3&nbsp; Промежуточное</button><button data-tab="rifles">4&nbsp; Винтовки</button><button data-tab="grenades">5&nbsp; Гранаты</button>
+    </div>
+    <div id="buyGrid" class="buy-grid"></div>
+    <div id="buyMessage" class="buy-message">Выбери предмет для покупки</div>
+  </div>
+</div>
 <script type="module" src="./src/main.js"></script>
 </body></html>
