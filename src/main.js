@@ -42,7 +42,6 @@ function block(x, y, z, w, h, d, mat, solid = true) {
   if (solid) solids.push({ minX: x-w/2, maxX: x+w/2, minZ: z-d/2, maxZ: z+d/2, mesh });
   return mesh;
 }
-block(0, -.2, 0, 78, .4, 78, sand, false);
 
 // SANDSTONE YARD — layout rebuilt from the user's reference screenshot.
 const paleStone=material(0xc9b58e), lightStone=material(0xe0d0aa), shadowStone=material(0x77664c);
@@ -370,9 +369,9 @@ function makeBot(index, x, z) {
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
 if(selectedMap==='urban'){
-  block(-30,.08,-22,8,.16,7,spawnBlue,false);block(30,.08,30,8,.16,7,spawnRed,false);
+  block(-32,.08,-12,8,.16,7,spawnBlue,false);block(30,.08,34,8,.16,7,spawnRed,false);
   ctSpawnPoints=[[-34,-13],[-31,-13],[-34,-10],[-31,-10]];
-  tSpawnPoints=[[28,30],[31,30],[28,33],[31,33]];
+  tSpawnPoints=[[28,33],[31,33],[28,35],[31,35]];
 }else{
   block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
   deco(-15,.18,29.4,4,.05,.22,lightStone);deco(15,.18,-29.4,4,.05,.22,lightStone);
