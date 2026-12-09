@@ -346,6 +346,8 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
+// Explicit module bridge keeps bot creation reachable during initial team setup.
+globalThis.makeBot = makeBot;
 // Four separated spawn positions per team for the selected arena.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
@@ -397,7 +399,7 @@ let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
   const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
-  const bot=makeBot(botIndex++,p[0],p[1]);bot.team=team;
+  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
