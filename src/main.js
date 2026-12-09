@@ -367,11 +367,33 @@ deco(6,.22,-33,3.6,.04,1.0,cloth);
 deco(-6,.22,33,3.6,.04,1.0,bluePaint);
 const ctSpawnPoints=[[-6.8,34],[-5.2,34],[-6.8,31],[-5.2,31]];
 const tSpawnPoints=[[5.2,-34],[6.8,-34],[5.2,-31],[6.8,-31]];
-function chooseSpawn(team,exclude=null){
+function chooseSpawn(team,exclude=null,occupied=[]){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
-  const options=list.filter(([x,z])=>!exclude||Math.hypot(x-exclude.x,z-exclude.z)>2.5);
-  const p=options[Math.floor(Math.random()*options.length)]||list[0];
+  const available=list.filter(([x,z])=>
+    (!exclude||Math.hypot(x-exclude.x,z-exclude.z)>2.5)&&
+    occupied.every(p=>Math.hypot(x-p.x,z-p.z)>=1.25)
+  );
+  const pool=available.length?available:list;
+  const ranked=pool.map(p=>({p,space:occupied.length?Math.min(...occupied.map(o=>Math.hypot(p[0]-o.x,p[1]-o.z))):Infinity}));
+  ranked.sort((a,b)=>b.space-a.space);
+  const bestSpace=ranked[0]?.space??0;
+  const best=ranked.filter(v=>v.space>=bestSpace-.05);
+  const p=best[Math.floor(Math.random()*best.length)]?.p||list[0];
   return [p[0],p[1]];
+}
+function reserveSpawn(team,occupied){
+  const p=chooseSpawn(team,null,occupied[team]);
+  occupied[team].push({x:p[0],z:p[1]});
+  return p;
+}
+function assignRoundSpawns(){
+  const occupied={blue:[],red:[]};
+  for(const b of bots){
+    const p=reserveSpawn(b.team,occupied);
+    scene.remove(b.root);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;
+    scene.add(b.root);b.nextShot=performance.now()+1200;b.nextThink=0;
+  }
+  return reserveSpawn(playerTeam,occupied);
 }
 function freeSpawn(exclude=null){return chooseSpawn(Math.random()<.5?'blue':'red',exclude);}
 const selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
@@ -380,8 +402,9 @@ const enemyTeam=playerTeam==='blue'?'red':'blue';
 const allyBotCount=selectedMode==='1v1'?0:3;
 const enemyBotCount=selectedMode==='1v1'?1:4;
 let botIndex=0;
+const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
-  const team=i<allyBotCount?playerTeam:enemyTeam,p=chooseSpawn(team);
+  const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
   const bot=makeBot(botIndex++,p[0],p[1]);bot.team=team;
 }
 
@@ -613,15 +636,14 @@ function startMatch(){
   setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=6;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
-  for(const b of bots){scene.remove(b.root);b.alive=false;const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
-  const p=chooseSpawn(playerTeam);camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');controls.lock();
+  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');controls.lock();
 }
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
   if(won){if(playerTeam==='blue')roundsBlue++;else roundsRed++;}else{if(playerTeam==='blue')roundsRed++;else roundsBlue++;}
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=6;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn(playerTeam);camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=6;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -659,16 +681,21 @@ document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFi
 function updateBots(dt,now){
   if(roundFreezeSeconds>0)return;
   const living=bots.filter(b=>b.alive);
-  // Keep bot capsules separated so teammates and enemies cannot occupy the same spot.
-  for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
-    const a=living[i].root.position,b=living[j].root.position;
-    let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
-    if(d<0.92){
-      if(d<0.001){dx=(i%2?1:-1);dz=(j%2?1:-1);d=Math.hypot(dx,dz);}
-      const push=(0.92-d)*0.52,ux=dx/d,uz=dz/d;
-      const ax=a.x-ux*push,az=a.z-uz*push,bx=b.x+ux*push,bz=b.z+uz*push;
-      if(!collides(ax,az,.38)){a.x=ax;a.z=az;}
-      if(!collides(bx,bz,.38)){b.x=bx;b.z=bz;}
+  // Solid body separation: resolve overlap several times before AI movement.
+  const bodyGap=1.02;
+  for(let pass=0;pass<3;pass++){
+    for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
+      const a=living[i].root.position,b=living[j].root.position;
+      let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+      if(d>=bodyGap)continue;
+      if(d<.001){dx=(i%2?1:-1);dz=(j%2?1:-1);d=Math.hypot(dx,dz);}
+      const overlap=bodyGap-d,ux=dx/d,uz=dz/d;
+      const ax=a.x-ux*overlap*.5,az=a.z-uz*overlap*.5;
+      const bx=b.x+ux*overlap*.5,bz=b.z+uz*overlap*.5;
+      const canA=!collides(ax,az,.42),canB=!collides(bx,bz,.42);
+      if(canA&&canB){a.x=ax;a.z=az;b.x=bx;b.z=bz;}
+      else if(canA){a.x-=ux*overlap;a.z-=uz*overlap;}
+      else if(canB){b.x+=ux*overlap;b.z+=uz*overlap;}
     }
   }
   for(const bot of bots){
@@ -732,7 +759,7 @@ function updateBots(dt,now){
           if(other===bot||!other.alive)continue;
           const od=Math.hypot(nx-other.root.position.x,nz-other.root.position.z);
           const current=Math.hypot(pos.x-other.root.position.x,pos.z-other.root.position.z);
-          if(od<.72&&(current>=.72||od<current-.005)){blocked=true;break;}
+          if(od<1.02&&(current>=1.02||od<current-.005)){blocked=true;break;}
           if(od<1.35)crowdPenalty+=(1.35-od)*1.8;
         }
         if(blocked)continue;
@@ -745,7 +772,8 @@ function updateBots(dt,now){
         bot.pathBias=-(bot.pathBias||1);
         const angle=baseAngle+(bot.pathBias||1)*Math.PI/2;
         const nx=pos.x+Math.sin(angle)*step,nz=pos.z+Math.cos(angle)*step;
-        if(!collides(nx,nz,.38))pos.set(nx,0,nz);
+        const teammateClear=living.every(other=>other===bot||!other.alive||Math.hypot(nx-other.root.position.x,nz-other.root.position.z)>=1.02);
+        if(!collides(nx,nz,.42)&&teammateClear)pos.set(nx,0,nz);
       }
     }else if(hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
