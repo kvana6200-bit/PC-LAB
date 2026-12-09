@@ -751,7 +751,7 @@ function updateBots(dt,now){
   }
   // A dead player spectates a surviving CT teammate until the round is decided.
   if(spectatorMode){
-    if(!spectatorBot||!spectatorBot.alive)spectatorBot=bots.find(b=>b.alive&&b.team==='blue')||null;
+    if(!spectatorBot||!spectatorBot.alive)spectatorBot=bots.find(b=>b.alive&&b.team===playerTeam)||null;
     if(spectatorBot){
       const p=spectatorBot.root.position, a=spectatorBot.root.rotation.y;
       camera.position.set(p.x-Math.sin(a)*3.2,2.25,p.z-Math.cos(a)*3.2);
