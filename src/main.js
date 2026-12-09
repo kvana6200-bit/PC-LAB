@@ -759,7 +759,8 @@ function closeBuyMenu(){
   buyMenuOpen=false;buyMenu.classList.remove('open');buyMenu.setAttribute('aria-hidden','true');
   if(matchActive&&!matchEnded&&playerAlive)controls.lock();
 }
-document.querySelector('#buyClose').addEventListener('click',closeBuyMenu);\ndocument.querySelector('#buyShortcut').addEventListener('click',openBuyMenu);
+document.querySelector('#buyClose').addEventListener('click',closeBuyMenu);
+document.querySelector('#buyShortcut').addEventListener('click',openBuyMenu);
 document.addEventListener('click',event=>{if(event.target.closest('button'))playSound('menu_click',.3);});
 document.querySelectorAll('.buy-tabs button').forEach(button=>button.addEventListener('click',()=>{
   buyTab=button.dataset.tab;document.querySelectorAll('.buy-tabs button').forEach(b=>b.classList.toggle('active',b===button));renderBuyMenu();
