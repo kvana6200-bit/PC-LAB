@@ -602,9 +602,9 @@ function updateBots(dt,now){
     const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
     aim.y=target.isPlayer?camera.position.y:1.25;
     const hasSight=!target.isWaypoint&&clearShot(muzzle,aim);
-    if(target.isWaypoint||d>9||!hasSight){
+    if(target.isWaypoint||d>14||!hasSight){
       if(target.isWaypoint&&d<.65)continue;
-      const step=Math.min((target.isWaypoint?3.5:3.0)*dt,d),ux=dx/(d||1),uz=dz/(d||1);
+      const step=Math.min((target.isWaypoint?3.8:3.6)*dt,d),ux=dx/(d||1),uz=dz/(d||1);
       const dirs=[[ux,uz],[ux+uz*.7,uz-ux*.7],[ux-uz*.7,uz+ux*.7],[uz,-ux],[-uz,ux]];
       let best=null,bestDist=d;
       for(const [vx,vz] of dirs){
@@ -629,11 +629,11 @@ function updateBots(dt,now){
         if(now>(bot.nextThink||0)){bot.nextThink=now+700;bot.strafe=-side;}
       }
     }else if(!target.isWaypoint&&hasSight&&now>bot.nextShot){
-      bot.nextShot=now+(bot.team==='blue'?520:650)+Math.random()*260;
+      bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
       spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
-      if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
+      if(target.isPlayer&&bot.team==='red')damagePlayer(9+Math.floor(Math.random()*5));
       else if(target.bot&&target.bot.alive){
-        target.bot.hp-=bot.team==='blue'?18:14;
+        target.bot.hp-=bot.team==='blue'?22:18;
         if(target.bot.hp<=0){
           target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;
           addKillFeed(bot.team==='blue'?'СОЮЗНИК':'ПРОТИВНИК','AK-47');
