@@ -248,6 +248,7 @@ camera.add(arms);
 
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
+let cameraRecoil=0,appliedCameraRecoil=0,shotBloom=0;
 const knife = new THREE.Group();
 const handle = new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.42),gripMat); handle.position.set(.32,-.32,-.65); knife.add(handle);
 const blade = new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.58),metal); blade.position.set(.32,-.26,-1.12); knife.add(blade);
@@ -387,16 +388,23 @@ function shoot(){
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
-  if(weapon!==3){recoilKick=Math.min(recoilKick+.075,.22);recoilSide+=(Math.random()-.5)*.035;recoilRoll+=(Math.random()-.5)*.018;}
+  if(weapon!==3){
+    recoilKick=Math.min(recoilKick+(weapon===1?.075:.035),.30);
+    recoilSide+=(Math.random()-.5)*(weapon===1?.035:.014);
+    recoilRoll+=(Math.random()-.5)*.018;
+    cameraRecoil=Math.min(cameraRecoil+(weapon===1?.014:.006),.16);
+    shotBloom=Math.min(shotBloom+(weapon===1?.0032:.0012),.025);
+  }
   if(weapon===3){
-    const candidates=bots.filter(b=>b.alive);
+    const candidates=bots.filter(b=>b.alive&&b.team==='red');
     const target=candidates.map(b=>({b,d:camera.position.distanceTo(b.root.position)})).filter(o=>o.d<2.7).sort((a,b)=>a.d-b.d)[0];
     if(target){killBot(target.b);}else notify('СЛИШКОМ ДАЛЕКО');
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
   ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
-  const spread=def.spread;
+  const spread=def.spread+shotBloom;
+  // Randomized shot dispersion grows during sustained fire and settles after a pause.
   raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
   raycaster.far=90;
   const parts=[];for(const b of bots)if(b.alive)b.root.traverse(o=>{if(o.isMesh)parts.push(o);});
@@ -406,13 +414,16 @@ function shoot(){
   spawnTracer(tracerStart,tracerEnd,0xffd36a);
   if(hits.length){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
-    if(bot){bot.hp-=def.damage;if(bot.hp<=0)killBot(bot);else notify('ПОПАДАНИЕ');}
+    if(bot){
+      if(bot.team==='blue')notify('ОГОНЬ ПО СВОИМ ОТКЛЮЧЁН');
+      else {bot.hp-=def.damage;if(bot.hp<=0)killBot(bot);else notify('ПОПАДАНИЕ');}
+    }
   }
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
   kills=0;deaths=0;health=100;armor=100;playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
-  camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;
+  camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
   const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
 }
@@ -548,6 +559,9 @@ function animate(now){
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
+    cameraRecoil=Math.max(0,cameraRecoil-dt*.055);shotBloom=Math.max(0,shotBloom-dt*.012);
+    const recoilDelta=cameraRecoil-appliedCameraRecoil;
+    camera.rotation.x=clamp(camera.rotation.x-recoilDelta,-1.35,1.35);appliedCameraRecoil=cameraRecoil;
     gun.position.y=-.12+Math.sin(now*.009)*.008-recoilKick*.62;
     gun.position.z=recoilKick*.9;
     gun.position.x=.1+Math.sin(now*.006)*.006+recoilSide;
