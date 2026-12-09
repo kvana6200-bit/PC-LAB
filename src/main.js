@@ -223,6 +223,14 @@ gunBox(akModel,.34,-.075,-.38,.08,.035,.07,gunMetal);
 gunBox(akModel,.22,-.28,-.58,.025,.11,.28,gunEdge);
 gunBox(akModel,.46,-.28,-.58,.025,.11,.28,gunEdge);
 gunBox(akModel,.34,-.20,-.73,.045,.035,.08,gunMetal);
+// Additional AK details: gas tube, charging handle, buttplate and top rail.
+gunBox(akModel,.34,-.075,-.88,.12,.045,.36,gunBody);
+gunBox(akModel,.465,-.24,-.48,.075,.055,.12,gunMetal);
+gunBox(akModel,.34,-.29,.34,.23,.22,.045,gunEdge);
+gunBox(akModel,.34,-.105,-.57,.105,.035,.46,gunMetal);
+gunBox(akModel,.34,-.015,-.58,.13,.16,.25,gunBody);
+gunBox(akModel,.34,.068,-.58,.105,.025,.19,gunEdge);
+gunBox(akModel,.34,-.015,-.58,.085,.085,.025,gunMetal);
 gun.add(akModel);
 // USP-S: compact sidearm with separate suppressor.
 const uspModel=new THREE.Group();
@@ -278,8 +286,8 @@ function makeBot(index, x, z) {
   const root = new THREE.Group();
   const uniform = material(botColors[index % botColors.length]);
   const skin = material(0xc59d79), boots = material(0x292d30), vest = material(0x343b3c);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(.68,.82,.34),uniform); torso.position.y=1.28; root.add(torso);
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.37),vest); chest.position.set(0,1.42,.015); root.add(chest);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(.68,.82,.34),uniform); torso.position.y=1.28; torso.userData.hitZone='body'; root.add(torso);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.37),vest); chest.position.set(0,1.42,.015); chest.userData.hitZone='body'; root.add(chest);
   const slungGun=new THREE.Group();
   const botGunBody=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.72),material(0x20272b,.55));botGunBody.position.set(.48,1.56,.12);slungGun.add(botGunBody);
   const botGunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.42,8),material(0x68747a,.5));botGunBarrel.rotation.x=Math.PI/2;botGunBarrel.position.set(.48,1.57,-.43);slungGun.add(botGunBarrel);
@@ -287,11 +295,11 @@ function makeBot(index, x, z) {
   const botGunGrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.24,.13),material(0x252a2d,.9));botGunGrip.position.set(.48,1.39,.05);slungGun.add(botGunGrip);
   const sling=new THREE.Mesh(new THREE.BoxGeometry(.045,.65,.045),material(0x343b40,.95));sling.position.set(.19,1.48,.06);sling.rotation.z=-.42;root.add(sling);
   slungGun.rotation.x=-.12;slungGun.rotation.z=-.08;root.add(slungGun);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),skin); head.position.y=1.88; root.add(head);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin); head.position.y=1.88; head.userData.hitZone='head'; root.add(head);
   const legs=[];
   for (const side of [-1,1]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(.23,.66,.25),uniform);
-    leg.position.set(side*.19,.48,0); root.add(leg); legs.push(leg);
+    leg.position.set(side*.19,.48,0); leg.userData.hitZone='legs'; root.add(leg); legs.push(leg);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(.25,.16,.38),boots);
     foot.position.set(side*.19,.12,-.06); root.add(foot);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.22),uniform);
@@ -439,7 +447,7 @@ function shoot(){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){
       if(bot.team==='blue')notify('ОГОНЬ ПО СВОИМ ОТКЛЮЧЁН');
-      else {bot.hp-=def.damage;if(bot.hp<=0)killBot(bot);else notify('ПОПАДАНИЕ');}
+      else {const zone=hit.object.userData.hitZone||'body';const multiplier=zone==='head'?3:zone==='legs'?.75:1;const dealt=Math.round(def.damage*multiplier);bot.hp=Math.max(0,bot.hp-dealt);if(bot.hp<=0)killBot(bot);else notify((zone==='head'?'В ГОЛОВУ · ':'ПОПАДАНИЕ · ')+dealt);}
     }
   }
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
