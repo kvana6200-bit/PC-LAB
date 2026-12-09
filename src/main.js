@@ -103,9 +103,14 @@ if(selectedMap==='urban'){
     return (urbanMask[bit>>3]&(1<<(7-(bit&7))))!==0;
   };
   const concrete=material(0x88877b),edgeStone=material(0x77766c),brick=material(0x865b43),darkBrick=material(0x493a32),roof=material(0x9a8060),metalDoor=material(0x4b514f);
-  scene.background=new THREE.Color(0x171716);
-  scene.fog=new THREE.Fog(0x77736b,64,118);
-  sun.color.setHex(0xffdfb8);sun.position.set(-18,34,14);
+  // Bright daytime sky and a visible sun above the Urban Maze.
+  scene.background=new THREE.Color(0x91b9d1);
+  scene.fog=new THREE.Fog(0x9bbdce,78,142);
+  sun.color.setHex(0xffe6bd);sun.intensity=2.35;sun.position.set(-34,38,-42);
+  const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.1,20,16),new THREE.MeshBasicMaterial({color:0xfff0c4}));
+  sunDisc.position.set(-34,29,-42);scene.add(sunDisc);
+  const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(5.2,20,16),new THREE.MeshBasicMaterial({color:0xffe1a0,transparent:true,opacity:.13,depthWrite:false}));
+  sunGlow.position.copy(sunDisc.position);scene.add(sunGlow);
   // Merge contiguous walkable cells into floor strips to keep the map light on older PCs.
   for(let z=0;z<gridSize;z++){
     let run=-1;
@@ -351,9 +356,9 @@ globalThis.makeBot = function makeBot(index, x, z) {
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
 if(selectedMap==='urban'){
-  block(-26,.08,-14,5,.16,4,spawnBlue,false);block(27,.08,30,5,.16,4,spawnRed,false);
-  ctSpawnPoints=[[-26.4,-14.4],[-25.2,-14.4],[-26.4,-13.2],[-25.2,-13.2]];
-  tSpawnPoints=[[26.4,30],[27.6,30],[26.4,31.2],[27.6,31.2]];
+  block(-26,.08,-14,7,.16,5.5,spawnBlue,false);block(27,.08,30,7,.16,5.5,spawnRed,false);
+  ctSpawnPoints=[[-28.2,-15.4],[-23.8,-15.4],[-28.2,-12.6],[-23.8,-12.6]];
+  tSpawnPoints=[[24.8,28.6],[29.2,28.6],[24.8,31.4],[29.2,31.4]];
 }else{
   block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
   deco(-15,.18,29.4,4,.05,.22,lightStone);deco(15,.18,-29.4,4,.05,.22,lightStone);
@@ -716,7 +721,7 @@ function updateBots(dt,now){
     }
     // Цель каждый кадр выбирается по ближайшему противнику; фиксированных маршрутных точек нет.
     bot.phase+=dt*7;
-    const movingBot=dist>1.8;
+    const movingBot=dist>5.2;
     const stride=movingBot?Math.sin(bot.phase)*.52:0;
     bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
     bot.feet[0].rotation.x=-stride*.42;bot.feet[1].rotation.x=stride*.42;
@@ -731,8 +736,8 @@ function updateBots(dt,now){
     const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
     aim.y=target.isPlayer?camera.position.y:1.25;
     const hasSight=clearShot(muzzle,aim);
-    if(d>14||!hasSight){
-      const step=Math.min(3.6*dt,Math.max(0,d-1.6));
+    if(d>5.2||!hasSight){
+      const step=Math.min(4.0*dt,Math.max(0,d-1.8));
       const baseAngle=Math.atan2(dx,dz);
       if(now>(bot.nextThink||0)){
         bot.nextThink=now+850+Math.random()*900;
@@ -741,7 +746,7 @@ function updateBots(dt,now){
       // Бот сам выбирает направление обхода: проверяет несколько углов,
       // избегает стен и союзников, но продолжает двигаться к выбранному врагу.
       const bias=bot.pathBias||1;
-      const offsets=[0,bias*.42,-bias*.42,bias*.88,-bias*.88,bias*1.35,-bias*1.35,Math.PI];
+      const offsets=[0,bias*.42,-bias*.42,bias*.88,-bias*.88,bias*1.35,-bias*1.35,bias*2.05,-bias*2.05,bias*2.7,-bias*2.7,Math.PI];
       let best=null,bestScore=Infinity;
       for(const offset of offsets){
         const angle=baseAngle+offset;
