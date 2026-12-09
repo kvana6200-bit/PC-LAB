@@ -361,3 +361,17 @@ html,body{
   .cs-logo{width:clamp(112px,34vw,165px);height:48px}
   .cs-logo .reborn-logo{height:48px}
 }
+
+
+/* In-match Escape confirmation */
+.exit-confirm{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px;background:#05090edb;backdrop-filter:blur(8px)}
+.exit-confirm.visible{display:grid}
+.exit-confirm-panel{width:min(460px,100%);padding:30px;background:linear-gradient(145deg,#1b2935,#0d151e);border:1px solid #53616b;border-top:3px solid #d5a34d;box-shadow:0 24px 90px #000b;color:#edf2f5}
+.exit-confirm-panel>small{color:#d7ad68;font-size:9px;font-weight:800;letter-spacing:2px}
+.exit-confirm-panel h2{margin:12px 0;font-size:clamp(23px,5vw,32px);letter-spacing:1.5px}
+.exit-confirm-panel p{margin:0;color:#aab8c0;font-size:13px;line-height:1.6}
+.exit-confirm-actions{display:flex;gap:10px;margin-top:24px}
+.exit-confirm-actions button{flex:1;min-height:44px;padding:10px;border:1px solid #68737a;background:#17232e;color:#e5edf1;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer}
+.exit-confirm-actions #exitLeave{border-color:#d5a34d;background:#d5a34d;color:#101820}
+.exit-confirm-actions button:hover{filter:brightness(1.13)}
+@media(max-width:480px){.exit-confirm-actions{flex-direction:column}}
