@@ -353,3 +353,11 @@ html,body{
 /* Uploaded REBORN logo */
 .cs-logo .reborn-logo{display:block;width:52px;height:42px;object-fit:contain;flex:0 0 auto}
 .loading-logo{display:block;width:min(220px,70%);height:104px;object-fit:contain;margin:0 auto 18px}
+
+/* Main menu brand: make the uploaded logo the visual title */
+.cs-logo{width:min(230px,28vw);height:58px;gap:0;flex:0 0 auto}
+.cs-logo .reborn-logo{width:100%;height:58px;object-fit:contain;object-position:left center}
+@media(max-width:620px){
+  .cs-logo{width:clamp(112px,34vw,165px);height:48px}
+  .cs-logo .reborn-logo{height:48px}
+}
