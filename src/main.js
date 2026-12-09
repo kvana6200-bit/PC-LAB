@@ -92,111 +92,81 @@ function stonePillar(x,z,h=4){
 }
 const selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
 if(selectedMap==='urban'){
-  const concrete=material(0x77766c),brick=material(0x754b39),darkBrick=material(0x493a32),roof=material(0x9a8060),metalDoor=material(0x4b514f);
-  scene.background=new THREE.Color(0x171716);scene.fog=new THREE.Fog(0x77736b,58,112);sun.color.setHex(0xffdfb8);sun.position.set(-18,34,14);
-  block(0,-.18,0,78,.36,78,concrete,false);
-  block(0,2.1,-38,76,4.2,1,brick);block(0,2.1,38,76,4.2,1,brick);block(-38,2.1,0,1,4.2,76,brick);block(38,2.1,0,1,4.2,76,brick);
-  block(-25,2.2,-25,24,4.4,19,brick);block(-25,4.45,-25,21,.25,16,roof,false);
-  block(-2,2,-32,15,4,10,darkBrick);block(8,2,-34,5,4,7,brick);
-  block(25,2.1,-27,22,4.2,20,brick);block(25,4.25,-27,19,.25,17,roof,false);
-  block(0,2.1,-9,25,4.2,1.2,brick);block(-12,2.1,1,1.2,4.2,19,brick);block(12,2.1,-1,1.2,4.2,15,brick);block(0,2.1,10,25,4.2,1.2,brick);
-  block(-4,1.7,-18,1.1,3.4,8,darkBrick);block(6,1.7,18,1.1,3.4,9,darkBrick);
-  block(31,2,-4,1.2,4,24,brick);block(23,2,12,16,4,1.2,brick);block(17,2,20,1.2,4,14,brick);block(29,2,27,17,4,1.2,brick);block(35,2,19,1.2,4,15,brick);
-  block(-22,2,12,1.2,4,23,brick);block(-12,2,23,20,4,1.2,brick);block(-3,2,31,1.2,4,13,brick);block(7,2,28,16,4,1.2,brick);block(12,2,19,1.2,4,11,brick);block(-32,2,18,1.2,4,16,brick);block(-30,2,30,14,4,1.2,brick);
-  block(-28,2,4,13,4,1.2,brick);block(-34,2,-1,1.2,4,11,brick);block(-28,2,9,13,4,1.2,brick);block(27,2,31,17,4,1.2,brick);block(36,2,25,1.2,4,12,brick);
-  for(const [x,z,w,d] of [[-25,-35,17,.35],[25,-37,17,.35],[-28,14,9,.35],[27,33,12,.35],[0,20,10,.35]])deco(x,3.85,z,w,.18,d,roof);
-  for(const [x,z,w,d] of [[-13,-15,2.4,2],[5,-15,2,2],[17,-10,2.2,2],[29,2,2,2],[-16,18,2,2],[3,25,2,2],[23,17,2.3,2],[-31,25,2,2]])crate(x,z,w,1.35,d,woodDark);
-  for(const [x,z] of [[-5,3],[8,14],[30,-15],[-31,-8],[0,34]])block(x,.7,z,1.8,1.4,1.8,metal);
-  for(let x=-35;x<=35;x+=4){deco(x,4.25,-37.35,3.7,.16,.18,brick);deco(x,4.25,37.35,3.7,.16,.18,brick);}
+  // URBAN MAZE — walkable floor cells traced from the complete 800x800 top-down reference.
+  const urbanMaskData=atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIwAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAH/4AAAAB/3/+AAAAAf9/7/4AP//84AAAAD/x///gA////gAAAAf/P//+AD/AAGAAAAA//v7/4AP8D///wAAB///wP+z/wP///gAAG///A//f/A////AAAb/////t/sD///+AAD//////g/wf///8AAf//////j+D/9//wAB////9/+LwP+AA/AAP////z+AGA/wAD8AAf/////+AAD/AAPwAB/f////4AAP8AA/AAB//////gAA/wAB8AAH3////+AAD/AAHwAAf/////4AAP8AO/AAB9v/wB3gAA/wB//8AH///AHOAAD/AH//wAf//8Df4AAP8Af/7AB///wMfgAA/wB//8AH///Aw+AAD/AH//wAf//8Dz4AAP/AP/4AB///gP/gAA/8A//gAGGMeA3/AAf/wA/+AAEAwADf+AD//AA/4AAYHAAN/////8AD/gABh+AA3/////wAP4YAHP4AHf/////AA/DgAf//gf/////8AD8OAB//+B//////wAPw4AP//4H//////AA/3gA///gf/////8AD/eAB//+B//////wAP94AH5P4Hv/////AA/jgAAAf8ef////8AD8OAAAB/55/////wAPw4AD///ngHD///AA/DgAP//+eAYP//4AD8GAA////4Dwf/+AAPwAAD////gfgAAAAA/AAAP///+A+P/+H//8AAA////4D4//4f//wAAD////gPj//h///AAAP///+AeP/+G//8AAA///5wB4//4b/9wAAD///PAPAgAB//8AAAP//8/j/wAAH//wAAA///z//9AAAfkAAAAD///P//0z/B+eAAAAP//8///f/+H54AAAA/9/wX//f/4f3AAAeAAH/Ad////h/cAAD4gAf+AH///+H5wAAPgAB/4Af///4f3AAA+D///gB////hh8AAD4P//+AH///8GD4AAP////4Af///AAHwAA////+gB///8AAfAAD////+AH///wAB8AAP////4Af///AAHwAA////+gB///8///AAD////+AH///3yP8AAH/P//4Af///fA/wAAAAAD+gB///98z/AAAAAAH+AH///3/v8AAAAAAf4Af///J/8wAAAAAD////3/8X//AAAAAAP//////+H/wAAAAAAf//////4f/AAAAAAA//////+GPwAAAAAAB//////wAAAAAAAAADv/////AAAAAAAAAAP//3//8AAAAAAAAAA9//76/wAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+  const urbanMask=new Uint8Array(urbanMaskData.length);
+  for(let i=0;i<urbanMaskData.length;i++)urbanMask[i]=urbanMaskData.charCodeAt(i);
+  const gridSize=100,cell=.96,origin=-48;
+  const walkable=(x,z)=>{
+    if(x<0||z<0||x>=gridSize||z>=gridSize)return false;
+    const bit=z*gridSize+x;
+    return (urbanMask[bit>>3]&(1<<(7-(bit&7))))!==0;
+  };
+  const concrete=material(0x88877b),edgeStone=material(0x77766c),brick=material(0x865b43),darkBrick=material(0x493a32),roof=material(0x9a8060),metalDoor=material(0x4b514f);
+  scene.background=new THREE.Color(0x171716);
+  scene.fog=new THREE.Fog(0x77736b,64,118);
+  sun.color.setHex(0xffdfb8);sun.position.set(-18,34,14);
+  // Merge contiguous walkable cells into floor strips to keep the map light on older PCs.
+  for(let z=0;z<gridSize;z++){
+    let run=-1;
+    for(let x=0;x<=gridSize;x++){
+      const on=x<gridSize&&walkable(x,z);
+      if(on&&run<0)run=x;
+      if(!on&&run>=0){
+        const width=(x-run)*cell;
+        block(origin+(run+x)*cell/2,-.18,origin+(z+.5)*cell,width,.36,cell,concrete,false);
+        run=-1;
+      }
+    }
+  }
+  // Build solid perimeter walls along every edge between the stone walkways and the black void/buildings.
+  for(let z=0;z<gridSize;z++)for(let x=0;x<gridSize;x++)if(walkable(x,z)){
+    const wx=origin+(x+.5)*cell,wz=origin+(z+.5)*cell;
+    const wallMat=((x*7+z*11)%9===0)?brick:edgeStone;
+    if(!walkable(x,z-1))block(wx,1.62,wz-cell/2,cell,3.24,.18,wallMat);
+    if(!walkable(x,z+1))block(wx,1.62,wz+cell/2,cell,3.24,.18,wallMat);
+    if(!walkable(x-1,z))block(wx-cell/2,1.62,wz,.18,3.24,cell,wallMat);
+    if(!walkable(x+1,z))block(wx+cell/2,1.62,wz,.18,3.24,cell,wallMat);
+  }
+  // Recognisable low props from the overhead reference: pallets, crates and scattered cover.
+  crate(-13.2,-31.2,2.4,1.25,1.8,woodDark);
+  crate(15.6,-31.2,2.8,1.3,1.9,woodDark);
+  crate(27.6,-16.8,1.9,1.25,2.0,woodDark);
+  crate(-33.6,22.8,2.8,1.35,2.1,woodDark);
+  crate(30,30,2.2,1.25,1.8,woodDark);
+  block(5,1.05,3,2.2,2.1,1.5,metal);
+  block(-7,.75,27,1.8,1.5,1.5,crateMat);
 }else{
-// Wide, flat sandy yard and tall sandstone perimeter, like the reference.
-block(0,-.2,0,78,.4,78,sand,false);
-block(0,3.4,-38.5,78,6.8,1.0,plaster);
-block(0,3.4,38.5,78,6.8,1.0,plaster);
-block(-38.5,3.4,0,1,6.8,78,plaster);
-block(38.5,3.4,0,1,6.8,78,plaster);
-for(let x=-35;x<=35;x+=5){
-  deco(x,6.83,-38.0,4.7,.22,.28,lightStone);
-  deco(x,6.83,38.0,4.7,.22,.28,lightStone);
+  // SANDSTONE YARD — separate compact desert arena.
+  const paleStone=material(0xc9b58e), lightStone=material(0xe0d0aa), shadowStone=material(0x77664c);
+  const tileMat=material(0xc9b58e), tileAlt=material(0xd5c39e);
+  const woodLight=material(0x8b7658), woodDark=material(0x554938), iron=material(0x41494b,.62);
+  const cloth=material(0x88765b), green=material(0x536044), cratePaper=material(0x9a8b70);
+  function deco(x,y,z,w,h,d,mat,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=rot;scene.add(o);return o;}
+  function crate(x,z,w=2.8,h=1.8,d=2.4,mat=woodDark){
+    block(x,h/2,z,w,h,d,mat);
+    for(let i=-1;i<=1;i++){deco(x+i*w*.29,h/2,z-d/2-.035,.12,h*.9,.07,woodLight);deco(x+i*w*.29,h/2,z+d/2+.035,.12,h*.9,.07,woodLight);}
+    for(const y of [.16,h-.16]){deco(x,y,z-d/2-.045,w,.10,.08,woodLight);deco(x,y,z+d/2+.045,w,.10,.08,woodLight);}
+    deco(x,h-.07,z,w+.08,.14,d+.08,woodLight);deco(x,h*.52,z-d/2-.09,w*.62,.26,.025,cratePaper);return {x,z,w,h,d};
+  }
+  function stackedCrates(x,z,count=2,w=2.7,d=2.3){for(let i=0;i<count;i++)crate(x+(i%2)*.12,z-(i%2)*.08,w-(i%2)*.15,1.45,d);}
+  function lowBarrier(x,z,w=4,d=.65){block(x,.55,z,w,1.1,d,trim);for(let i=0;i<Math.floor(w/.7);i++)deco(x-w/2+.35+i*.7,.58,z-d/2-.035,.10,.9,.07,woodLight);deco(x,.98,z,w+.08,.13,d+.08,lightStone);}
+  function palm(x,z,height=6){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,height,7),woodDark);trunk.position.set(x,height/2,z);trunk.rotation.z=.07;scene.add(trunk);for(let i=0;i<8;i++){const a=i*Math.PI/4;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.27,3.8,5),green);leaf.position.set(x+Math.cos(a)*1.25,height-.15+.45,z+Math.sin(a)*1.25);leaf.rotation.z=Math.PI/2.2;leaf.rotation.y=-a;scene.add(leaf);}}
+  const sand=material(0xc8aa7b),plaster=material(0xb99568),trim=material(0x806448);
+  block(0,-.2,0,78,.4,78,sand,false);
+  block(0,3.4,-38.5,78,6.8,1,plaster);block(0,3.4,38.5,78,6.8,1,plaster);block(-38.5,3.4,0,1,6.8,78,plaster);block(38.5,3.4,0,1,6.8,78,plaster);
+  for(let row=0;row<13;row++)for(let col=0;col<13;col++){const x=-36+col*6,z=-36+row*6;deco(x,.012,z,5.8,.025,5.8,(row+col)%5===0?tileAlt:tileMat);}
+  block(0,1.05,-28,53,2.1,5.2,plaster);block(0,2.22,-30.45,53,.28,.28,lightStone);
+  lowBarrier(-13,4,8,.75);lowBarrier(2,7,5,.7);stackedCrates(-25,13,3,3.2,2.6);crate(-19,12,3,1.5,2.5);
+  crate(-9,2,2.7,1.7,2.3);stackedCrates(-2,-1,2,2.8,2.4);crate(8,-3,3.2,1.8,2.5);stackedCrates(17,5,3,2.8,2.5);
+  crate(24,13,3,1.7,2.5);crate(28,-9,2.8,1.8,2.4);stackedCrates(5,20,2,2.5,2.2);crate(-8,24,2.6,1.6,2.2);
+  for(const [x,z] of [[-14,-12],[14,-15],[29,21]])block(x,.9,z,2.6,1.8,2.3,metal);
+  for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.72),material(0x77705a));b.position.set(-7+i*1.12,.38,29-i*.48);b.rotation.y=-.25;scene.add(b);solids.push({minX:b.position.x-.72,maxX:b.position.x+.72,minZ:b.position.z-.42,maxZ:b.position.z+.42,mesh:b});}
+  lowBarrier(11,26,6,.8);lowBarrier(-28,-1,4,.8);
+  for(let i=0;i<4;i++)crate(-33+(i%2)*2.1,-8+Math.floor(i/2)*2,2,1.55,1.8);
+  palm(-29,-43,6.8);palm(-23,-43,7.6);palm(-17,-43,6.5);palm(2,-43,5.8);
+  scene.background=new THREE.Color(0xb9d3e2);scene.fog=new THREE.Fog(0xd9cfb8,68,125);sun.position.set(-24,38,22);
 }
-for(let z=-35;z<=35;z+=5){
-  deco(-38,6.83,z,.28,.22,4.7,lightStone);
-  deco(38,6.83,z,.28,.22,4.7,lightStone);
-}
-// Subtle large stone paving slabs.
-for(let row=0;row<13;row++)for(let col=0;col<13;col++){
-  const x=-36+col*6,z=-36+row*6;
-  deco(x,.012,z,5.8,.025,5.8,(row+col)%5===0?tileAlt:tileMat);
-}
-// Raised back shelf and its low retaining wall, visible across the far side.
-block(0,1.05,-28.0,53,2.1,5.2,plaster);
-block(0,2.22,-30.45,53,.28,.28,lightStone);
-block(-17,2.65,-31.0,14,.32,3.0,trim);
-block(17,2.65,-31.0,14,.32,3.0,trim);
-for(const x of [-23,-17,-11,11,17,23])crate(x,-32.3,2.1,1.25,1.7,woodDark);
-// Far wall details: recessed doorway, small tower and blocky temple silhouette.
-block(-4,2.4,-37.88,5.8,4.8,.22,shadowStone);
-block(-4,2.0,-37.70,2.0,4.0,.12,dark);
-block(-4,4.3,-37.55,3.1,.35,.32,lightStone);
-block(5,2.4,-37.88,5.0,4.8,.22,plaster);
-for(const x of [3.7,6.3])block(x,2.0,-37.65,.24,4.0,.3,lightStone);
-block(0,5.1,-37.8,9,.35,.6,lightStone);
-// A tall raised ledge on the right, matching the long sloped wall in the image.
-// The right-hand stone face is the outer perimeter wall, not a second inner wall.
-// Low central cover and staggered freight stacks.
-lowBarrier(-13,4,8,.75);
-lowBarrier(2,7,5,.7);
-stackedCrates(-25,13,3,3.2,2.6);
-crate(-19,12,3.0,1.5,2.5);
-crate(-9,2,2.7,1.7,2.3);
-stackedCrates(-2,-1,2,2.8,2.4);
-crate(8,-3,3.2,1.8,2.5);
-stackedCrates(17,5,3,2.8,2.5);
-crate(24,13,3.0,1.7,2.5);
-crate(28,-9,2.8,1.8,2.4);
-stackedCrates(5,20,2,2.5,2.2);
-crate(-8,24,2.6,1.6,2.2);
-crate(-27,-9,2.6,1.7,2.2);
-crate(0,-18,2.7,1.5,2.2);
-// Small open wooden supply bins and metal cargo containers.
-for(const [x,z] of [[-5,13],[11,12],[22,-1]]){
-  block(x,.55,z,2.2,1.1,1.7,woodDark);
-  deco(x,.62,z-0.88,2.2,.12,.12,woodLight);
-  deco(x,.62,z+0.88,2.2,.12,.12,woodLight);
-  deco(x-1.05,.62,z,.12,.12,1.7,woodLight);
-  deco(x+1.05,.62,z,.12,.12,1.7,woodLight);
-}
-for(const [x,z] of [[-14,-12],[14,-15],[29,21]]){
-  block(x,.9,z,2.6,1.8,2.3,metal);
-  for(const side of [-1,1])deco(x+side*1.25,.9,z, .08,1.65,2.15,iron);
-}
-// Sandbag line near the foreground and short broken cover walls.
-for(let i=0;i<6;i++){
-  const b=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.72),material(0x77705a));
-  b.position.set(-7+i*1.12,.38,29-i*.48);b.rotation.y=-.25;scene.add(b);
-  solids.push({minX:b.position.x-.72,maxX:b.position.x+.72,minZ:b.position.z-.42,maxZ:b.position.z+.42,mesh:b});
-}
-lowBarrier(11,26,6,.8);
-lowBarrier(-28,-1,4,.8);
-// Crates on the far left, like the pallet stack in the reference image.
-for(let i=0;i<4;i++)crate(-33+(i%2)*2.1, -8+Math.floor(i/2)*2.0,2.0,1.55,1.8);
-// Exterior scenery beyond the walls: palms, desert temple tower and statue silhouettes.
-palm(-29,-43,6.8);palm(-23,-43,7.6);palm(-17,-43,6.5);palm(2,-43,5.8);
-block(10,4.5,-44,5.5,9,4.0,plaster,false);
-block(10,9.1,-44,6.2,.45,4.6,lightStone,false);
-block(10,2.2,-41.85,1.0,4.4,.15,shadowStone,false);
-block(10,2.0,-41.72,.45,3.7,.12,lightStone,false);
-// Simple distant statue silhouette behind the wall.
-const statueBase=deco(27,4.2,-42,1.2,2.5,.9,shadowStone);
-const statueHead=new THREE.Mesh(new THREE.SphereGeometry(.38,8,7),dark);
-statueHead.position.set(27,5.8,-42);scene.add(statueHead);
-const statueBody=deco(27,5.0,-42,.7,1.4,.65,dark);
-const statueSpear=deco(26.45,5.9,-42,.09,2.7,.09,iron);
-palm(-31,43,6.2);palm(30,43,6.5);
-// Warm desert daylight and long shadows.
-scene.background=new THREE.Color(0xb9d3e2);
-scene.fog=new THREE.Fog(0xd9cfb8,68,125);
-sun.position.set(-24,38,22);
 const weaponDefs = {
   1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
   2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
@@ -381,9 +351,9 @@ function makeBot(index, x, z) {
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
 if(selectedMap==='urban'){
-  block(-32,.08,-12,8,.16,7,spawnBlue,false);block(30,.08,34,8,.16,7,spawnRed,false);
-  ctSpawnPoints=[[-34,-13],[-31,-13],[-34,-10],[-31,-10]];
-  tSpawnPoints=[[28,33],[31,33],[28,35],[31,35]];
+  block(-26,.08,-14,5,.16,4,spawnBlue,false);block(27,.08,30,5,.16,4,spawnRed,false);
+  ctSpawnPoints=[[-26.4,-14.4],[-25.2,-14.4],[-26.4,-13.2],[-25.2,-13.2]];
+  tSpawnPoints=[[26.4,30],[27.6,30],[26.4,31.2],[27.6,31.2]];
 }else{
   block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
   deco(-15,.18,29.4,4,.05,.22,lightStone);deco(15,.18,-29.4,4,.05,.22,lightStone);
