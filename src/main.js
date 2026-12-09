@@ -416,7 +416,7 @@ function hudUpdate(){
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 const buyItems={
  gear:[{name:'Бронежилет',price:650,icon:'▰',action:'armor'},{name:'Бронежилет + шлем',price:1000,icon:'⬟',action:'helmet'}],
- pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Glock-18',price:200,icon:'◀',action:'usp'},{name:'Desert Eagle',price:700,icon:'◀',disabled:true}],
+ pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Glock-18',price:200,icon:'◀',disabled:true},{name:'Desert Eagle',price:700,icon:'◀',disabled:true}],
  smg:[{name:'UMP-45',price:1200,icon:'▰',disabled:true},{name:'MP7',price:1500,icon:'▰',disabled:true},{name:'P90',price:2350,icon:'▰',disabled:true}],
  rifles:[{name:'AK-47',price:2700,icon:'━',action:'ak'},{name:'M4A1-S',price:2900,icon:'━',disabled:true},{name:'AWP',price:4750,icon:'━',disabled:true}],
  grenades:[{name:'Светошумовая граната',price:200,icon:'●',disabled:true},{name:'Дымовая граната',price:300,icon:'●',disabled:true},{name:'Осколочная граната',price:300,icon:'●',disabled:true}]
