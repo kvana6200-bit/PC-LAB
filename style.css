@@ -277,3 +277,52 @@ html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
 .cs-map-picker button{min-height:34px;padding:8px 7px;font-size:8px;letter-spacing:.7px}
 .cs-map-picker button.selected{border-color:#e0b15e;background:linear-gradient(110deg,#d9a64e35,#d9a64e12);color:#f3cb83;box-shadow:inset 0 -2px #d9a64e}
 .cs-map-picker button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Viewport-width correction: keep the lobby anchored to both screen edges. */
+html,body{
+  width:100%;
+  min-width:0;
+  max-width:none!important;
+  margin:0;
+}
+#menu.main-menu.cs-menu{
+  position:fixed!important;
+  inset:0!important;
+  left:0!important;
+  right:0!important;
+  top:0!important;
+  bottom:0!important;
+  width:auto!important;
+  min-width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  margin:0!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#menu.main-menu.cs-menu>.cs-menu-body{
+  display:grid!important;
+  grid-template-columns:minmax(170px,18vw) minmax(0,1fr) minmax(210px,22vw)!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+}
+#menu.main-menu.cs-menu>.cs-topbar,
+#menu.main-menu.cs-menu>.cs-footer{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+}
+#menu.main-menu.cs-menu .cs-main,
+#menu.main-menu.cs-menu .cs-sidebar,
+#menu.main-menu.cs-menu .cs-right{min-width:0!important}
+@media(max-width:700px){
+  #menu.main-menu.cs-menu>.cs-menu-body{
+    grid-template-columns:76px minmax(0,1fr)!important;
+  }
+  #menu.main-menu.cs-menu .cs-right{display:none!important}
+}
