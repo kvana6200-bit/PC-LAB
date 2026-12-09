@@ -35,7 +35,7 @@ function block(x, y, z, w, h, d, mat, solid = true) {
   if (solid) solids.push({ minX: x-w/2, maxX: x+w/2, minZ: z-d/2, maxZ: z+d/2, mesh });
   return mesh;
 }
-block(0, -.2, 0, 58, .4, 58, sand, false);
+block(0, -.2, 0, 78, .4, 78, sand, false);
 
 // MIRAGE-INSPIRED ORIGINAL MAP: three lanes, two distinct sites and a central courtyard.
 // Layout is deliberately original rather than a 1:1 copy of the CS:GO level.
@@ -83,6 +83,17 @@ for(let x=-25;x<=25;x+=6){
 for(let z=-22;z<=22;z+=6){
   deco(-28.42,5.78,z,.34,.28,5.7,lightStone);
   deco(28.42,5.78,z,.34,.28,5.7,lightStone);
+}
+// Expanded outer ring: additional perimeter walls, side buildings and covered lanes.
+block(-16,3,-38,34,6,1,plaster); block(25,3,-38,26,6,1,plaster);
+block(-25,3,38,26,6,1,plaster); block(16,3,38,34,6,1,plaster);
+block(-39,3,0,1,6,76,plaster); block(39,3,0,1,6,76,plaster);
+block(-34,2.2,-17,5.5,4.4,8,plaster); block(-34,2.2,17,5.5,4.4,8,plaster);
+block(34,2.2,-17,5.5,4.4,8,plaster); block(34,2.2,17,5.5,4.4,8,plaster);
+block(-32,1.5,0,1,3,9,trim); block(32,1.5,0,1,3,9,trim);
+for(const [x,z] of [[-34,-22],[-34,22],[34,-22],[34,22]]){
+  deco(x,4.48,z,5.8,.18,8.2,lightStone);
+  for(const side of [-1,1])deco(x+side*2.35,2.2,z,.18,4.4,8,shadowStone);
 }
 // Paved central plaza and three readable travel lanes.
 for(let row=0;row<10;row++)for(let col=0;col<11;col++){
@@ -302,12 +313,12 @@ function spawnRoom(cx,cz,paint,doorDir=1){
   deco(cx,3.65,cz,9.7,.18,9.7,lightStone);
   for(const x of [-3.6,3.6])deco(cx+x,1.1,cz-doorDir*2.6,.55,2.2,.55,trim);
 }
-spawnRoom(0,-20,spawnRed);
-spawnRoom(0,20,spawnBlue,-1);
-deco(0,.22,-20,3.6,.04,1.0,cloth);
-deco(0,.22,20,3.6,.04,1.0,bluePaint);
-const ctSpawnPoints=[[-2,21],[2,21],[-2,18],[2,18]];
-const tSpawnPoints=[[-2,-21],[2,-21],[-2,-18],[2,-18]];
+spawnRoom(6,-33,spawnRed);
+spawnRoom(-6,33,spawnBlue,-1);
+deco(6,.22,-33,3.6,.04,1.0,cloth);
+deco(-6,.22,33,3.6,.04,1.0,bluePaint);
+const ctSpawnPoints=[[-8,34],[-4,34],[-8,31],[-4,31]];
+const tSpawnPoints=[[4,-34],[8,-34],[4,-31],[8,-31]];
 function chooseSpawn(team,exclude=null){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
   const options=list.filter(([x,z])=>!exclude||Math.hypot(x-exclude.x,z-exclude.z)>2.5);
@@ -351,7 +362,7 @@ function reload(){
   },def.reload);
 }
 function collides(x,z,r=.38){
-  if(x < -25.8+r || x > 25.8-r || z < -24.8+r || z > 24.8-r)return true;
+  if(x < -38.2+r || x > 38.2-r || z < -37.2+r || z > 37.2-r)return true;
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
@@ -514,11 +525,13 @@ function updateBots(dt,now){
       const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
       const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
       aim.y=target.isPlayer?camera.position.y:1.25;
-      spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
-      if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
-      else if(target.bot&&target.bot.alive){
-        target.bot.hp-=bot.team==='blue'?18:14;
-        if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;}
+      if(clearShot(muzzle,aim)){
+        spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
+        if(target.isPlayer&&bot.team==='red')damagePlayer(7+Math.floor(Math.random()*5));
+        else if(target.bot&&target.bot.alive){
+          target.bot.hp-=bot.team==='blue'?18:14;
+          if(target.bot.hp<=0){target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;}
+        }
       }
     }
   }
