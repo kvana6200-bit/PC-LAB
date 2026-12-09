@@ -326,3 +326,25 @@ html,body{
   }
   #menu.main-menu.cs-menu .cs-right{display:none!important}
 }
+
+
+/* Distinct map previews: the selected card art changes with the actual arena. */
+.cs-map-thumb[data-map="sandstone"]{
+  background:linear-gradient(145deg,#d2b27a 0%,#8c7654 55%,#3b4540 100%);
+}
+.cs-map-thumb[data-map="urban"]{
+  background:linear-gradient(145deg,#5b5148 0%,#383a38 54%,#202a2d 100%);
+}
+.cs-map-thumb[data-map="urban"]:before{
+  background:repeating-linear-gradient(0deg,transparent 0 8px,#c58b6738 9px 11px),repeating-linear-gradient(90deg,transparent 0 13px,#151b1e 14px 18px);
+}
+.cs-map-thumb[data-map="urban"] .map-sun{display:none}
+.cs-map-thumb[data-map="urban"] .map-block{
+  background:#8d6650;border-color:#302b27;box-shadow:0 3px 8px #000b;
+}
+.cs-map-thumb[data-map="urban"] .map-block-a{left:6px;bottom:5px;width:28px;height:20px}
+.cs-map-thumb[data-map="urban"] .map-block-b{left:42px;top:7px;width:19px;height:26px}
+.cs-map-thumb[data-map="urban"] .map-block-c{right:5px;bottom:5px;width:27px;height:18px}
+.cs-map-thumb[data-map="urban"] .map-label{color:#f0d0ae}
+.cs-map-thumb[data-map="sandstone"] .map-label{color:#172027}
+.cs-map-picker button{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation}
