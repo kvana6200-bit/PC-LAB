@@ -381,7 +381,7 @@ globalThis.makeBot = function makeBot(index, x, z) {
     arm.position.set(side*.46,1.28,-.02); root.add(arm);arms.push(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
+  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
   bots.push(bot); return bot;
 }
 // Bot factory is attached directly to globalThis above.
@@ -422,7 +422,7 @@ function assignRoundSpawns(){
   for(const b of bots){
     const p=reserveSpawn(b.team,occupied);
     scene.remove(b.root);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;
-    scene.add(b.root);b.nextShot=performance.now()+1200;b.nextThink=0;
+    scene.add(b.root);b.nextShot=performance.now()+1200;b.nextThink=0;b.path=[];b.pathTarget=null;b.pathCursor=0;b.pathAt=0;b.lastX=p[0];b.lastZ=p[1];b.stuckTime=0;
   }
   return reserveSpawn(playerTeam,occupied);
 }
@@ -549,8 +549,36 @@ function reload(){
   },def.reload);
 }
 function collides(x,z,r=.38){
-  if(x < -38.2+r || x > 38.2-r || z < -37.2+r || z > 37.2-r)return true;
+  const minX=selectedMap==='urban'?-47.2:-38.2,maxX=selectedMap==='urban'?47.2:38.2;
+  const minZ=selectedMap==='urban'?-47.2:-37.2,maxZ=selectedMap==='urban'?47.2:37.2;
+  if(x<minX+r||x>maxX-r||z<minZ+r||z>maxZ-r)return true;
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
+}
+function findBotPath(sx,sz,tx,tz){
+  const cell=1.6,min=-48,count=60,total=count*count;
+  const index=(x,z)=>z*count+x;
+  const coord=(v)=>min+(v+.5)*cell;
+  const sxg=Math.max(0,Math.min(count-1,Math.floor((sx-min)/cell)));
+  const szg=Math.max(0,Math.min(count-1,Math.floor((sz-min)/cell)));
+  const start=index(sxg,szg),parent=new Int32Array(total);parent.fill(-2);
+  const queue=new Int32Array(total);let head=0,tail=0,goal=-1;
+  queue[tail++]=start;parent[start]=-1;
+  const dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
+  while(head<tail){
+    const cur=queue[head++],cx=cur%count,cz=Math.floor(cur/count),wx=coord(cx),wz=coord(cz);
+    if(Math.hypot(wx-tx,wz-tz)<=2.35){goal=cur;break;}
+    for(const [ox,oz] of dirs){
+      const nx=cx+ox,nz=cz+oz;if(nx<0||nz<0||nx>=count||nz>=count)continue;
+      const ni=index(nx,nz);if(parent[ni]!==-2)continue;
+      const px=coord(nx),pz=coord(nz);
+      if(collides(px,pz,.43))continue;
+      if(ox&&oz&&(collides(coord(cx+ox),wz,.43)||collides(wx,coord(cz+oz),.43)))continue;
+      parent[ni]=cur;queue[tail++]=ni;
+    }
+  }
+  if(goal<0)return [];
+  const route=[];for(let at=goal;at!==start&&at>=0;at=parent[at])route.push({x:coord(at%count),z:coord(Math.floor(at/count))});
+  route.reverse();return route;
 }
 function respawnPlayer(){
   const occupied=bots.filter(b=>b.alive&&b.team===playerTeam).map(b=>({x:b.root.position.x,z:b.root.position.z}));
@@ -764,6 +792,14 @@ function updateBots(dt,now){
     bot.head.position.y=1.88+(movingBot?Math.abs(Math.sin(bot.phase*2))*.035:0);
     if(!target)continue;
     const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
+    // Rebuild a compact grid route when needed; target motion alone does not force a full search every frame.
+    if(now>bot.pathAt||!bot.path.length||!bot.pathTarget||Math.hypot(target.position.x-bot.pathTarget.x,target.position.z-bot.pathTarget.z)>3.2){
+      bot.path=findBotPath(pos.x,pos.z,target.position.x,target.position.z);
+      bot.pathTarget={x:target.position.x,z:target.position.z};bot.pathCursor=0;bot.pathAt=now+1050+(bot.index%4)*110;
+    }
+    while(bot.pathCursor<bot.path.length&&Math.hypot(bot.path[bot.pathCursor].x-pos.x,bot.path[bot.pathCursor].z-pos.z)<1.05)bot.pathCursor++;
+    const waypoint=bot.path[bot.pathCursor]||target.position;
+    const moveDx=waypoint.x-pos.x,moveDz=waypoint.z-pos.z;
     bot.root.rotation.y=Math.atan2(dx,dz);
     const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
     const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
@@ -771,7 +807,7 @@ function updateBots(dt,now){
     const hasSight=clearShot(muzzle,aim);
     if(d>5.2||!hasSight){
       const step=Math.min(4.0*dt,Math.max(0,d-1.8));
-      const baseAngle=Math.atan2(dx,dz);
+      const baseAngle=Math.atan2(moveDx,moveDz);
       if(now>(bot.nextThink||0)){
         bot.nextThink=now+850+Math.random()*900;
         bot.pathBias=Math.random()<.5?-1:1;
@@ -795,18 +831,22 @@ function updateBots(dt,now){
           if(od<1.35)crowdPenalty+=(1.35-od)*1.8;
         }
         if(blocked)continue;
-        const remaining=Math.hypot(target.position.x-nx,target.position.z-nz);
+        const remaining=Math.hypot(waypoint.x-nx,waypoint.z-nz);
         const score=remaining+Math.abs(offset)*.38+crowdPenalty+Math.random()*.035;
         if(score<bestScore){bestScore=score;best=[nx,nz];}
       }
       if(best){pos.x=best[0];pos.z=best[1];}
       else{
-        bot.pathBias=-(bot.pathBias||1);
+        bot.path=[];bot.pathAt=0;bot.pathBias=-(bot.pathBias||1);
         const angle=baseAngle+(bot.pathBias||1)*Math.PI/2;
         const nx=pos.x+Math.sin(angle)*step,nz=pos.z+Math.cos(angle)*step;
         const teammateClear=living.every(other=>other===bot||!other.alive||Math.hypot(nx-other.root.position.x,nz-other.root.position.z)>=1.02);
         if(!collides(nx,nz,.42)&&teammateClear)pos.set(nx,0,nz);
       }
+      const moved=Math.hypot(pos.x-bot.lastX,pos.z-bot.lastZ);
+      if(moved<.025)bot.stuckTime=(bot.stuckTime||0)+dt;else bot.stuckTime=0;
+      bot.lastX=pos.x;bot.lastZ=pos.z;
+      if(bot.stuckTime>1.15){bot.path=[];bot.pathAt=0;bot.pathCursor=0;bot.pathBias=-(bot.pathBias||1);bot.stuckTime=0;bot.nextThink=0;}
     }else if(hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
       spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
