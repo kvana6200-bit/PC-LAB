@@ -610,9 +610,7 @@ function updateBots(dt,now){
         if(d<dist){dist=d;target={position:enemy.root.position,bot:enemy};}
       }
     }
-    // Guide bots through the center of their spawn-room doorway before engaging.
-    if(bot.team==='red'&&pos.z < -28.4&&pos.x>0&&pos.x<12){target={position:new THREE.Vector3(6,0,-25.6),isWaypoint:true};}
-    if(bot.team==='blue'&&pos.z > 28.4&&pos.x>-12&&pos.x<0){target={position:new THREE.Vector3(-6,0,25.6),isWaypoint:true};}
+    // Цель каждый кадр выбирается по ближайшему противнику; фиксированных маршрутных точек нет.
     bot.phase+=dt*7;
     bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;
     bot.legs[1].rotation.x=-Math.sin(bot.phase)*.45;
@@ -622,34 +620,45 @@ function updateBots(dt,now){
     const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
     const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
     aim.y=target.isPlayer?camera.position.y:1.25;
-    const hasSight=!target.isWaypoint&&clearShot(muzzle,aim);
-    if(target.isWaypoint||d>14||!hasSight){
-      if(target.isWaypoint&&d<.65)continue;
-      const step=Math.min((target.isWaypoint?3.8:3.6)*dt,d),ux=dx/(d||1),uz=dz/(d||1);
-      const dirs=[[ux,uz],[ux+uz*.7,uz-ux*.7],[ux-uz*.7,uz+ux*.7],[uz,-ux],[-uz,ux]];
-      let best=null,bestDist=d;
-      for(const [vx,vz] of dirs){
-        const l=Math.hypot(vx,vz)||1,nx=pos.x+vx/l*step,nz=pos.z+vz/l*step;
+    const hasSight=clearShot(muzzle,aim);
+    if(d>14||!hasSight){
+      const step=Math.min(3.6*dt,Math.max(0,d-1.6));
+      const baseAngle=Math.atan2(dx,dz);
+      if(now>(bot.nextThink||0)){
+        bot.nextThink=now+850+Math.random()*900;
+        bot.pathBias=Math.random()<.5?-1:1;
+      }
+      // Бот сам выбирает направление обхода: проверяет несколько углов,
+      // избегает стен и союзников, но продолжает двигаться к выбранному врагу.
+      const bias=bot.pathBias||1;
+      const offsets=[0,bias*.42,-bias*.42,bias*.88,-bias*.88,bias*1.35,-bias*1.35,Math.PI];
+      let best=null,bestScore=Infinity;
+      for(const offset of offsets){
+        const angle=baseAngle+offset;
+        const vx=Math.sin(angle),vz=Math.cos(angle);
+        const nx=pos.x+vx*step,nz=pos.z+vz*step;
         if(collides(nx,nz,.38))continue;
-        let overlaps=false;
+        let crowdPenalty=0,blocked=false;
         for(const other of living){
           if(other===bot||!other.alive)continue;
-          const ox=nx-other.root.position.x,oz=nz-other.root.position.z,od=Math.hypot(ox,oz);
+          const od=Math.hypot(nx-other.root.position.x,nz-other.root.position.z);
           const current=Math.hypot(pos.x-other.root.position.x,pos.z-other.root.position.z);
-          if(od<.84&&(current>=.84||od<current-.005)){overlaps=true;break;}
+          if(od<.72&&(current>=.72||od<current-.005)){blocked=true;break;}
+          if(od<1.35)crowdPenalty+=(1.35-od)*1.8;
         }
-        if(overlaps)continue;
-        const nd=Math.hypot(target.position.x-nx,target.position.z-nz);
-        if(nd<bestDist-.0001){bestDist=nd;best=[nx,nz];}
+        if(blocked)continue;
+        const remaining=Math.hypot(target.position.x-nx,target.position.z-nz);
+        const score=remaining+Math.abs(offset)*.38+crowdPenalty+Math.random()*.035;
+        if(score<bestScore){bestScore=score;best=[nx,nz];}
       }
       if(best){pos.x=best[0];pos.z=best[1];}
       else{
-        const side=bot.strafe||(bot.strafe=Math.random()<.5?-1:1);
-        const nx=pos.x-uz*side*step,nz=pos.z+ux*side*step;
+        bot.pathBias=-(bot.pathBias||1);
+        const angle=baseAngle+(bot.pathBias||1)*Math.PI/2;
+        const nx=pos.x+Math.sin(angle)*step,nz=pos.z+Math.cos(angle)*step;
         if(!collides(nx,nz,.38))pos.set(nx,0,nz);
-        if(now>(bot.nextThink||0)){bot.nextThink=now+700;bot.strafe=-side;}
       }
-    }else if(!target.isWaypoint&&hasSight&&now>bot.nextShot){
+    }else if(hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
       spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
       playSound('gunshot_ak',.22);
