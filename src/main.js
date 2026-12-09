@@ -19,7 +19,12 @@ const controls = new PointerLockControls(camera, renderer.domElement);
 // Stable FPS camera: allow looking up/down, but never let the view flip over.
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
-controls.pointerSpeed = 0.8;
+const savedGameSettings=(()=>{try{return {...{sensitivity:0.8,fov:76,graphics:1},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {sensitivity:0.8,fov:76,graphics:1}}})();
+controls.pointerSpeed = Math.max(.3,Math.min(1.5,Number(savedGameSettings.sensitivity)||.8));
+camera.fov = Math.max(70,Math.min(100,Number(savedGameSettings.fov)||76));
+camera.updateProjectionMatrix();
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,Math.max(.75,Math.min(1.25,Number(savedGameSettings.graphics)||1))));
+renderer.setSize(innerWidth,innerHeight);
 scene.add(camera);
 
 scene.add(new THREE.HemisphereLight(0xe4eff4, 0x806344, 2.0));
