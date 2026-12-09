@@ -475,6 +475,18 @@ addEventListener('blur',()=>{mouseFireHeld=false;});
 document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
   const living=bots.filter(b=>b.alive);
+  // Keep bot capsules separated so teammates and enemies cannot occupy the same spot.
+  for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
+    const a=living[i].root.position,b=living[j].root.position;
+    let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+    if(d<0.92){
+      if(d<0.001){dx=(i%2?1:-1);dz=(j%2?1:-1);d=Math.hypot(dx,dz);}
+      const push=(0.92-d)*0.52,ux=dx/d,uz=dz/d;
+      const ax=a.x-ux*push,az=a.z-uz*push,bx=b.x+ux*push,bz=b.z+uz*push;
+      if(!collides(ax,az,.38)){a.x=ax;a.z=az;}
+      if(!collides(bx,bz,.38)){b.x=bx;b.z=bz;}
+    }
+  }
   for(const bot of bots){
     if(!bot.alive)continue;
     const pos=bot.root.position;
@@ -518,6 +530,14 @@ function updateBots(dt,now){
       for(const [vx,vz] of dirs){
         const l=Math.hypot(vx,vz)||1,nx=pos.x+vx/l*step,nz=pos.z+vz/l*step;
         if(collides(nx,nz,.38))continue;
+        let overlaps=false;
+        for(const other of living){
+          if(other===bot||!other.alive)continue;
+          const ox=nx-other.root.position.x,oz=nz-other.root.position.z,od=Math.hypot(ox,oz);
+          const current=Math.hypot(pos.x-other.root.position.x,pos.z-other.root.position.z);
+          if(od<.84&&(current>=.84||od<current-.005)){overlaps=true;break;}
+        }
+        if(overlaps)continue;
         const nd=Math.hypot(target.position.x-nx,target.position.z-nz);
         if(nd<bestDist-.0001){bestDist=nd;best=[nx,nz];}
       }
