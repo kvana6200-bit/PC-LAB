@@ -189,6 +189,11 @@ const weaponDefs = {
 let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
 const ammoPools={1:{ammo:30,reserve:90},2:{ammo:12,reserve:36}};
+function resetRoundAmmo(){
+  ammoPools[1]={ammo:30,reserve:90};
+  ammoPools[2]={ammo:12,reserve:36};
+  ammo=12;reserve=36;
+}
 const gun = new THREE.Group();
 const gunBody=material(0x24292d,.42),gunEdge=material(0x424a4f,.48),gunMetal=material(0x778087,.38);
 const gripMat=material(0x171b1e),woodMat=material(0x80552f),woodHi=material(0xa07143);
@@ -561,7 +566,7 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=20;hasHelmet=false;ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=20;hasHelmet=false;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
   const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);controls.lock();
@@ -571,7 +576,7 @@ function endRound(won){
   if(won)roundsBlue++;else roundsRed++;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=20;ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=20;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
