@@ -382,7 +382,14 @@ function chooseSpawn(team,exclude=null){
   return [p[0],p[1]];
 }
 function freeSpawn(exclude=null){return chooseSpawn(Math.random()<.5?'blue':'red',exclude);}
-for(let i=0;i<7;i++){const team=i<3?'blue':'red',p=chooseSpawn(team);const bot=makeBot(i,p[0],p[1]);bot.team=team;}
+const selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
+const blueBotCount=selectedMode==='1v1'?0:3;
+const redBotCount=selectedMode==='1v1'?1:4;
+let botIndex=0;
+for(let i=0;i<blueBotCount+redBotCount;i++){
+  const team=i<blueBotCount?'blue':'red',p=chooseSpawn(team);
+  const bot=makeBot(botIndex++,p[0],p[1]);bot.team=team;
+}
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
@@ -527,7 +534,7 @@ function startMatch(){
   setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=20;hasHelmet=false;ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
-  for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
+  for(const b of bots){scene.remove(b.root);b.alive=false;const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
   const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);controls.lock();
 }
 function endRound(won){
