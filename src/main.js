@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { playSound, setLoop } from './audio.js';
 
 // COUNTER STRIKE: REBORN — single-player Deathmatch prototype
 const $ = (s) => document.querySelector(s);
@@ -425,6 +426,7 @@ function renderBuyMenu(){
 }
 function setWeapon(n){
   if(!weaponDefs[n])return;
+  if(weapon!==n&&matchActive)playSound('weapon_switch',.45);
   if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
   weapon=n;reloading=false;reloadToken++;
   if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
@@ -434,6 +436,7 @@ function reload(){
   const def=weaponDefs[weapon];
   if(weapon===3||reloading||ammo>=def.mag||reserve<=0||!matchActive)return;
   reloading=true;const token=++reloadToken;notify('ПЕРЕЗАРЯДКА');
+  playSound(weapon===1?'reload_ak':'reload_usp',.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
     const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;if(ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}reloading=false;hudUpdate();
@@ -449,6 +452,7 @@ function respawnPlayer(){
 }
 function damagePlayer(amount){
   if(!playerAlive||performance.now()<playerInvulnerableUntil||!matchActive)return;
+  playSound('player_hit',.65);
   const absorbed=Math.min(armor,amount*.65);
   armor=Math.round(Math.max(0,armor-absorbed));
   health=Math.round(Math.max(0,health-(amount-absorbed)));hudUpdate();
@@ -486,12 +490,14 @@ function shoot(){
     shotBloom=Math.min(shotBloom+(weapon===1?.0032:.0012),.025);
   }
   if(weapon===3){
+    playSound('knife_swing',.65);
     const candidates=bots.filter(b=>b.alive&&b.team==='red');
     const target=candidates.map(b=>({b,d:camera.position.distanceTo(b.root.position)})).filter(o=>o.d<2.7).sort((a,b)=>a.d-b.d)[0];
     if(target){killBot(target.b);}else notify('СЛИШКОМ ДАЛЕКО');
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
+  playSound(weapon===1?'gunshot_ak':'gunshot_usp',.72);
   ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
   const spread=def.spread+shotBloom;
   // Randomized shot dispersion grows during sustained fire and settles after a pause.
@@ -515,17 +521,17 @@ function startMatch(){
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=20;hasHelmet=false;ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   for(const b of bots){scene.remove(b.root);b.alive=false;b.team=b.index<3?'blue':'red';const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1000;b.nextThink=0;}
-  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();controls.lock();
+  const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);controls.lock();
 }
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
   if(won)roundsBlue++;else roundsRed++;
-  hudUpdate();notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
+  hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(roundsBlue>roundsRed);return;}
   roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=20;ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;for(const b of bots){scene.remove(b.root);const p=chooseSpawn(b.team);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;scene.add(b.root);b.nextShot=performance.now()+1200;}const p=chooseSpawn('blue');camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('РАУНД '+roundNumber);},2200);
 }
 function endMatch(won){
-  if(matchEnded)return;matchEnded=true;matchActive=false;notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
+  if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
   setTimeout(()=>{controls.unlock();menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 $('#start').addEventListener('click',startMatch);
@@ -535,7 +541,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')move.shift=true;
-  if(e.code==='Space'&&grounded&&controls.isLocked){velocityY=6.2;grounded=false;}
+  if(e.code==='Space'&&grounded&&controls.isLocked){playSound('jump',.55);velocityY=6.2;grounded=false;}
   if(e.code==='KeyB'){openBuyMenu();return;}
   if(e.code==='KeyR')reload();if(e.code==='Digit1')setWeapon(1);
   if(e.code==='Digit2')setWeapon(2);if(e.code==='Digit3')setWeapon(3);
@@ -631,6 +637,7 @@ function updateBots(dt,now){
     }else if(!target.isWaypoint&&hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
       spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
+      playSound('gunshot_ak',.22);
       if(target.isPlayer&&bot.team==='red')damagePlayer(9+Math.floor(Math.random()*5));
       else if(target.bot&&target.bot.alive){
         target.bot.hp-=bot.team==='blue'?22:18;
@@ -666,6 +673,8 @@ function animate(now){
     const len=Math.hypot(forward,side)||1;
     if(playerAlive){
       const oldX=camera.position.x,oldZ=camera.position.z;
+      const moving=forward!==0||side!==0;
+      setLoop('footsteps',moving,.32);
       if(forward)controls.moveForward(forward/len*speed);
       if(side)controls.moveRight(side/len*speed);
       if(collides(camera.position.x,oldZ))camera.position.x=oldX;
@@ -674,6 +683,7 @@ function animate(now){
       if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
     }
     if(mouseFireHeld&&weapon===1&&playerAlive)shoot();
+    if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endRound(bots.filter(b=>b.alive&&b.team==='blue').length>bots.filter(b=>b.alive&&b.team==='red').length);
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
@@ -699,7 +709,7 @@ function purchaseItem(item){
   else if(item.action==='helmet'){armor=100;hasHelmet=true;}
   else if(item.action==='ak'){setWeapon(1);ammoPools[1]={ammo:30,reserve:90};ammo=30;reserve=90;}
   else if(item.action==='usp'){setWeapon(2);ammoPools[2]={ammo:12,reserve:36};ammo=12;reserve=36;}
-  money-=item.price;$('#buyMessage').textContent='Куплено: '+item.name;hudUpdate();renderBuyMenu();
+  money-=item.price;playSound('weapon_buy',.65);$('#buyMessage').textContent='Куплено: '+item.name;hudUpdate();renderBuyMenu();
 }
 function openBuyMenu(){
   if(!matchActive||matchEnded||buySeconds<=0||!playerAlive||buyMenuOpen)return;
@@ -712,6 +722,7 @@ function closeBuyMenu(){
   if(matchActive&&!matchEnded&&playerAlive)controls.lock();
 }
 document.querySelector('#buyClose').addEventListener('click',closeBuyMenu);
+document.addEventListener('click',event=>{if(event.target.closest('button'))playSound('menu_click',.3);});
 document.querySelectorAll('.buy-tabs button').forEach(button=>button.addEventListener('click',()=>{
   buyTab=button.dataset.tab;document.querySelectorAll('.buy-tabs button').forEach(b=>b.classList.toggle('active',b===button));renderBuyMenu();
 }));
