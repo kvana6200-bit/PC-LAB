@@ -522,7 +522,8 @@ function collides(x,z,r=.38){
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
 function respawnPlayer(){
-  const p=chooseSpawn(playerTeam);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=100;
+  const occupied=bots.filter(b=>b.alive&&b.team===playerTeam).map(b=>({x:b.root.position.x,z:b.root.position.z}));
+  const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=100;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount){
