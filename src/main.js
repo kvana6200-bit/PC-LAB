@@ -410,13 +410,17 @@ function renderBuyMenu(){
   $('#buyTimer').textContent=formatTime(buySeconds);
   buyGrid.innerHTML='';
   (buyItems[buyTab]||[]).forEach((item,index)=>{
-    const card=document.createElement('button');card.className='buy-card';
+    const card=document.createElement('button');
+    card.className='buy-card';
     card.disabled=!!item.disabled||buySeconds<=0;
     card.classList.toggle('unaffordable',!item.disabled&&money<item.price);
-    card.setAttribute('aria-label',item.name+' —     card.querySelector('.item-name').textContent=item.name;
+    card.setAttribute('aria-label',item.name+' — $'+item.price);
+    card.innerHTML='<span class="slot">'+(index+1)+'</span><span class="item-name"></span><span class="silhouette"></span><span class="price"></span>';
+    card.querySelector('.item-name').textContent=item.name;
     card.querySelector('.silhouette').textContent=item.icon;
     card.querySelector('.price').textContent='$'+item.price;
-    card.addEventListener('click',()=>{card.classList.add('pressed');setTimeout(()=>card.classList.remove('pressed'),130);purchaseItem(item);});buyGrid.appendChild(card);
+    card.addEventListener('click',()=>purchaseItem(item));
+    buyGrid.appendChild(card);
   });
 }
 function setWeapon(n){
