@@ -31,15 +31,15 @@
       </div>
       <div class="cs-map-card">
         <div class="cs-map-thumb"><span class="map-sun"></span><span class="map-block map-block-a"></span><span class="map-block map-block-b"></span><span class="map-block map-block-c"></span><span class="map-label">DE_MIRAGE</span></div>
-        <div class="cs-map-info"><small>ВЫБРАННАЯ КАРТА</small><strong>MIRAGE DUEL</strong><span>КЛАССИЧЕСКАЯ КАРТА · 4 НА 4</span></div>
+        <div class="cs-map-info"><small>ВЫБРАННАЯ КАРТА</small><strong>MIRAGE DUEL</strong><span id="mapModeLabel">КЛАССИЧЕСКАЯ КАРТА · 4 НА 4</span><div class="cs-mode-picker" role="group" aria-label="Выбор режима"><button id="mode1v1" type="button" aria-pressed="false">1 НА 1</button><button id="mode4v4" type="button" aria-pressed="true">4 НА 4</button></div><small class="cs-mode-note">Режим фиксируется при запуске матча</small></div>
       </div>
       <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>КАРТА ЗАГРУЗИТСЯ ПОСЛЕ НАЖАТИЯ «ИГРАТЬ»</span></div>
     </main>
     <aside class="cs-right">
       <div class="cs-right-heading">ИНФОРМАЦИЯ О МАТЧЕ</div>
-      <div class="cs-mode-art"><div class="cs-crosshair-art">+</div><div class="cs-mode-art-text">4 <small>VS</small> 4</div><span>БОИ ПРОТИВ ИИ</span></div>
+      <div class="cs-mode-art"><div class="cs-crosshair-art">+</div><div class="cs-mode-art-text" id="modeArtText">4 <small>VS</small> 4</div><span>БОИ ПРОТИВ ИИ</span></div>
       <div class="cs-detail"><span>ТИП МАТЧА</span><b>COMPETITIVE</b></div>
-      <div class="cs-detail"><span>СОСТАВ КОМАНДЫ</span><b>4 × 4</b></div>
+      <div class="cs-detail"><span>СОСТАВ КОМАНДЫ</span><b id="teamSizeLabel">4 × 4</b></div>
       <div class="cs-detail"><span>ПОБЕДА</span><b>13 РАУНДОВ</b></div>
       <div class="cs-controls-title">УПРАВЛЕНИЕ</div>
       <div class="cs-control"><kbd>W A S D</kbd><span>Перемещение</span></div>
@@ -98,6 +98,13 @@ settingInputs.sensitivity.addEventListener('input',()=>document.querySelector('#
 settingInputs.fov.addEventListener('input',()=>document.querySelector('#fovValue').textContent=settingInputs.fov.value+'°');
 settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)closeSettings();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&settingsModal.classList.contains('visible'))closeSettings();});
+const modeButtons={one:document.querySelector('#mode1v1'),four:document.querySelector('#mode4v4')};
+let selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
+function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.toggle('selected',one);modeButtons.four.classList.toggle('selected',!one);modeButtons.one.setAttribute('aria-pressed',String(one));modeButtons.four.setAttribute('aria-pressed',String(!one));document.querySelector('#mapModeLabel').textContent='КЛАССИЧЕСКАЯ КАРТА · '+(one?'1 НА 1':'4 НА 4');document.querySelector('#modeArtText').innerHTML=one?'1 <small>VS</small> 1':'4 <small>VS</small> 4';document.querySelector('#teamSizeLabel').textContent=one?'1 × 1':'4 × 4';}
+function chooseMode(mode){if(window.rebornGameLoaded){return;}selectedMode=mode;localStorage.setItem('rebornMode',mode);renderMode();}
+modeButtons.one.addEventListener('click',()=>chooseMode('1v1'));
+modeButtons.four.addEventListener('click',()=>chooseMode('4v4'));
+renderMode();
 const play=document.querySelector('#start');
 const menu=document.querySelector('#menu');
 const loading=document.querySelector('#loadingScreen');
@@ -113,7 +120,7 @@ play.addEventListener('click',async()=>{
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
     await import('./src/main.js');
-    gameLoaded=true;
+    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
     play.click();
