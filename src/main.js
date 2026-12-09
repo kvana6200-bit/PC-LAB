@@ -431,7 +431,7 @@ function renderBuyMenu(){
 }
 function setWeapon(n){
   if(!weaponDefs[n])return;
-  if(weapon!==n&&matchActive)playSound('weapon_switch',.45);
+  if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
   if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
   weapon=n;reloading=false;reloadToken++;
   if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
