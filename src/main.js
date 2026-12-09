@@ -338,7 +338,7 @@ let toastTimer=0;
 function notify(s){toast.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',1800);}
 function addKillFeed(killerName,weaponName){const feed=$('#killFeed');if(!feed)return;const row=document.createElement('div');row.className='kill-row';const killer=document.createElement('b');killer.textContent=killerName;const icon=document.createElement('span');icon.className='kill-weapon';icon.textContent=weaponName==='USP-S'?'◆':'▰';const victim=document.createElement('span');victim.textContent='БОТ';row.append(killer,icon,victim);feed.prepend(row);while(feed.children.length>5)feed.lastElementChild.remove();setTimeout(()=>{row.classList.add('fade');setTimeout(()=>row.remove(),500);},5000);}
 function hudUpdate(){
-  $('#health').textContent=Number(health.toFixed(2)); $('#armor').textContent=Number(armor.toFixed(2)); $('#kills').textContent=kills; $('#deaths').textContent=deaths;
+  $('#health').textContent=Math.round(health); $('#armor').textContent=Math.round(armor); $('#kills').textContent=kills; $('#deaths').textContent=deaths;
   $('#ammo').textContent=weapon===3?'∞':ammo+' / '+reserve;
   $('#weaponName').textContent=weaponDefs[weapon].name;
   $('#timer').textContent=formatTime(matchSeconds);
@@ -372,8 +372,8 @@ function respawnPlayer(){
 function damagePlayer(amount){
   if(!playerAlive||performance.now()<playerInvulnerableUntil||!matchActive)return;
   const absorbed=Math.min(armor,amount*.65);
-  armor=Math.round(Math.max(0,armor-absorbed)*100)/100;
-  health=Math.round(Math.max(0,health-(amount-absorbed))*100)/100;hudUpdate();
+  armor=Math.round(Math.max(0,armor-absorbed));
+  health=Math.round(Math.max(0,health-(amount-absorbed)));hudUpdate();
   if(health===0){
     deaths++;playerAlive=false;spectatorMode=true;
     gun.visible=false;arms.visible=false;knife.visible=false;
