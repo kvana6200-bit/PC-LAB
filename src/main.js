@@ -319,7 +319,7 @@ function spawnTracer(start,end,color=0xffd36a){
 }
 const bots = [];
 const botColors = [0x47616a,0x596c51,0x6a5142,0x45536f,0x75634a,0x4c6660];
-function makeBot(index, x, z) {
+globalThis.makeBot = function makeBot(index, x, z) {
   const root = new THREE.Group();
   const uniform = material(botColors[index % botColors.length]);
   const skin = material(0xc59d79), boots = material(0x292d30), vest = material(0x343b3c);
@@ -346,8 +346,7 @@ function makeBot(index, x, z) {
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
-// Explicit module bridge keeps bot creation reachable during initial team setup.
-globalThis.makeBot = makeBot;
+// Bot factory is attached directly to globalThis above.
 // Four separated spawn positions per team for the selected arena.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
