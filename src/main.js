@@ -124,14 +124,47 @@ if(selectedMap==='urban'){
       }
     }
   }
-  // Build solid perimeter walls along every edge between the stone walkways and the black void/buildings.
-  for(let z=0;z<gridSize;z++)for(let x=0;x<gridSize;x++)if(walkable(x,z)){
-    const wx=origin+(x+.5)*cell,wz=origin+(z+.5)*cell;
-    const wallMat=((x*7+z*11)%9===0)?brick:edgeStone;
-    if(!walkable(x,z-1))block(wx,1.62,wz-cell/2,cell,3.24,.18,wallMat);
-    if(!walkable(x,z+1))block(wx,1.62,wz+cell/2,cell,3.24,.18,wallMat);
-    if(!walkable(x-1,z))block(wx-cell/2,1.62,wz,.18,3.24,cell,wallMat);
-    if(!walkable(x+1,z))block(wx+cell/2,1.62,wz,.18,3.24,cell,wallMat);
+  // Merge adjacent perimeter edges into long wall segments: far fewer meshes and collision boxes.
+  const wallHeight=3.24,wallThickness=.18,wallY=wallHeight/2;
+  const wallRuns=[];
+  const addWallRun=(x1,z1,x2,z2,mat)=>{
+    const dx=Math.abs(x2-x1),dz=Math.abs(z2-z1);
+    const horizontal=dx>=dz;
+    const length=Math.max(dx,dz)+cell;
+    const cx=(x1+x2)/2,cz=(z1+z2)/2;
+    const w=horizontal?length:wallThickness,d=horizontal?wallThickness:length;
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,wallHeight,d),mat);
+    mesh.position.set(cx,wallY,cz);scene.add(mesh);
+    solids.push({minX:cx-w/2,maxX:cx+w/2,minZ:cz-d/2,maxZ:cz+d/2,mesh});
+    wallRuns.push(mesh);
+  };
+  // North/south edges are scanned as horizontal runs.
+  for(let z=0;z<gridSize;z++)for(const dz of [-1,1]){
+    let start=-1;
+    for(let x=0;x<=gridSize;x++){
+      const edge=x<gridSize&&walkable(x,z)&&!walkable(x,z+dz);
+      if(edge&&start<0)start=x;
+      if(!edge&&start>=0){
+        const wx1=origin+(start+.5)*cell,wx2=origin+(x-.5)*cell;
+        const wz=origin+(z+dz*.5)*cell;
+        addWallRun(wx1,wz,wx2,wz,((start*7+z*11+dz)%9===0)?brick:edgeStone);
+        start=-1;
+      }
+    }
+  }
+  // East/west edges are scanned as vertical runs.
+  for(let x=0;x<gridSize;x++)for(const dx of [-1,1]){
+    let start=-1;
+    for(let z=0;z<=gridSize;z++){
+      const edge=z<gridSize&&walkable(x,z)&&!walkable(x+dx,z);
+      if(edge&&start<0)start=z;
+      if(!edge&&start>=0){
+        const wz1=origin+(start+.5)*cell,wz2=origin+(z-.5)*cell;
+        const wx=origin+(x+dx*.5)*cell;
+        addWallRun(wx,wz1,wx,wz2,((x*7+start*11+dx)%9===0)?brick:edgeStone);
+        start=-1;
+      }
+    }
   }
   // Recognisable low props from the overhead reference: pallets, crates and scattered cover.
   crate(-13.2,-31.2,2.4,1.25,1.8,woodDark);
