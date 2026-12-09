@@ -235,10 +235,10 @@ const matteBlack=material(0x171c20,.52),darkSteel=material(0x343d43,.34),brushed
 const rifleWood=material(0x67452e,.78),rifleWoodLight=material(0x956a43,.72),olive=material(0x343c35,.68),gunAccent=material(0x9b8668,.55);
 function propBox(parent,x,y,z,w,h,d,mat,rz=0,radius=.025){
   const bevel=Math.max(.006,Math.min(radius,w*.22,h*.22,d*.22));
-  const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,bevel),mat);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   mesh.position.set(x,y,z);mesh.rotation.z=rz;parent.add(mesh);return mesh;
 }
-function propCylinder(parent,x,y,z,r,len,mat,sides=12){
+function propCylinder(parent,x,y,z,r,len,mat,sides=8){
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,sides),mat);
   mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);parent.add(mesh);return mesh;
 }
@@ -260,13 +260,10 @@ propCylinder(akModel,.34,-.255,-1.245,.052,.47,brushedSteel,12);
 propCylinder(akModel,.34,-.255,-1.49,.067,.09,matteBlack,12);
 propCylinder(akModel,.34,-.255,-1.555,.052,.045,brushedSteel,12);
 propBox(akModel,.34,-.145,-1.19,.11,.07,.17,carbon,0,.015);
-const magShape=new THREE.Shape();
-magShape.moveTo(-.075,.02);magShape.lineTo(.075,.02);magShape.lineTo(.085,-.20);
-magShape.quadraticCurveTo(.075,-.34,-.005,-.49);magShape.lineTo(-.12,-.66);magShape.lineTo(-.23,-.59);
-magShape.lineTo(-.12,-.39);magShape.quadraticCurveTo(-.055,-.25,-.075,-.10);magShape.closePath();
-const magGeo=new THREE.ExtrudeGeometry(magShape,{depth:.145,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:5});
-const mag=new THREE.Mesh(magGeo,matteBlack);mag.position.set(.34,-.39,-.675);akModel.add(mag);
-for(let i=0;i<5;i++)propLine(akModel,.34,-.49-i*.052,-.62-i*.018,.145,.012,.155,i%2?darkSteel:carbon,-.17);
+// Angular box magazine: deliberately blocky low-poly silhouette.
+propBox(akModel,.34,-.535,-.675,.205,.43,.19,matteBlack,-.12,0);
+propBox(akModel,.34,-.545,-.775,.211,.12,.195,darkSteel,-.12,0);
+for(let i=0;i<5;i++)propLine(akModel,.34,-.405-i*.052,-.62-i*.018,.19,.012,.18,i%2?darkSteel:carbon,-.12);
 propBox(akModel,.34,-.065,-.43,.12,.045,.58,carbon,0,.012);
 for(let i=0;i<7;i++)propLine(akModel,.34,-.035,-.66+i*.075,.13,.018,.025,brushedSteel);
 propBox(akModel,.34,.005,-.13,.09,.105,.075,matteBlack,0,.012);
