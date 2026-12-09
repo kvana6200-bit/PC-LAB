@@ -439,7 +439,7 @@ for(let i=0;i<allyBotCount+enemyBotCount;i++){
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
-let money=10000,buySeconds=6,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false;
+let money=10000,buySeconds=6,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
 const move={forward:false,back:false,left:false,right:false,shift:false,crouch:false};
@@ -707,10 +707,32 @@ function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
   setTimeout(()=>{controls.unlock();menu.style.display='grid';setLoop('menu_music',true,.22);$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
+function openExitConfirm(){
+  if(!matchActive||matchEnded||exitConfirmOpen)return;
+  exitConfirmOpen=true;mouseFireHeld=false;move.forward=move.back=move.left=move.right=move.shift=move.crouch=false;
+  const dialog=$('#exitConfirm');dialog.classList.add('visible');dialog.setAttribute('aria-hidden','false');
+  if(controls.isLocked)controls.unlock();
+}
+function closeExitConfirm(){
+  if(!exitConfirmOpen)return;
+  exitConfirmOpen=false;const dialog=$('#exitConfirm');dialog.classList.remove('visible');dialog.setAttribute('aria-hidden','true');
+  if(matchActive&&!matchEnded&&playerAlive)controls.lock();
+}
+function confirmExitMatch(){
+  exitConfirmOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
+  $('#exitConfirm').classList.remove('visible');$('#exitConfirm').setAttribute('aria-hidden','true');
+  $('#buyMenu').classList.remove('open');$('#buyMenu').setAttribute('aria-hidden','true');
+  controls.unlock();hud.style.display='none';menu.style.display='grid';
+  $('#menuTitle').innerHTML='МАТЧ <em>ЗАВЕРШЁН</em>';
+  $('#menuText').textContent='Ты покинул матч. Нажми «Играть», чтобы начать новый.';
+  setLoop('menu_music',true,.22);
+}
+$('#exitContinue').addEventListener('click',closeExitConfirm);
+$('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
 $('#start').addEventListener('click',startMatch);
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
@@ -718,7 +740,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyC')move.crouch=true;
   if(e.code==='Space'&&grounded&&controls.isLocked&&roundFreezeSeconds<=0){playSound('jump',.55);velocityY=6.2;grounded=false;}
   if(e.code==='KeyB'){if(buyMenuOpen)closeBuyMenu();else openBuyMenu();return;}
-  if(e.code==='Escape'&&buyMenuOpen){closeBuyMenu();return;}
+  if(e.code==='Escape'&&buyMenuOpen){e.preventDefault();closeBuyMenu();return;}
+  if(e.code==='Escape'&&matchActive&&!matchEnded){e.preventDefault();e.stopImmediatePropagation();openExitConfirm();return;}
   if(e.code==='KeyR')reload();
   if(e.code==='KeyF'&&controls.isLocked&&matchActive&&playerAlive&&!buyMenuOpen&&inspectTimer<=0)inspectTimer=1.15;
   if(e.code==='Digit1')setWeapon(1);
@@ -793,9 +816,9 @@ function updateBots(dt,now){
     if(!target)continue;
     const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
     // Rebuild a compact grid route when needed; target motion alone does not force a full search every frame.
-    if(now>bot.pathAt||!bot.path.length||!bot.pathTarget||Math.hypot(target.position.x-bot.pathTarget.x,target.position.z-bot.pathTarget.z)>3.2){
+    if(now>bot.pathAt||!bot.path.length||!bot.pathTarget||Math.hypot(target.position.x-bot.pathTarget.x,target.position.z-bot.pathTarget.z)>2.2){
       bot.path=findBotPath(pos.x,pos.z,target.position.x,target.position.z);
-      bot.pathTarget={x:target.position.x,z:target.position.z};bot.pathCursor=0;bot.pathAt=now+1050+(bot.index%4)*110;
+      bot.pathTarget={x:target.position.x,z:target.position.z};bot.pathCursor=0;bot.pathAt=now+620+(bot.index%4)*75;
     }
     while(bot.pathCursor<bot.path.length&&Math.hypot(bot.path[bot.pathCursor].x-pos.x,bot.path[bot.pathCursor].z-pos.z)<1.05)bot.pathCursor++;
     const waypoint=bot.path[bot.pathCursor]||target.position;
@@ -806,7 +829,8 @@ function updateBots(dt,now){
     aim.y=target.isPlayer?camera.position.y:1.25;
     const hasSight=clearShot(muzzle,aim);
     if(d>5.2||!hasSight){
-      const step=Math.min(4.0*dt,Math.max(0,d-1.8));
+      const waypointDistance=Math.hypot(moveDx,moveDz);
+      const step=Math.min(4.6*dt,Math.max(.12,waypointDistance-.48));
       const baseAngle=Math.atan2(moveDx,moveDz);
       if(now>(bot.nextThink||0)){
         bot.nextThink=now+850+Math.random()*900;
@@ -846,7 +870,7 @@ function updateBots(dt,now){
       const moved=Math.hypot(pos.x-bot.lastX,pos.z-bot.lastZ);
       if(moved<.025)bot.stuckTime=(bot.stuckTime||0)+dt;else bot.stuckTime=0;
       bot.lastX=pos.x;bot.lastZ=pos.z;
-      if(bot.stuckTime>1.15){bot.path=[];bot.pathAt=0;bot.pathCursor=0;bot.pathBias=-(bot.pathBias||1);bot.stuckTime=0;bot.nextThink=0;}
+      if(bot.stuckTime>.72){bot.path=[];bot.pathAt=0;bot.pathCursor=0;bot.pathBias=-(bot.pathBias||1);bot.stuckTime=0;bot.nextThink=0;}
     }else if(hasSight&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
       spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
