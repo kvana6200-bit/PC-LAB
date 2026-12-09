@@ -58,7 +58,7 @@ const loadingTitle=document.querySelector('#loadingTitle');
 const loadingText=document.querySelector('#loadingText');
 let loadingGame=false,gameLoaded=false;
 play.addEventListener('click',async()=>{
-  if(loadingGame)return;
+  if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
   loadingTitle.textContent='ПОДГОТОВКА МАТЧА';loadingText.textContent='Загружаем игровой движок…';
