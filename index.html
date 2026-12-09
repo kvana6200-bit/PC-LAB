@@ -178,7 +178,7 @@ play.addEventListener('click',async()=>{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js');
+    await import('./src/main.js?v=202612091934');
     gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
