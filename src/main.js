@@ -536,7 +536,7 @@ function endMatch(won){
 }
 $('#start').addEventListener('click',startMatch);
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{if(buyMenuOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
