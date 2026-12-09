@@ -124,8 +124,7 @@ block(5,2.4,-37.88,5.0,4.8,.22,plaster);
 for(const x of [3.7,6.3])block(x,2.0,-37.65,.24,4.0,.3,lightStone);
 block(0,5.1,-37.8,9,.35,.6,lightStone);
 // A tall raised ledge on the right, matching the long sloped wall in the image.
-block(34,3.6,0,1.0,7.2,76,plaster);
-for(let z=-34;z<=34;z+=5)deco(33.45,7.25,z,.22,.25,4.8,lightStone);
+// The right-hand stone face is the outer perimeter wall, not a second inner wall.
 // Low central cover and staggered freight stacks.
 lowBarrier(-13,4,8,.75);
 lowBarrier(2,7,5,.7);
@@ -349,12 +348,12 @@ function makeBot(index, x, z) {
 }
 // Team spawn pads at opposite ends of the same open sandstone yard.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
-block(-6,.08,33,10,.16,7,spawnBlue,false);
-block(6,.08,-33,10,.16,7,spawnRed,false);
-deco(-6,.18,29.4,4,.05,.22,lightStone);
-deco(6,.18,-29.4,4,.05,.22,lightStone);
-const ctSpawnPoints=[[-8,33],[-5,33],[-8,30],[-5,30]];
-const tSpawnPoints=[[5,-33],[8,-33],[5,-30],[8,-30]];
+block(-15,.08,33,10,.16,7,spawnBlue,false);
+block(15,.08,-33,10,.16,7,spawnRed,false);
+deco(-15,.18,29.4,4,.05,.22,lightStone);
+deco(15,.18,-29.4,4,.05,.22,lightStone);
+const ctSpawnPoints=[[-17,34],[-14,34],[-17,31],[-14,31]];
+const tSpawnPoints=[[14,-34],[17,-34],[14,-31],[17,-31]];
 function chooseSpawn(team,exclude=null,occupied=[]){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
   const available=list.filter(([x,z])=>
