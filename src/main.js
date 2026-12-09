@@ -245,9 +245,10 @@ for(let i=0;i<8;i++){
   vent.rotation.z=Math.PI/2;akModel.add(vent);
 }
 // Main receiver: layered turquoise and blue panels with a dark lower frame.
-skinBox(.34,-.265,-.39,.28,.27,.66,turquoise);
-skinPanel(.34,-.155,-.39,.285,.075,.61,cyan);
-skinPanel(.34,-.365,-.39,.26,.055,.60,matteBlack);
+skinBox(.34,-.265,-.39,.29,.28,.68,matteBlack);
+skinPanel(.34,-.155,-.39,.295,.075,.63,darkSteel);
+skinPanel(.34,-.365,-.39,.27,.06,.62,carbon);
+skinPanel(.34,-.265,-.39,.012,.16,.49,turquoise);
 skinPanel(.34,-.26,-.045,.285,.24,.13,blue);
 skinPanel(.34,-.26,-.73,.29,.23,.11,neonGreen);
 // Graphic color blocks on the side evoke the uploaded custom skin.
@@ -255,9 +256,9 @@ skinPanel(.195,-.255,-.38,.018,.19,.30,blue);
 skinPanel(.485,-.255,-.38,.018,.19,.30,cyan);
 skinPanel(.34,-.215,-.40,.012,.035,.43,whiteMark);
 // Stylized stock with a broad dark shoulder pad.
-skinBox(.34,-.285,.12,.25,.25,.42,woodMat,-.04);
-skinBox(.34,-.285,.345,.27,.29,.12,matteBlack,-.04);
-skinBox(.34,-.22,.13,.22,.045,.30,woodHi,-.04);
+skinBox(.34,-.285,.12,.27,.27,.44,carbon,-.04);
+skinBox(.34,-.285,.345,.29,.30,.13,matteBlack,-.04);
+skinBox(.34,-.22,.13,.24,.045,.32,darkSteel,-.04);
 skinBox(.34,-.34,.34,.22,.035,.08,carbon);
 // Angled grip and decorative trigger guard, simplified as nonfunctional shapes.
 skinBox(.34,-.49,-.23,.16,.28,.18,woodMat,-.16);
@@ -288,11 +289,15 @@ gun.add(akModel);
 // USP-S: compact sidearm with separate suppressor.
 const uspModel=new THREE.Group();
 // Clean, stylized sidearm prop: slide, frame, grip panels and suppressor.
-gunBox(uspModel,.34,-.285,-.62,.19,.17,.56,gunBody);
-gunBox(uspModel,.34,-.205,-.64,.195,.035,.52,gunEdge);
-gunBox(uspModel,.34,-.365,-.62,.16,.035,.49,gunMetal);
-gunBox(uspModel,.34,-.43,-.47,.15,.32,.19,gripMat,.08);
-gunBox(uspModel,.34,-.43,-.48,.158,.22,.025,woodMat,.08);
+gunBox(uspModel,.34,-.285,-.62,.205,.18,.58,gunBody);
+gunBox(uspModel,.34,-.205,-.64,.21,.045,.54,gunEdge);
+gunBox(uspModel,.34,-.365,-.62,.17,.04,.51,gunMetal);
+gunBox(uspModel,.34,-.17,-.55,.10,.025,.22,brushedSteel);
+gunBox(uspModel,.34,-.17,-.78,.11,.025,.13,carbon);
+for(let i=0;i<5;i++)gunBox(uspModel,.34,-.235,-.82+i*.075,.13,.012,.018,darkSteel);
+gunBox(uspModel,.34,-.43,-.47,.16,.34,.20,gripMat,.08);
+gunBox(uspModel,.34,-.43,-.48,.17,.24,.028,carbon,.08);
+gunBox(uspModel,.34,-.48,-.43,.17,.08,.20,gunEdge,.08);
 gunBox(uspModel,.34,-.20,-.94,.11,.09,.16,gunBody);
 gunBox(uspModel,.34,-.205,-1.13,.105,.105,.42,gunBody);
 gunCylinder(uspModel,.34,-.205,-1.40,.065,.065,.20,gunMetal,12);
@@ -354,17 +359,17 @@ function makeBot(index, x, z) {
   const sling=new THREE.Mesh(new THREE.BoxGeometry(.045,.65,.045),material(0x343b40,.95));sling.position.set(.19,1.48,.06);sling.rotation.z=-.42;root.add(sling);
   slungGun.rotation.x=-.12;slungGun.rotation.z=-.08;root.add(slungGun);
   const head = new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin); head.position.y=1.88; head.userData.hitZone='head'; root.add(head);
-  const legs=[];
+  const legs=[],feet=[],arms=[];
   for (const side of [-1,1]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(.23,.66,.25),uniform);
     leg.position.set(side*.19,.48,0); leg.userData.hitZone='legs'; root.add(leg); legs.push(leg);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(.25,.16,.38),boots);
-    foot.position.set(side*.19,.12,-.06); root.add(foot);
+    foot.position.set(side*.19,.12,-.06); root.add(foot);feet.push(foot);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.22),uniform);
-    arm.position.set(side*.46,1.28,-.02); root.add(arm);
+    arm.position.set(side*.46,1.28,-.02); root.add(arm);arms.push(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, index, team:index<3?'blue':'red' };
+  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red' };
   bots.push(bot); return bot;
 }
 // Separate Terrorist and Counter-Terrorist spawn rooms.
@@ -408,7 +413,7 @@ let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=fals
 let money=10000,buySeconds=6,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
-const move={forward:false,back:false,left:false,right:false,shift:false};
+const move={forward:false,back:false,left:false,right:false,shift:false,crouch:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let toastTimer=0;
 function notify(s){toast.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',1800);}
@@ -514,7 +519,9 @@ function clearShot(from,to){
   const delta=new THREE.Vector3().subVectors(to,from);
   const distance=delta.length();
   if(distance<0.05)return true;
-  const wallRaycaster=new THREE.Raycaster(from,delta.normalize(),0,distance-0.12);
+  // Raycaster requires a unit direction, but the segment/AABB test below
+  // must retain the full displacement vector for its 0..1 interval.
+  const wallRaycaster=new THREE.Raycaster(from,delta.clone().normalize(),0,distance-0.12);
   if(wallRaycaster.intersectObjects(solids.map(s=>s.mesh),false).length)return false;
   for(const solid of solids){
     const mesh=solid.mesh;
@@ -617,6 +624,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')move.shift=true;
+  if(e.code==='ControlLeft'||e.code==='ControlRight')move.crouch=true;
   if(e.code==='Space'&&grounded&&controls.isLocked&&roundFreezeSeconds<=0){playSound('jump',.55);velocityY=6.2;grounded=false;}
   if(e.code==='KeyB'){openBuyMenu();return;}
   if(e.code==='KeyR')reload();if(e.code==='Digit1')setWeapon(1);
@@ -626,6 +634,7 @@ addEventListener('keyup',e=>{
   if(e.code==='KeyW')move.forward=false;if(e.code==='KeyS')move.back=false;
   if(e.code==='KeyA')move.left=false;if(e.code==='KeyD')move.right=false;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')move.shift=false;
+  if(e.code==='ControlLeft'||e.code==='ControlRight')move.crouch=false;
 });
 addEventListener('mousedown',e=>{
   if(e.button!==0)return;
@@ -674,8 +683,14 @@ function updateBots(dt,now){
     }
     // Цель каждый кадр выбирается по ближайшему противнику; фиксированных маршрутных точек нет.
     bot.phase+=dt*7;
-    bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;
-    bot.legs[1].rotation.x=-Math.sin(bot.phase)*.45;
+    const movingBot=dist>1.8;
+    const stride=movingBot?Math.sin(bot.phase)*.52:0;
+    bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
+    bot.feet[0].rotation.x=-stride*.42;bot.feet[1].rotation.x=stride*.42;
+    bot.arms[0].rotation.x=-stride*.48;bot.arms[1].rotation.x=stride*.48;
+    bot.torso.position.y=1.28+(movingBot?Math.abs(Math.sin(bot.phase*2))*.035:0);
+    bot.chest.position.y=1.42+(movingBot?Math.abs(Math.sin(bot.phase*2))*.035:0);
+    bot.head.position.y=1.88+(movingBot?Math.abs(Math.sin(bot.phase*2))*.035:0);
     if(!target)continue;
     const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
     bot.root.rotation.y=Math.atan2(dx,dz);
@@ -762,7 +777,7 @@ function animate(now){
     }
   }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)renderBuyMenu();}
   if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
-    const speed=(move.shift?7.2:4.8)*dt;
+    const speed=(move.crouch?2.8:(move.shift?7.2:4.8))*dt;
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
     const len=Math.hypot(forward,side)||1;
     if(playerAlive){
@@ -774,7 +789,9 @@ function animate(now){
       if(collides(camera.position.x,oldZ))camera.position.x=oldX;
       if(collides(camera.position.x,camera.position.z))camera.position.z=oldZ;
       velocityY-=16*dt;camera.position.y+=velocityY*dt;
-      if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0;grounded=true;}
+      const floorEye=move.crouch?1.12:1.7;
+      if(camera.position.y<floorEye){camera.position.y=floorEye;velocityY=0;grounded=true;}
+      if(grounded)camera.position.y+=(floorEye-camera.position.y)*Math.min(1,dt*16);
     }
     if(mouseFireHeld&&weapon===1&&playerAlive)shoot();
     if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
