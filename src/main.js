@@ -193,44 +193,86 @@ function gunCylinder(parent,x,y,z,r1,r2,len,mat,radial=10){
   const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,radial),mat);
   o.position.set(x,y,z);o.rotation.x=Math.PI/2;parent.add(o);return o;
 }
-// Detailed low-poly AK silhouette: wooden stock/handguard, receiver, magazine,
-// barrel, muzzle, front/rear sights and readable top cover.
+// Stylized cyan/green/blue collector-skin rifle prop, based on the
+// uploaded visual reference. Decorative game geometry only; not a real-world
+// firearm replica. The silhouette is intentionally exaggerated for readability.
 const akModel=new THREE.Group();
-// Wooden shoulder stock, extending toward the player.
-gunBox(akModel,.34,-.29,-.12,.19,.20,.48,woodMat,-.04);
-gunBox(akModel,.34,-.29,.10,.21,.23,.12,woodHi,-.04);
-// Receiver and dust cover.
-gunBox(akModel,.34,-.27,-.55,.22,.23,.58,gunBody);
-gunBox(akModel,.34,-.145,-.57,.20,.055,.52,gunEdge);
-gunBox(akModel,.34,-.39,-.55,.18,.045,.50,gunEdge);
-// Barrel and muzzle, aligned down the view direction.
-gunCylinder(akModel,.34,-.255,-1.03,.047,.047,.48,gunMetal,12);
-gunCylinder(akModel,.34,-.255,-1.31,.062,.047,.12,gunBody,12);
-gunCylinder(akModel,.34,-.255,-1.39,.047,.047,.06,gunMetal,12);
-// Wooden handguard around the forward receiver.
-gunBox(akModel,.34,-.27,-.91,.24,.20,.34,woodMat);
-gunBox(akModel,.34,-.17,-.91,.22,.035,.30,woodHi);
-// Slanted magazine and pistol grip.
-gunBox(akModel,.34,-.49,-.55,.15,.31,.19,gunBody,-.13);
-gunBox(akModel,.34,-.51,-.55,.12,.25,.20,gunEdge,-.13);
-gunBox(akModel,.34,-.43,-.34,.14,.29,.16,gripMat,-.18);
-// Front sight block, front post and rear sight.
-gunBox(akModel,.34,-.16,-1.13,.13,.13,.10,gunBody);
-gunBox(akModel,.34,-.075,-1.13,.035,.09,.035,gunMetal);
-gunBox(akModel,.34,-.14,-.38,.14,.09,.10,gunBody);
-gunBox(akModel,.34,-.075,-.38,.08,.035,.07,gunMetal);
-// Small receiver details.
-gunBox(akModel,.22,-.28,-.58,.025,.11,.28,gunEdge);
-gunBox(akModel,.46,-.28,-.58,.025,.11,.28,gunEdge);
-gunBox(akModel,.34,-.20,-.73,.045,.035,.08,gunMetal);
-// Additional AK details: gas tube, charging handle, buttplate and top rail.
-gunBox(akModel,.34,-.075,-.88,.12,.045,.36,gunBody);
-gunBox(akModel,.465,-.24,-.48,.075,.055,.12,gunMetal);
-gunBox(akModel,.34,-.29,.34,.23,.22,.045,gunEdge);
-gunBox(akModel,.34,-.105,-.57,.105,.035,.46,gunMetal);
-gunBox(akModel,.34,-.015,-.58,.13,.16,.25,gunBody);
-gunBox(akModel,.34,.068,-.58,.105,.025,.19,gunEdge);
-gunBox(akModel,.34,-.015,-.58,.085,.085,.025,gunMetal);
+const matteBlack=material(0x20262d,.48);
+const darkSteel=material(0x414a53,.32);
+const brushedSteel=material(0x89949a,.28);
+const carbon=material(0x111820,.62);
+const turquoise=material(0x12c6c1,.28);
+const cyan=material(0x16d9ed,.24);
+const blue=material(0x1688d5,.28);
+const neonGreen=material(0x13d99b,.3);
+const whiteMark=material(0xe4f4f1,.35);
+const warmMetal=material(0xc69b65,.38);
+function skinBox(x,y,z,w,h,d,mat,rz=0){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);mesh.rotation.z=rz;akModel.add(mesh);return mesh;
+}
+function skinCylinder(x,y,z,r,len,mat,sides=12){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,sides),mat);
+  mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);akModel.add(mesh);return mesh;
+}
+function skinPanel(x,y,z,w,h,d,mat,rz=0){
+  return skinBox(x,y,z,w,h,d,mat,rz);
+}
+// Long dark forward assembly and oversized front shroud.
+skinBox(.34,-.265,-.78,.22,.20,.78,matteBlack);
+skinBox(.34,-.20,-1.05,.25,.13,.43,darkSteel);
+skinCylinder(.34,-.255,-1.30,.055,.48,brushedSteel,12);
+skinCylinder(.34,-.255,-1.56,.075,.10,matteBlack,12);
+skinCylinder(.34,-.255,-1.625,.052,.045,brushedSteel,12);
+skinBox(.34,-.145,-1.17,.12,.08,.28,carbon);
+// Bright perforated green upper shroud with visible round vents.
+skinBox(.34,-.095,-.86,.27,.15,.48,neonGreen);
+skinBox(.34,-.018,-.86,.24,.025,.42,turquoise);
+for(let i=0;i<8;i++){
+  const vent=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,10),carbon);
+  vent.position.set(.205+(i%2)*.27,-.015,-1.045+Math.floor(i/2)*.105);
+  vent.rotation.z=Math.PI/2;akModel.add(vent);
+}
+// Main receiver: layered turquoise and blue panels with a dark lower frame.
+skinBox(.34,-.265,-.39,.28,.27,.66,turquoise);
+skinPanel(.34,-.155,-.39,.285,.075,.61,cyan);
+skinPanel(.34,-.365,-.39,.26,.055,.60,matteBlack);
+skinPanel(.34,-.26,-.045,.285,.24,.13,blue);
+skinPanel(.34,-.26,-.73,.29,.23,.11,neonGreen);
+// Graphic color blocks on the side evoke the uploaded custom skin.
+skinPanel(.195,-.255,-.38,.018,.19,.30,blue);
+skinPanel(.485,-.255,-.38,.018,.19,.30,cyan);
+skinPanel(.34,-.215,-.40,.012,.035,.43,whiteMark);
+// Stylized stock with a broad dark shoulder pad.
+skinBox(.34,-.285,.12,.25,.25,.42,darkSteel,-.04);
+skinBox(.34,-.285,.345,.27,.29,.12,matteBlack,-.04);
+skinBox(.34,-.22,.13,.22,.045,.30,brushedSteel,-.04);
+skinBox(.34,-.34,.34,.22,.035,.08,carbon);
+// Angled grip and decorative trigger guard, simplified as nonfunctional shapes.
+skinBox(.34,-.49,-.23,.16,.28,.18,carbon,-.16);
+skinBox(.34,-.45,-.48,.21,.10,.18,matteBlack);
+skinBox(.34,-.45,-.48,.14,.035,.12,brushedSteel);
+// Curved oversized dark power magazine, an intentionally stylized silhouette.
+const magShape=new THREE.Shape();
+magShape.moveTo(-.075,.02);magShape.lineTo(.075,.02);
+magShape.lineTo(.085,-.20);magShape.quadraticCurveTo(.075,-.34,-.005,-.49);
+magShape.lineTo(-.12,-.66);magShape.lineTo(-.23,-.59);
+magShape.lineTo(-.12,-.39);magShape.quadraticCurveTo(-.055,-.25,-.075,-.10);
+magShape.closePath();
+const magGeo=new THREE.ExtrudeGeometry(magShape,{depth:.13,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.012,bevelThickness:.012});
+const mag=new THREE.Mesh(magGeo,matteBlack);mag.position.set(.34,-.39,-.60);akModel.add(mag);
+for(let i=0;i<5;i++){
+  skinBox(.34,-.49-i*.055,-.60-i*.018,.16,.012,.145,i%2?darkSteel:turquoise,-.18);
+}
+// Raised top optic and small luminous details.
+skinBox(.34,-.005,-.48,.17,.10,.22,carbon);
+skinBox(.34,.055,-.48,.11,.025,.15,brushedSteel);
+skinBox(.34,.015,-.48,.08,.045,.018,cyan);
+for(let i=0;i<4;i++){
+  skinBox(.49,-.21,-.57+i*.09,.018,.018,.025,whiteMark);
+}
+skinBox(.34,-.095,-.24,.08,.035,.11,whiteMark);
+skinBox(.34,-.095,-.13,.045,.025,.06,blue);
 gun.add(akModel);
 // USP-S: compact sidearm with separate suppressor.
 const uspModel=new THREE.Group();
