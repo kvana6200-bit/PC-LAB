@@ -339,6 +339,7 @@ camera.add(arms);
 
 camera.add(gun); gun.position.set(.1,-.12,0);
 let recoilKick=0,recoilSide=0,recoilRoll=0;
+let inspectTimer=0;
 let cameraRecoil=0,appliedCameraRecoil=0,shotBloom=0;
 const knife = new THREE.Group();
 const handle = new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.42),gripMat); handle.position.set(.32,-.32,-.65); knife.add(handle);
@@ -718,7 +719,9 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'&&grounded&&controls.isLocked&&roundFreezeSeconds<=0){playSound('jump',.55);velocityY=6.2;grounded=false;}
   if(e.code==='KeyB'){if(buyMenuOpen)closeBuyMenu();else openBuyMenu();return;}
   if(e.code==='Escape'&&buyMenuOpen){closeBuyMenu();return;}
-  if(e.code==='KeyR')reload();if(e.code==='Digit1')setWeapon(1);
+  if(e.code==='KeyR')reload();
+  if(e.code==='KeyF'&&controls.isLocked&&matchActive&&playerAlive&&!buyMenuOpen&&inspectTimer<=0)inspectTimer=1.15;
+  if(e.code==='Digit1')setWeapon(1);
   if(e.code==='Digit2')setWeapon(2);if(e.code==='Digit3')setWeapon(3);
 });
 addEventListener('keyup',e=>{
@@ -916,6 +919,26 @@ function animate(now){
     gun.position.z=recoilKick*.9;
     gun.position.x=.1+Math.sin(now*.006)*.006+recoilSide;
     gun.rotation.x=-recoilKick*1.35;gun.rotation.z=recoilRoll;
+    if(inspectTimer>0){
+      inspectTimer=Math.max(0,inspectTimer-dt);
+      const p=1-inspectTimer/1.15;
+      const wave=Math.sin(Math.PI*p);
+      if(weapon===3){
+        knife.rotation.y=wave*.72;
+        knife.rotation.x=-wave*.38;
+        knife.position.y=wave*.12;
+      }else{
+        gun.rotation.y=wave*.62;
+        gun.rotation.x+=wave*.18;
+        gun.rotation.z+=wave*.12;
+        gun.position.x+=wave*.22;
+        gun.position.y+=wave*.10;
+        gun.position.z-=wave*.18;
+      }
+    }else{
+      knife.rotation.set(0,0,0);
+      knife.position.y=0;
+    }
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
   }
   renderer.render(scene,camera);
