@@ -317,8 +317,8 @@ spawnRoom(6,-33,spawnRed);
 spawnRoom(-6,33,spawnBlue,-1);
 deco(6,.22,-33,3.6,.04,1.0,cloth);
 deco(-6,.22,33,3.6,.04,1.0,bluePaint);
-const ctSpawnPoints=[[-8,34],[-4,34],[-8,31],[-4,31]];
-const tSpawnPoints=[[4,-34],[8,-34],[4,-31],[8,-31]];
+const ctSpawnPoints=[[-6.8,34],[-5.2,34],[-6.8,31],[-5.2,31]];
+const tSpawnPoints=[[5.2,-34],[6.8,-34],[5.2,-31],[6.8,-31]];
 function chooseSpawn(team,exclude=null){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
   const options=list.filter(([x,z])=>!exclude||Math.hypot(x-exclude.x,z-exclude.z)>2.5);
@@ -497,14 +497,18 @@ function updateBots(dt,now){
         if(d<dist){dist=d;target={position:enemy.root.position,bot:enemy};}
       }
     }
+    // Guide bots through the center of their spawn-room doorway before engaging.
+    if(bot.team==='red'&&pos.z < -28.4&&pos.x>0&&pos.x<12){target={position:new THREE.Vector3(6,0,-25.6),isWaypoint:true};}
+    if(bot.team==='blue'&&pos.z > 28.4&&pos.x>-12&&pos.x<0){target={position:new THREE.Vector3(-6,0,25.6),isWaypoint:true};}
     bot.phase+=dt*7;
     bot.legs[0].rotation.x=Math.sin(bot.phase)*.45;
     bot.legs[1].rotation.x=-Math.sin(bot.phase)*.45;
     if(!target)continue;
     const dx=target.position.x-pos.x,dz=target.position.z-pos.z,d=Math.hypot(dx,dz);
     bot.root.rotation.y=Math.atan2(dx,dz);
-    if(d>9){
-      const step=1.8*dt,ux=dx/(d||1),uz=dz/(d||1);
+    if(target.isWaypoint||d>9){
+      if(target.isWaypoint&&d<.65)continue;
+      const step=Math.min((target.isWaypoint?2.5:1.8)*dt,d),ux=dx/(d||1),uz=dz/(d||1);
       const dirs=[[ux,uz],[ux+uz*.7,uz-ux*.7],[ux-uz*.7,uz+ux*.7],[uz,-ux],[-uz,ux]];
       let best=null,bestDist=d;
       for(const [vx,vz] of dirs){
@@ -520,7 +524,7 @@ function updateBots(dt,now){
         if(!collides(nx,nz,.38))pos.set(nx,0,nz);
         if(now>(bot.nextThink||0)){bot.nextThink=now+700;bot.strafe=-side;}
       }
-    }else if(now>bot.nextShot){
+    }else if(!target.isWaypoint&&now>bot.nextShot){
       bot.nextShot=now+(bot.team==='blue'?720:950)+Math.random()*420;
       const muzzle=pos.clone().add(new THREE.Vector3(Math.sin(bot.root.rotation.y)*.48,1.55,Math.cos(bot.root.rotation.y)*.48));
       const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
@@ -574,7 +578,7 @@ function animate(now){
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
     cameraRecoil=Math.max(0,cameraRecoil-dt*.055);shotBloom=Math.max(0,shotBloom-dt*.012);
     const recoilDelta=cameraRecoil-appliedCameraRecoil;
-    camera.rotation.x=clamp(camera.rotation.x-recoilDelta,-1.35,1.35);appliedCameraRecoil=cameraRecoil;
+    camera.rotation.x=clamp(camera.rotation.x+recoilDelta,-1.35,1.35);appliedCameraRecoil=cameraRecoil;
     gun.position.y=-.12+Math.sin(now*.009)*.008-recoilKick*.62;
     gun.position.z=recoilKick*.9;
     gun.position.x=.1+Math.sin(now*.006)*.006+recoilSide;
