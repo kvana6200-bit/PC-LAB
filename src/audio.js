@@ -1,20 +1,20 @@
 // Central sound manager for CS:GO REBORN.
-// Add the matching MP3 files to the repository's /sounds folder.
+// Place the matching .ogg files in the repository's /sounds folder.
 const sources = {
-  gunshot_ak: 'gunshot_ak.mp3',
-  gunshot_usp: 'gunshot_usp.mp3',
-  reload_ak: 'reload_ak.mp3',
-  reload_usp: 'reload_usp.mp3',
-  knife_swing: 'knife_swing.mp3',
-  weapon_switch: 'weapon_switch.mp3',
-  footsteps: 'footsteps_concrete.mp3',
-  jump: 'jump.mp3',
-  player_hit: 'player_hit.mp3',
-  round_start: 'round_start.mp3',
-  round_win: 'round_win.mp3',
-  round_lose: 'round_lose.mp3',
-  menu_click: 'menu_click.mp3',
-  weapon_buy: 'weapon_buy.mp3'
+  gunshot_ak: 'gunshot_ak.ogg',
+  gunshot_usp: 'gunshot_usp.ogg',
+  reload_ak: 'reload_ak.ogg',
+  reload_usp: 'reload_usp.ogg',
+  knife_swing: 'knife_swing.ogg',
+  weapon_switch: 'weapon_switch.ogg',
+  footsteps: 'footsteps_concrete.ogg',
+  jump: 'jump.ogg',
+  player_hit: 'player_hit.ogg',
+  round_start: 'round_start.ogg',
+  round_win: 'round_win.ogg',
+  round_lose: 'round_lose.ogg',
+  menu_click: 'menu_click.ogg',
+  weapon_buy: 'weapon_buy.ogg'
 };
 
 const urls = Object.fromEntries(
