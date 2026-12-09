@@ -1,0 +1,1 @@
+Place the game's MP3 sound assets in this folder. Use the exact filenames listed in the CS:GO REBORN audio setup.
