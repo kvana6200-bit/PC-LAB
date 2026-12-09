@@ -17,7 +17,8 @@ const sources = {
   menu_click: 'menu_click.mp3',
   weapon_buy: 'weapon_buy.mp3',
   headshot: 'headshot.mp3',
-  menu_music: 'menu_music.mp3'
+  menu_music: 'menu_music.mp3',
+  player_death: 'player_death.mp3'
 };
 
 const urls = Object.fromEntries(
