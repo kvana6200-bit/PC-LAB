@@ -7,6 +7,7 @@ const sources = {
   reload_usp: 'reload_usp.mp3',
   knife_swing: 'knife_swing.mp3',
   weapon_switch: 'weapon_switch.mp3',
+  draw_usp: 'draw_usp.mp3',
   footsteps: 'footsteps_concrete.mp3',
   jump: 'jump.mp3',
   player_hit: 'player_hit.mp3',
