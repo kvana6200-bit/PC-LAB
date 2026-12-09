@@ -525,7 +525,19 @@ function shoot(){
     const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){
       if(bot.team==='blue'){}
-      else {const zone=hit.object.userData.hitZone||'body';if(zone==='head')playSound('headshot',.32);const multiplier=zone==='head'?3:zone==='legs'?.75:1;const dealt=Math.round(def.damage*multiplier);bot.hp=Math.max(0,bot.hp-dealt);if(bot.hp<=0)killBot(bot);else {}}
+      else {
+        const zone=hit.object.userData.hitZone||'body';
+        if(zone==='head')playSound('headshot',.32);
+        const distance=tracerStart.distanceTo(hit.point);
+        // Урон постепенно снижается с дистанцией; у USP-S спад заметнее, чем у AK-47.
+        const distanceMultiplier=weapon===1
+          ?(distance<=12?1:distance<=25?.85:distance<=40?.70:.55)
+          :(distance<=8?1:distance<=18?.82:distance<=30?.64:.48);
+        const zoneMultiplier=zone==='head'?3:zone==='legs'?.75:1;
+        const dealt=Math.max(1,Math.round(def.damage*zoneMultiplier*distanceMultiplier));
+        bot.hp=Math.max(0,bot.hp-dealt);
+        if(bot.hp<=0)killBot(bot);
+      }
     }
   }
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
