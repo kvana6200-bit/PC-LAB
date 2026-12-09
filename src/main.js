@@ -371,7 +371,7 @@ const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
 if(selectedMap==='urban'){
   block(-30,.08,-22,8,.16,7,spawnBlue,false);block(30,.08,30,8,.16,7,spawnRed,false);
-  ctSpawnPoints=[[-32,-23],[-29,-23],[-32,-20],[-29,-20]];
+  ctSpawnPoints=[[-34,-13],[-31,-13],[-34,-10],[-31,-10]];
   tSpawnPoints=[[28,30],[31,30],[28,33],[31,33]];
 }else{
   block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
