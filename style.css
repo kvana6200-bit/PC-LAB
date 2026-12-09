@@ -348,3 +348,8 @@ html,body{
 .cs-map-thumb[data-map="urban"] .map-label{color:#f0d0ae}
 .cs-map-thumb[data-map="sandstone"] .map-label{color:#172027}
 .cs-map-picker button{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation}
+
+
+/* Uploaded REBORN logo */
+.cs-logo .reborn-logo{display:block;width:52px;height:42px;object-fit:contain;flex:0 0 auto}
+.loading-logo{display:block;width:min(220px,70%);height:104px;object-fit:contain;margin:0 auto 18px}
