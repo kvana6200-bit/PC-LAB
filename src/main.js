@@ -463,6 +463,7 @@ function damagePlayer(amount){
   health=Math.round(Math.max(0,health-(amount-absorbed)));hudUpdate();
   if(health===0){
     deaths++;playerAlive=false;spectatorMode=true;
+    playSound('player_death',.55);
     gun.visible=false;arms.visible=false;knife.visible=false;
     spectatorBot=bots.find(b=>b.alive&&b.team==='blue')||null;
     notify('ВЫ УБИТЫ — РЕЖИМ НАБЛЮДАТЕЛЯ');
