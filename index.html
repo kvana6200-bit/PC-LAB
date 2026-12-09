@@ -133,13 +133,27 @@ const mapButtons={sandstone:document.querySelector('#mapSandstone'),urban:docume
 let selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
 function renderMap(){
   const urban=selectedMap==='urban';
-  mapButtons.sandstone.classList.toggle('selected',!urban);mapButtons.urban.classList.toggle('selected',urban);
-  mapButtons.sandstone.setAttribute('aria-pressed',String(!urban));mapButtons.urban.setAttribute('aria-pressed',String(urban));
-  document.querySelector('#selectedMapLabel').textContent='КАРТА: '+(urban?'URBAN MAZE':'SANDSTONE YARD');
-  document.querySelector('.map-label').textContent=urban?'URBAN MAZE':'SANDSTONE';
+  const thumb=document.querySelector('.cs-map-thumb');
+  const architecture=document.querySelector('.cs-architecture');
+  mapButtons.sandstone.classList.toggle('selected',!urban);
+  mapButtons.urban.classList.toggle('selected',urban);
+  mapButtons.sandstone.setAttribute('aria-pressed',String(!urban));
+  mapButtons.urban.setAttribute('aria-pressed',String(urban));
+  thumb.dataset.map=selectedMap;
+  thumb.setAttribute('aria-label',urban?'Предпросмотр карты Urban Maze':'Предпросмотр карты Sandstone Yard');
+  architecture.dataset.map=selectedMap;
+  document.querySelector('#selectedMapLabel').textContent='ВЫБРАНО: '+(urban?'URBAN MAZE':'SANDSTONE YARD');
+  document.querySelector('.map-label').textContent=urban?'URBAN MAZE':'SANDSTONE YARD';
   document.querySelector('.cs-map-info strong').textContent=urban?'URBAN MAZE':'SANDSTONE YARD';
+  document.querySelector('#menuText').textContent=urban?'Городская карта с узкими переулками, двориками и кирпичными укрытиями.':'Песчаная арена с каменными стенами, пальмами и грузовыми укрытиями.';
 }
-function chooseMap(map){if(window.rebornGameLoaded)return;selectedMap=map;localStorage.setItem('rebornMap',map);renderMap();}
+function chooseMap(map){
+  if(window.rebornGameLoaded)return;
+  if(map!=='sandstone'&&map!=='urban')return;
+  selectedMap=map;
+  localStorage.setItem('rebornMap',selectedMap);
+  renderMap();
+}
 mapButtons.sandstone.addEventListener('click',()=>chooseMap('sandstone'));
 mapButtons.urban.addEventListener('click',()=>chooseMap('urban'));
 renderMap();
