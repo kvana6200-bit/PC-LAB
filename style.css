@@ -891,3 +891,24 @@ html,body{
  #menu.main-menu.cs-menu>.cs-menu-body.menu-v3{grid-template-columns:54px minmax(0,1fr)!important}
  #menu.main-menu.cs-menu>.cs-menu-body.menu-v3>.cs-right{display:none!important}
 }
+
+/* Critical: .overlay sets place-items:center, which was shrinking the menu's grid children */
+#menu.main-menu.cs-menu{
+  place-items:stretch!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+}
+#menu.main-menu.cs-menu>.cs-topbar,
+#menu.main-menu.cs-menu>.cs-menu-body,
+#menu.main-menu.cs-menu>.cs-footer{
+  justify-self:stretch!important;
+  align-self:stretch!important;
+  width:100%!important;
+}
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3{
+  grid-template-columns:78px minmax(0,1fr) 76px!important;
+}
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3>.menu-home-v3{
+  min-width:0!important;
+  width:100%!important;
+}
