@@ -689,7 +689,7 @@ function setWeapon(n){
   if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
   gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;
   akModel.visible=n===1;uspModel.visible=n===2;
-  for(const [id,model] of Object.entries(extraWeaponModels))model.visible=playerAlive&&n===Number(id);
+  for(const [id,model] of Object.entries(extraWeaponModels))model.visible=n===Number(id);
   hudUpdate();
 }
 function reload(){
@@ -906,6 +906,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&controls.isLocked&&matchActive&&playerAlive&&!buyMenuOpen&&inspectTimer<=0)inspectTimer=1.15;
   if(e.code==='Digit1')setWeapon(1);
   if(e.code==='Digit2')setWeapon(2);if(e.code==='Digit3')setWeapon(3);
+  if(e.code==='Digit4')setWeapon(4);if(e.code==='Digit5')setWeapon(5);
+  if(e.code==='Digit6')setWeapon(6);if(e.code==='Digit7')setWeapon(7);if(e.code==='Digit8')setWeapon(8);
 });
 addEventListener('keyup',e=>{
   if(e.code==='KeyW')move.forward=false;if(e.code==='KeyS')move.back=false;
