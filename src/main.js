@@ -18,7 +18,7 @@ document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
 const controls = new PointerLockControls(camera, renderer.domElement);
 
-const touchControlsActive = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const touchControlsActive = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px) and (hover: none)').matches;
 let touchLookPointer=null,touchLookX=0,touchLookY=0,touchFireHeld=false;
 let touchMovePointer=null,touchMoveOrigin=null;
 let touchControlsRoot=null;
