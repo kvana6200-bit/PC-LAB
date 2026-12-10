@@ -266,14 +266,25 @@ if(selectedMap==='sandstone'){
 const weaponDefs = {
   1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
   2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
-  3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:100, reload:0, spread:0 }
+  3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:100, reload:0, spread:0 },
+  4: { name:'GLOCK-18', mag:20, reserve:120, delay:145, damage:25, reload:1350, spread:.004 },
+  5: { name:'DESERT EAGLE', mag:7, reserve:35, delay:360, damage:62, reload:1750, spread:.006 },
+  6: { name:'UMP-45', mag:25, reserve:100, delay:125, damage:29, reload:1550, spread:.0045 },
+  7: { name:'M4A1-S', mag:25, reserve:75, delay:100, damage:31, reload:1550, spread:.003 },
+  8: { name:'AWP', mag:5, reserve:30, delay:1050, damage:90, reload:2200, spread:.001 }
 };
 let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
-const ammoPools={1:{ammo:30,reserve:90},2:{ammo:12,reserve:36}};
+const ammoPools={
+  1:{ammo:30,reserve:90},2:{ammo:12,reserve:36},
+  4:{ammo:20,reserve:120},5:{ammo:7,reserve:35},
+  6:{ammo:25,reserve:100},7:{ammo:25,reserve:75},8:{ammo:5,reserve:30}
+};
 function resetRoundAmmo(){
-  ammoPools[1]={ammo:30,reserve:90};
-  ammoPools[2]={ammo:12,reserve:36};
+  for(const id of Object.keys(weaponDefs)){
+    const def=weaponDefs[id];
+    if(Number(id)!==3)ammoPools[id]={ammo:def.mag,reserve:def.reserve};
+  }
   ammo=12;reserve=36;
 }
 const gun = new THREE.Group();
@@ -388,6 +399,43 @@ propCylinder(uspModel,.34,-.205,-1.505,.038,.012,pistolGrey,20);
 propBox(uspModel,.34,-.145,-.655,.105,.012,.14,pistolRed,0,.003);
 propBox(uspModel,.34,-.136,-.655,.075,.008,.075,pistolWhite,0,.002);
 uspModel.visible=false;gun.add(uspModel);
+
+// Additional purchasable low-poly weapon silhouettes. These are stylized game props.
+const extraWeaponModels={};
+function makeCompactWeapon(id,bodyColor,accentColor,kind='pistol'){
+  const g=new THREE.Group(),body=material(bodyColor,.48),accent=material(accentColor,.38);
+  const rubber=material(0x171b1e,.88),highlight=material(0x899398,.42);
+  if(kind==='pistol'){
+    propBox(g,.34,-.29,-.61,.22,.15,.62,body);
+    propBox(g,.34,-.205,-.62,.224,.035,.57,accent);
+    propBox(g,.34,-.43,-.43,.17,.31,.22,rubber,.13);
+    propBox(g,.34,-.36,-.59,.18,.07,.36,body);
+    propBox(g,.34,-.51,-.39,.17,.07,.18,accent,.13);
+    propBox(g,.34,-.16,-.95,.11,.08,.20,body);
+    propCylinder(g,.34,-.205,-1.13,.052,.28,highlight,12);
+    propBox(g,.34,-.12,-.49,.065,.035,.08,highlight);
+  }else{
+    propBox(g,.34,-.28,-.48,.29,.22,.76,body);
+    propBox(g,.34,-.16,-.49,.30,.045,.72,accent);
+    propBox(g,.34,-.43,-.30,.19,.30,.22,rubber,.12);
+    propBox(g,.34,-.48,-.64,.18,.37,.17,body,-.08);
+    propBox(g,.34,-.17,-.99,.20,.14,.32,accent);
+    propCylinder(g,.34,-.25,-1.34,.055,kind==='sniper'?.72:.42,highlight,12);
+    propCylinder(g,.34,-.25,-1.70,kind==='sniper'?.075:.065,.09,body,12);
+    propBox(g,.34,-.045,-.50,.14,.07,.55,rubber);
+    propBox(g,.34,-.07,-.82,.19,.045,.30,highlight);
+    if(kind==='sniper'){
+      propBox(g,.34,.015,-.56,.12,.12,.38,rubber);
+      propBox(g,.34,-.09,-.57,.23,.06,.22,accent);
+    }
+  }
+  g.visible=false;gun.add(g);extraWeaponModels[id]=g;return g;
+}
+makeCompactWeapon(4,0x303a40,0x56636a,'pistol');
+makeCompactWeapon(5,0x262b30,0x9b8060,'pistol');
+makeCompactWeapon(6,0x303a36,0x68735f,'smg');
+makeCompactWeapon(7,0x252e34,0x637b72,'rifle');
+makeCompactWeapon(8,0x343b40,0x8c9699,'sniper');
 // Blocky white Roblox-style arms, physically attached to the AK grip and handguard.
 const arms=new THREE.Group();
 const armWhite=material(0xf0f2f5,.98);
@@ -555,9 +603,9 @@ function hudUpdate(){
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 const buyItems={
  gear:[{name:'Бронежилет',price:650,icon:'▰',action:'armor'},{name:'Бронежилет + шлем',price:1000,icon:'⬟',action:'helmet'},{name:'Аптечка',price:500,icon:'+',action:'medkit'}],
- pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Боезапас',price:150,icon:'▤',action:'ammo'},{name:'Glock-18',price:200,icon:'◀',disabled:true},{name:'Desert Eagle',price:700,icon:'◀',disabled:true}],
- smg:[{name:'UMP-45',price:1200,icon:'▰',disabled:true},{name:'MP7',price:1500,icon:'▰',disabled:true},{name:'P90',price:2350,icon:'▰',disabled:true}],
- rifles:[{name:'AK-47',price:2700,icon:'━',action:'ak'},{name:'M4A1-S',price:2900,icon:'━',disabled:true},{name:'AWP',price:4750,icon:'━',disabled:true}],
+ pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Glock-18',price:200,icon:'◀',action:'weapon_4'},{name:'Desert Eagle',price:700,icon:'◀',action:'weapon_5'},{name:'Боезапас',price:150,icon:'▤',action:'ammo'}],
+ smg:[{name:'UMP-45',price:1200,icon:'▰',action:'weapon_6'},{name:'MP7',price:1500,icon:'▰',disabled:true},{name:'P90',price:2350,icon:'▰',disabled:true}],
+ rifles:[{name:'AK-47',price:2700,icon:'━',action:'ak'},{name:'M4A1-S',price:2900,icon:'━',action:'weapon_7'},{name:'AWP',price:4750,icon:'━',action:'weapon_8'}],
  grenades:[{name:'Светошумовая граната',price:200,icon:'●',disabled:true},{name:'Дымовая граната',price:300,icon:'●',disabled:true},{name:'Осколочная граната',price:300,icon:'●',disabled:true}]
 };
 const buyMenu=document.querySelector('#buyMenu'),buyGrid=document.querySelector('#buyGrid');
@@ -593,11 +641,17 @@ function updateBuyPreview(item){
   $('#buyPreviewType').textContent=item?.disabled?'СКОРО В ИГРЕ':item?.action?'ДОСТУПНО ДЛЯ ПОКУПКИ':'ПРЕДМЕТ';
   $('#buyPreviewDesc').textContent=buyDescriptions[item?.name]||'Предмет экипировки для матча.';
   $('#buyPreviewPrice').textContent='$'+(item?.price??0);
-  const stats={'AK-47':['34','30 / 90','ДАЛЬНЯЯ'],'USP-S':['42','12 / 36','СРЕДНЯЯ'],'Боезапас':['—','+90 / +36','—'],'Аптечка':['+50','—','—']};
+  const stats={
+    'AK-47':['34','30 / 90','ДАЛЬНЯЯ'],'USP-S':['42','12 / 36','СРЕДНЯЯ'],
+    'Glock-18':['25','20 / 120','СРЕДНЯЯ'],'Desert Eagle':['62','7 / 35','ДАЛЬНЯЯ'],
+    'UMP-45':['29','25 / 100','СРЕДНЯЯ'],'M4A1-S':['31','25 / 75','ДАЛЬНЯЯ'],
+    'AWP':['90','5 / 30','ДАЛЬНЯЯ'],'Боезапас':['—','ПОПОЛНЕНИЕ','—'],'Аптечка':['+50','—','—']
+  };
   const stat=stats[item?.name]||['—','—','—'];
   $('#buyStatDamage').textContent=stat[0];$('#buyStatAmmo').textContent=stat[1];$('#buyStatRange').textContent=stat[2];
   const purchase=$('#buyPurchase');
-  const alreadyFull=(item?.action==='ammo'&&!!ammoPools[weapon]&&ammoPools[weapon].reserve>=(weapon===1?90:36))||(item?.action==='medkit'&&health>=100);
+  const activeDef=weaponDefs[weapon];
+  const alreadyFull=(item?.action==='ammo'&&!!ammoPools[weapon]&&!!activeDef&&ammoPools[weapon].reserve>=activeDef.reserve)||(item?.action==='medkit'&&health>=100);
   purchase.disabled=!item||!!item.disabled||!item.action||money<item.price||buySeconds<=0||alreadyFull;
   purchase.innerHTML=purchase.disabled?'НЕДОСТУПНО <span>—</span>':'КУПИТЬ <span>↗</span>';
   document.querySelectorAll('.buy-card').forEach(card=>card.classList.toggle('selected',Number(card.dataset.index)===((buyItems[buyTab]||[]).indexOf(item))));
@@ -633,13 +687,16 @@ function setWeapon(n){
   if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
   weapon=n;reloading=false;reloadToken++;
   if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
-  gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;akModel.visible=n===1;uspModel.visible=n===2;hudUpdate();
+  gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;
+  akModel.visible=n===1;uspModel.visible=n===2;
+  for(const [id,model] of Object.entries(extraWeaponModels))model.visible=playerAlive&&n===Number(id);
+  hudUpdate();
 }
 function reload(){
   const def=weaponDefs[weapon];
   if(weapon===3||reloading||ammo>=def.mag||reserve<=0||!matchActive)return;
   reloading=true;const token=++reloadToken;notify('ПЕРЕЗАРЯДКА');
-  playSound(weapon===1?'reload_ak':'reload_usp',.75);
+  playSound(weapon===1||weapon===7||weapon===8?'reload_ak':'reload_usp',.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
     const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;if(ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}reloading=false;hudUpdate();
@@ -745,11 +802,12 @@ function shoot(){
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
   if(weapon!==3){
-    recoilKick=Math.min(recoilKick+(weapon===1?.075:.035),.30);
-    recoilSide+=(Math.random()-.5)*(weapon===1?.035:.014);
+    const rifle=[1,6,7].includes(weapon),sniper=weapon===8,heavy=weapon===5;
+    recoilKick=Math.min(recoilKick+(sniper?.11:rifle?.075:heavy?.085:.035),.30);
+    recoilSide+=(Math.random()-.5)*(rifle?.035:heavy?.028:.014);
     recoilRoll+=(Math.random()-.5)*.018;
-    cameraRecoil=Math.min(cameraRecoil+(weapon===1?.014:.006),.16);
-    shotBloom=Math.min(shotBloom+(weapon===1?.0032:.0012),.025);
+    cameraRecoil=Math.min(cameraRecoil+(sniper?.028:rifle?.014:heavy?.018:.006),.16);
+    shotBloom=Math.min(shotBloom+(sniper?.0004:rifle?.0032:heavy?.004:.0012),.025);
   }
   if(weapon===3){
     playSound('knife_swing',.65);
@@ -759,7 +817,7 @@ function shoot(){
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
-  playSound(weapon===1?'gunshot_ak':'gunshot_usp',.72);
+  playSound([1,6,7,8].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
   ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
   const spread=def.spread+shotBloom;
   // Randomized shot dispersion grows during sustained fire and settles after a pause.
@@ -1105,7 +1163,17 @@ function purchaseItem(item){
   else if(item.action==='helmet'){armor=100;hasHelmet=true;}
   else if(item.action==='ak'){ammoPools[1]={ammo:30,reserve:90};setWeapon(1);}
   else if(item.action==='usp'){ammoPools[2]={ammo:12,reserve:36};setWeapon(2);}
-  else if(item.action==='ammo'){const pool=ammoPools[weapon];if(!pool){$('#buyMessage').textContent='Для этого предмета нет боезапаса';return;}const max=weapon===1?90:36;if(pool.reserve>=max){$('#buyMessage').textContent='Запас патронов уже полный';return;}pool.reserve=max;reserve=max;if(weapon!==3)ammo=pool.ammo;}
+  else if(item.action.startsWith('weapon_')){
+    const id=Number(item.action.slice(7)),def=weaponDefs[id];
+    if(!def||!ammoPools[id]){ $('#buyMessage').textContent='Оружие пока недоступно';return; }
+    ammoPools[id]={ammo:def.mag,reserve:def.reserve};setWeapon(id);
+  }
+  else if(item.action==='ammo'){
+    const pool=ammoPools[weapon],def=weaponDefs[weapon];
+    if(!pool||!def||weapon===3){$('#buyMessage').textContent='Для этого предмета нет боезапаса';return;}
+    if(pool.reserve>=def.reserve){$('#buyMessage').textContent='Запас патронов уже полный';return;}
+    pool.reserve=def.reserve;reserve=pool.reserve;ammo=pool.ammo;
+  }
   else if(item.action==='medkit'){if(health>=100){$('#buyMessage').textContent='Здоровье уже полное';return;}health=Math.min(100,health+50);}
   else {$('#buyMessage').textContent='Этот предмет пока не добавлен в игру';return;}
   money-=item.price;playSound('weapon_buy',.65);
