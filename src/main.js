@@ -100,6 +100,45 @@ camera.updateProjectionMatrix();
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,Math.max(.75,Math.min(1.25,Number(savedGameSettings.graphics)||1))));
 renderer.setSize(innerWidth,innerHeight);
 scene.add(camera);
+const remotePlayers=new Map();
+const remoteBodyMat=new THREE.MeshStandardMaterial({color:0x398bd0,roughness:.85});
+const remoteHeadMat=new THREE.MeshStandardMaterial({color:0xc9a17c,roughness:.9});
+function getRemotePlayer(id){
+  let remote=remotePlayers.get(id);if(remote)return remote;
+  const root=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.92,8),remoteBodyMat);
+  body.position.y=.88;root.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),remoteHeadMat);
+  head.position.y=1.52;root.add(head);
+  const legs=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.28),new THREE.MeshStandardMaterial({color:0x303a43}));
+  legs.position.y=.22;root.add(legs);
+  const flash=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc15a}));
+  flash.position.set(0,1.15,-.62);flash.visible=false;root.add(flash);
+  scene.add(root);remote={root,flash,target:new THREE.Vector3(),yaw:0,flashUntil:0};remotePlayers.set(id,remote);return remote;
+}
+window.addEventListener('fable-online-message',event=>{
+  const data=event.detail;if(!data)return;
+  if(data.type==='state'&&data.playerId){
+    const remote=getRemotePlayer(data.playerId);
+    remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
+    remote.yaw=Number(data.yaw)||0;
+  }else if(data.type==='action'&&data.playerId&&data.action==='fire'){
+    const remote=getRemotePlayer(data.playerId);remote.flashUntil=performance.now()+110;remote.flash.visible=true;
+  }else if(data.type==='presence'&&data.online===false&&data.playerId){
+    const remote=remotePlayers.get(data.playerId);if(remote){scene.remove(remote.root);remotePlayers.delete(data.playerId);}
+  }
+});
+let onlineStateClock=0;
+function updateOnlinePlayers(dt,now){
+  for(const remote of remotePlayers.values()){
+    remote.root.position.lerp(remote.target,Math.min(1,dt*14));
+    let delta=remote.yaw-remote.root.rotation.y;
+    delta=Math.atan2(Math.sin(delta),Math.cos(delta));
+    remote.root.rotation.y+=delta*Math.min(1,dt*12);
+    if(now>=remote.flashUntil)remote.flash.visible=false;
+  }
+}
+
 
 scene.add(new THREE.HemisphereLight(0xe4eff4, 0x806344, 2.0));
 const sun = new THREE.DirectionalLight(0xffdfae, 2.0);
@@ -990,6 +1029,7 @@ function shoot(){
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
+  window.fableOnlineSend?.({type:'action',action:'fire'});
   if(weapon!==3){
     const rifle=[1,6,7,9,10].includes(weapon),sniper=weapon===8,heavy=weapon===5;
     recoilKick=Math.min(recoilKick+(sniper?.11:rifle?.075:heavy?.085:.035),.30);
@@ -1264,6 +1304,14 @@ let previous=performance.now(),hudClock=0;
 function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min((now-previous)/1000,.04);previous=now;
+  updateOnlinePlayers(dt,now);
+  onlineStateClock+=dt;
+  if(onlineStateClock>=.08){
+    onlineStateClock=0;
+    if(matchActive&&!matchEnded&&playerAlive){
+      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right});
+    }
+  }
   if(matchActive&&roundFreezeSeconds>0){
     roundFreezeSeconds=Math.max(0,roundFreezeSeconds-dt);
     buySeconds=Math.max(0,buySeconds-dt);
