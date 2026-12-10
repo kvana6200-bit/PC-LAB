@@ -346,6 +346,19 @@ const weaponDefs = {
 };
 let weapon = 2, ammo = 12, reserve = 36, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
+let awpScoped=false;
+const normalFov=Number(savedGameSettings.fov)||76;
+function setAwpScope(enabled){
+  awpScoped=Boolean(enabled)&&weapon===8&&matchActive&&playerAlive;
+  const overlay=document.querySelector('#awpScope');
+  if(overlay)overlay.classList.toggle('visible',awpScoped);
+  const crosshair=document.querySelector('#hud .crosshair');
+  if(crosshair)crosshair.style.opacity=awpScoped?'0':'';
+  camera.fov=awpScoped?normalFov*.42:normalFov;
+  camera.updateProjectionMatrix();
+}
+document.addEventListener('contextmenu',e=>{if(weapon===8)e.preventDefault();});
+
 const ammoPools={2:{ammo:12,reserve:36}};
 let ownedWeapons=new Set([2]);
 function resetRoundAmmo(newMatch=false){
@@ -858,7 +871,7 @@ function setWeapon(n){
   if(n!==3&&!ownedWeapons.has(n)){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
   saveActiveWeaponAmmo();
-  weapon=n;reloading=false;reloadToken++;
+  weapon=n;reloading=false;reloadToken++;if(n!==8)setAwpScope(false);
   if(n!==3){
     if(!ammoPools[n]){
       const def=weaponDefs[n];
@@ -1001,7 +1014,7 @@ function shoot(){
         if(zone==='head')playSound('headshot',.32);
         const zoneMultiplier=zone==='head'?3:zone==='legs'?.75:1;
         // Все виды оружия используют одинаковый базовый урон; зона попадания даёт общий множитель.
-        const dealt=Math.max(1,Math.round(GAME_DAMAGE*zoneMultiplier));
+        const dealt=weapon===8?100:Math.max(1,Math.round(GAME_DAMAGE*zoneMultiplier));
         bot.hp=Math.max(0,bot.hp-dealt);
         if(bot.hp<=0)killBot(bot);
       }
@@ -1078,11 +1091,12 @@ addEventListener('keyup',e=>{
   if(e.code==='KeyC')move.crouch=false;
 });
 addEventListener('mousedown',e=>{
+  if(e.button===2){if(weapon===8)setAwpScope(true);return;}
   if(e.button!==0)return;
   mouseFireHeld=true;
   shoot();
 });
-addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;});
+addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;if(e.button===2)setAwpScope(false);});
 addEventListener('blur',()=>{mouseFireHeld=false;});
 document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
