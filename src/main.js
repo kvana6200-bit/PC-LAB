@@ -528,19 +528,37 @@ function createWeaponProp(id){
     addTube(.34,-.25,-1.03,.047,.50,edge);
     addTube(.34,-.25,-1.31,.065,.08,black);
     for(let i=0;i<7;i++)addBox(.34,-.17,-.58+i*.07,.305,.012,.018,edge);
-  }else if(id===8){ // Long precision rifle with scope and bipod-like silhouette
-    addBox(.34,-.28,-.40,.28,.23,.82,steel);
-    addBox(.34,-.17,-.43,.29,.05,.78,polymer);
-    addBox(.34,-.29,.34,.22,.18,.70,black);
-    addBox(.34,-.29,.68,.26,.20,.12,polymer);
-    addBox(.34,-.43,-.10,.19,.32,.18,black,.1);
-    addBox(.34,-.43,-.70,.17,.32,.18,black,-.08);
-    addBox(.34,-.045,-.42,.15,.13,.52,black);
-    addTube(.34,.035,-.44,.095,.34,accent);
-    addTube(.34,.035,-.44,.115,.045,edge);
-    addTube(.34,-.25,-1.18,.047,.72,edge);
-    addTube(.34,-.25,-1.57,.064,.08,black);
-    addBox(.34,-.18,-.78,.09,.22,.08,steel);
+  }else if(id===8){ // Original stylized precision-rifle game prop with a prominent optic.
+    const scopeBody=material(0x171d22,.28),scopeRubber=material(0x080c10,.82),scopeGlass=material(0x39758a,.18,{metalness:.25,roughness:.16}),scopeRing=material(0x9aa7ad,.24);
+    // Long fictional stock and receiver, built from layered low-poly pieces.
+    addBox(.34,-.29,-.34,.29,.25,.88,steel);
+    addBox(.34,-.18,-.36,.30,.055,.82,polymer);
+    addBox(.34,-.34,.28,.25,.22,.62,black);
+    addBox(.34,-.34,.60,.29,.24,.14,polymer);
+    addBox(.34,-.39,.69,.27,.12,.08,accent);
+    addBox(.34,-.43,-.04,.20,.32,.19,black,.10);
+    addBox(.34,-.44,-.68,.18,.30,.20,black,-.08);
+    addBox(.34,-.18,-.79,.16,.12,.30,polymer);
+    // Distinctive long upper optic: body, eyepiece, objective bell and lens rings.
+    addTube(.34,.045,-.38,.092,.66,scopeBody,16);
+    addTube(.34,.045,-.77,.125,.18,scopeRubber,16);
+    addTube(.34,.045,-.77,.145,.045,scopeRing,16);
+    addTube(.34,.045,-.80,.105,.018,scopeGlass,16);
+    addTube(.34,.045,.02,.145,.22,scopeBody,16);
+    addTube(.34,.045,.14,.17,.055,scopeRing,16);
+    addTube(.34,.045,.17,.13,.018,scopeGlass,16);
+    addTube(.34,.045,-.76,.112,.025,scopeRing,16);
+    // Turret caps and small raised adjustment details are decorative only.
+    addBox(.34,.16,-.35,.105,.10,.15,scopeBody);
+    addBox(.34,.215,-.35,.13,.025,.17,scopeRing);
+    addBox(.34,.035,-.35,.06,.12,.10,scopeRubber);
+    // Continuous top rail and small mounting blocks.
+    addBox(.34,-.055,-.35,.17,.055,.82,dark);
+    for(const z of [-.68,-.54,-.40,-.26,-.12,.02])addBox(.34,-.018,z,.19,.025,.045,edge);
+    addBox(.34,-.26,-1.03,.18,.15,.25,steel);
+    addTube(.34,-.25,-1.24,.052,.36,edge);
+    addTube(.34,-.25,-1.43,.068,.07,black);
+    addBox(.34,-.16,-.83,.08,.20,.09,steel);
   }else if(id===9){ // MP7 compact PDW with raised top rail
     addBox(.34,-.27,-.47,.27,.22,.72,polymer);
     addBox(.34,-.15,-.48,.28,.045,.69,steel);
