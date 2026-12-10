@@ -97,7 +97,17 @@ export class MatchRoom {
   onMessage(id,raw){
     let msg;try{msg=JSON.parse(raw);}catch{return;}
     if(!msg||typeof msg!=="object")return;
-    if(msg.type==="state"){
+    if(msg.type==="leave"){
+      this.sockets.delete(id);
+      const room=this.state.storage.get("room");
+      Promise.resolve(room).then(async current=>{
+        if(!current)return;
+        current.players=current.players.filter(p=>p.id!==id);
+        await this.state.storage.put("room",current);
+        this.broadcast({type:"presence",playerId:id,online:false,room:safeRoom(current)});
+      });
+      return;
+    }else if(msg.type==="state"){
       const clean={type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving};
       this.broadcast(clean,id);
     }else if(msg.type==="action"&&["fire","hit","reload"].includes(msg.action)){
