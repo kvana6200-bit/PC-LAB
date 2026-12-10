@@ -40,6 +40,72 @@ async function authenticatedUser(request,env){
   const row=await env.DB.prepare("SELECT users.id,users.username,users.created_at,users.wins,users.losses,users.kills,users.deaths FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=?1 AND sessions.expires_at>?2").bind(hash,now).first();
   return row?{user:row,tokenHash:hash}:null;
 }
+
+export class MatchRoom {
+  constructor(state, env){ this.state=state; this.env=env; this.sockets=new Map(); }
+  async fetch(request){
+    const url=new URL(request.url);
+    if(url.pathname==="/create"&&request.method==="POST"){
+      const body=await request.json();
+      const existing=await this.state.storage.get("room");
+      if(existing)return json({error:"Комната уже существует."},409);
+      const room={code:body.code,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[]};
+      room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
+      await this.state.storage.put("room",room);
+      return json({room:safeRoom(room)},201);
+    }
+    if(url.pathname==="/join"&&request.method==="POST"){
+      const body=await request.json(),room=await this.state.storage.get("room");
+      if(!room)return json({error:"Комната не найдена."},404);
+      if(room.players.some(p=>p.id===body.player.id))return json({room:safeRoom(room)},200);
+      const max=room.mode==="4v4"?8:2;
+      if(room.players.length>=max)return json({error:"Комната заполнена."},409);
+      const teamCounts={CT:room.players.filter(p=>p.team==="CT").length,T:room.players.filter(p=>p.team==="T").length};
+      const team=teamCounts.CT<=teamCounts.T?"CT":"T";
+      room.players.push({id:body.player.id,username:body.player.username,team});
+      await this.state.storage.put("room",room);
+      this.broadcast({type:"players",room:safeRoom(room)});
+      return json({room:safeRoom(room)},200);
+    }
+    if(url.pathname==="/ws"){
+      if(request.headers.get("Upgrade")!=="websocket")return new Response("WebSocket required",{status:426});
+      const room=await this.state.storage.get("room");
+      if(!room)return json({error:"Комната не найдена."},404);
+      const id=request.headers.get("X-Player-Id"),username=request.headers.get("X-Player-Name");
+      const player=room.players.find(p=>p.id===id);
+      if(!player)return json({error:"Сначала войди в комнату."},403);
+      const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
+      this.sockets.set(id,server);
+      server.addEventListener("message",event=>this.onMessage(id,event.data));
+      server.addEventListener("close",()=>this.onClose(id));
+      server.addEventListener("error",()=>this.onClose(id));
+      server.send(JSON.stringify({type:"welcome",room:safeRoom(room),self:player}));
+      this.broadcast({type:"presence",playerId:id,online:true});
+      return new Response(null,{status:101,webSocket:client});
+    }
+    return new Response("Not found",{status:404});
+  }
+  onMessage(id,raw){
+    let msg;try{msg=JSON.parse(raw);}catch{return;}
+    if(!msg||typeof msg!=="object")return;
+    if(msg.type==="state"){
+      const clean={type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving};
+      this.broadcast(clean,id);
+    }else if(msg.type==="action"&&["fire","hit","reload"].includes(msg.action)){
+      this.broadcast({type:"action",playerId:id,action:msg.action,at:Date.now()},id);
+    }else if(msg.type==="ping"){
+      const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));
+    }
+  }
+  onClose(id){this.sockets.delete(id);this.broadcast({type:"presence",playerId:id,online:false});}
+  broadcast(data,exceptId=null){
+    const raw=JSON.stringify(data);
+    for(const [id,ws] of this.sockets){if(id===exceptId)continue;try{if(ws.readyState===1)ws.send(raw);}catch{}}
+  }
+}
+function clampNum(value,min,max){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):0;}
+function safeRoom(room){return {code:room.code,mode:room.mode,map:room.map,players:room.players.map(p=>({id:p.id,username:p.username,team:p.team})),maxPlayers:room.mode==="4v4"?8:2};}
+
 export default {
   async fetch(request,env){
     const cors=corsHeaders(request,env);
@@ -48,6 +114,30 @@ export default {
     if(request.method==="GET"&&path==="/api/health") return json({ok:true,service:"FABLE STRIKE 2 accounts",build:BUILD_VERSION,pbkdf2Iterations:ITERATIONS},200,cors);
     if(!cors["Access-Control-Allow-Origin"]&&request.headers.has("Origin")) return json({error:"Origin not allowed"},403);
     try{
+
+      if(request.method==="POST"&&(path==="/api/rooms/create"||path==="/api/rooms/join")){
+        const auth=await authenticatedUser(request,env);
+        if(!auth)return json({error:"Войди в аккаунт для сетевой игры."},401,cors);
+        const body=await readJson(request);
+        const code=path.endsWith("/create")?Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join(""):String(body.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+        if(!code||code.length!==6)return json({error:"Код комнаты должен содержать 6 символов."},400,cors);
+        const id=env.ROOMS.idFromName(code),stub=env.ROOMS.get(id);
+        const player={id:auth.user.id,username:auth.user.username,team:body.team==="T"?"T":"CT"};
+        const payload=path.endsWith("/create")?{code,mode:body.mode,map:body.map,player}:{code,player};
+        const response=await stub.fetch("https://room.internal/"+(path.endsWith("/create")?"create":"join"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const data=await response.json();
+        if(!response.ok)return json(data,response.status,cors);
+        return json({room:data.room,wsPath:"/api/rooms/"+code+"/ws"},response.status,cors);
+      }
+      const wsMatch=path.match(/^\/api\/rooms\/([A-Z0-9]{6})\/ws$/);
+      if(wsMatch&&request.headers.get("Upgrade")==="websocket"){
+        const auth=await authenticatedUser(request,env);
+        if(!auth)return json({error:"Сессия аккаунта недействительна."},401,cors);
+        const id=env.ROOMS.idFromName(wsMatch[1]),stub=env.ROOMS.get(id);
+        const headers=new Headers(request.headers);
+        headers.set("X-Player-Id",auth.user.id);headers.set("X-Player-Name",auth.user.username);
+        return stub.fetch(new Request("https://room.internal/ws",{headers,method:"GET"}));
+      }
       if(request.method==="POST"&&path==="/api/register"){
         const body=await readJson(request),username=String(body.username||"").trim(),password=String(body.password||"");
         if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return json({error:"Ник: 3–16 латинских букв, цифр или _."},400,cors);
