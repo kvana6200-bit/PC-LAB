@@ -111,7 +111,14 @@ export class MatchRoom {
       const clean={type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving};
       this.broadcast(clean,id);
     }else if(msg.type==="action"&&["fire","hit","reload"].includes(msg.action)){
-      this.broadcast({type:"action",playerId:id,action:msg.action,at:Date.now()},id);
+      if(msg.action==="hit"){
+        const targetId=String(msg.targetId||"");
+        const damage=clampNum(msg.damage,1,100);
+        if(!targetId||targetId===id||!this.sockets.has(targetId))return;
+        this.broadcast({type:"action",playerId:id,action:"hit",targetId,damage,weapon:String(msg.weapon||"").slice(0,24),at:Date.now()});
+      }else{
+        this.broadcast({type:"action",playerId:id,action:msg.action,at:Date.now()},id);
+      }
     }else if(msg.type==="ping"){
       const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));
     }
