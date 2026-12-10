@@ -1060,3 +1060,6 @@ canvas{width:100%!important;height:100%!important}
  #touchControls .touch-actions button{min-height:40px}
  #touchControls .touch-fire{grid-column:span 3;min-height:48px}
 }
+
+/* Tablet mode setting */
+.settings-toggle-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.settings-toggle-row small{grid-column:1/-1}.settings-toggle-row input{width:22px;height:22px;accent-color:#d5a34d;cursor:pointer}
