@@ -279,11 +279,21 @@ let weapon = 2, ammo = 12, reserve = 36, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
 const ammoPools={2:{ammo:12,reserve:36}};
 let ownedWeapons=new Set([2]);
-function resetRoundAmmo(){
-  ownedWeapons=new Set([2]);
+function resetRoundAmmo(newMatch=false){
+  // Купленные пушки сохраняются между раундами; в новом матче инвентарь начинается заново.
+  if(newMatch)ownedWeapons=new Set([2]);
+  if(!ownedWeapons.has(2))ownedWeapons.add(2);
   for(const id of Object.keys(ammoPools))delete ammoPools[id];
-  ammoPools[2]={ammo:12,reserve:36};
-  ammo=12;reserve=36;
+  for(const id of ownedWeapons){
+    if(id===3)continue;
+    const def=weaponDefs[id];
+    if(def)ammoPools[id]={ammo:def.mag,reserve:def.reserve};
+  }
+  if(newMatch)weapon=2;
+  const activePool=ammoPools[weapon];
+  if(activePool){ammo=activePool.ammo;reserve=activePool.reserve;}
+  else if(weapon===3){ammo=0;reserve=0;}
+  else{weapon=2;ammo=ammoPools[2].ammo;reserve=ammoPools[2].reserve;}
 }
 const gun = new THREE.Group();
 const gunBody=material(0x24292d,.42),gunEdge=material(0x424a4f,.48),gunMetal=material(0x778087,.38);
@@ -924,7 +934,7 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
   menu.style.display='none';hud.style.display='block';controls.lock();
@@ -936,7 +946,7 @@ function endRound(won){
   const roundReward=won?3250:1400;money+=roundReward;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify((won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ')+' · +$'+roundReward);
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
