@@ -67,13 +67,22 @@ export class MatchRoom {
       this.broadcast({type:"players",room:safeRoom(room)});
       return json({room:safeRoom(room)},200);
     }
+    if(url.pathname==="/ticket"&&request.method==="POST"){
+      const body=await request.json();
+      const tickets=await this.state.storage.get("tickets")||{};
+      tickets[body.playerId]={value:body.ticket,expires:Date.now()+60000};
+      await this.state.storage.put("tickets",tickets);
+      return json({ok:true});
+    }
     if(url.pathname==="/ws"){
       if(request.headers.get("Upgrade")!=="websocket")return new Response("WebSocket required",{status:426});
       const room=await this.state.storage.get("room");
       if(!room)return json({error:"Комната не найдена."},404);
-      const id=request.headers.get("X-Player-Id"),username=request.headers.get("X-Player-Name");
+      const id=request.headers.get("X-Player-Id"),ticket=request.headers.get("X-Room-Ticket");
       const player=room.players.find(p=>p.id===id);
-      if(!player)return json({error:"Сначала войди в комнату."},403);
+      const tickets=await this.state.storage.get("tickets")||{},saved=tickets[id];
+      if(!player||!saved||saved.value!==ticket||saved.expires<Date.now())return json({error:"Недействительный билет подключения. Нажми войти ещё раз."},403);
+      delete tickets[id];await this.state.storage.put("tickets",tickets);
       const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
       this.sockets.set(id,server);
       server.addEventListener("message",event=>this.onMessage(id,event.data));
@@ -127,15 +136,18 @@ export default {
         const response=await stub.fetch("https://room.internal/"+(path.endsWith("/create")?"create":"join"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
         const data=await response.json();
         if(!response.ok)return json(data,response.status,cors);
-        return json({room:data.room,wsPath:"/api/rooms/"+code+"/ws"},response.status,cors);
+        const ticket=randomToken();
+        await stub.fetch("https://room.internal/ticket",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({playerId:auth.user.id,ticket})});
+        return json({room:data.room,wsPath:"/api/rooms/"+code+"/ws",wsTicket:ticket,playerId:auth.user.id},response.status,cors);
       }
       const wsMatch=path.match(/^\/api\/rooms\/([A-Z0-9]{6})\/ws$/);
       if(wsMatch&&request.headers.get("Upgrade")==="websocket"){
-        const auth=await authenticatedUser(request,env);
-        if(!auth)return json({error:"Сессия аккаунта недействительна."},401,cors);
+        const ticket=url.searchParams.get("ticket")||"";
+        const playerId=url.searchParams.get("player")||"";
+        if(!ticket||!playerId)return json({error:"Нет билета подключения."},401,cors);
         const id=env.ROOMS.idFromName(wsMatch[1]),stub=env.ROOMS.get(id);
         const headers=new Headers(request.headers);
-        headers.set("X-Player-Id",auth.user.id);headers.set("X-Player-Name",auth.user.username);
+        headers.set("X-Player-Id",playerId);headers.set("X-Room-Ticket",ticket);
         return stub.fetch(new Request("https://room.internal/ws",{headers,method:"GET"}));
       }
       if(request.method==="POST"&&path==="/api/register"){
