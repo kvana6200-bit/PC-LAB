@@ -221,6 +221,36 @@ if(selectedMap==='urban'){
   block(-17,.9,12,5,1.8,3.2,fm);block(17,.9,-12,5,1.8,3.2,fm);block(0,.65,0,7,1.3,5,fd);
   for(const x of [-30,-10,10,30]){const lamp=new THREE.PointLight(0xffb45c,1.35,19,2);lamp.position.set(x,8,0);scene.add(lamp);const f=new THREE.Mesh(new THREE.BoxGeometry(3,.18,.55),new THREE.MeshStandardMaterial({color:0xffc36a,emissive:0xff9d36,emissiveIntensity:1.6}));f.position.set(x,9.5,0);mapRoot.add(f);}
   for(const z of [-29,29])for(let x=-32;x<=32;x+=4){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.7,.025,.32),fy);stripe.position.set(x,.015,z);mapRoot.add(stripe);}
+  // Factory dressing: overhead trusses, pipe runs, furnace glow and marked loading lanes.
+  const pipeMat=material(0x899195,.42),rust=material(0x754b36,.8),warning=material(0xd2a24f,.72);
+  for(const z of [-24,-12,0,12,24]){
+    block(0,9.25,z,72,.28,.34,fd,false);
+    block(0,9.65,z,72,.12,.12,pipeMat,false);
+  }
+  for(const x of [-30,-18,-6,6,18,30]){
+    block(x,7.2,-28,.28,5.6,.28,fm,false);block(x,7.2,28,.28,5.6,.28,fm,false);
+    block(x,10.05,0,.22,.22,68,fm,false);
+  }
+  // Furnace housings and glowing safety windows.
+  for(const [x,z] of [[-29,-16],[29,16]]){
+    block(x,3.2,z,7,6.4,8,fd);block(x,3.15,z-4.08,4.4,3.6,.12,rust,false);
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.4),new THREE.MeshBasicMaterial({color:0xff8a35,transparent:true,opacity:.72}));
+    glow.position.set(x,3.1,z-4.16);mapRoot.add(glow);
+    const light=new THREE.PointLight(0xff8a35,1.8,13,2);light.position.set(x,3.4,z-5);scene.add(light);
+  }
+  // Conveyor lanes and low cover islands keep the central floor readable.
+  for(const z of [-18,18]){
+    block(0,.72,z,19,1.35,2.4,fd);block(0,1.42,z,19,.12,2.5,fm,false);
+    for(let x=-8;x<=8;x+=2)block(x,1.51,z,.12,.08,2.35,rust,false);
+  }
+  for(const x of [-11,11])for(const z of [-8,8]){
+    block(x,1.35,z,3.8,2.7,3.8,fd);block(x,2.75,z,4,.16,4,fm,false);
+    for(let side=-1;side<=1;side+=2)block(x+side*1.95,1.5,z,.12,2.8,3.8,warning,false);
+  }
+  // Yellow-black floor hazard stripes near the industrial equipment.
+  for(const z of [-32,32])for(let x=-31;x<=31;x+=2){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.8,.028,.42),warning);stripe.position.set(x,.025,z);mapRoot.add(stripe);
+  }
 }
 if(selectedMap==='sandstone'){
   const sandstoneScale=.78;
