@@ -456,7 +456,7 @@ for(let i=0;i<allyBotCount+enemyBotCount;i++){
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
-let money=10000,buySeconds=6,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
+let money=10000,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
 const move={forward:false,back:false,left:false,right:false,shift:false,crouch:false};
@@ -473,8 +473,8 @@ function hudUpdate(){
 }
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 const buyItems={
- gear:[{name:'Бронежилет',price:650,icon:'▰',action:'armor'},{name:'Бронежилет + шлем',price:1000,icon:'⬟',action:'helmet'}],
- pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Glock-18',price:200,icon:'◀',disabled:true},{name:'Desert Eagle',price:700,icon:'◀',disabled:true}],
+ gear:[{name:'Бронежилет',price:650,icon:'▰',action:'armor'},{name:'Бронежилет + шлем',price:1000,icon:'⬟',action:'helmet'},{name:'Аптечка',price:500,icon:'+',action:'medkit'}],
+ pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Боезапас',price:150,icon:'▤',action:'ammo'},{name:'Glock-18',price:200,icon:'◀',disabled:true},{name:'Desert Eagle',price:700,icon:'◀',disabled:true}],
  smg:[{name:'UMP-45',price:1200,icon:'▰',disabled:true},{name:'MP7',price:1500,icon:'▰',disabled:true},{name:'P90',price:2350,icon:'▰',disabled:true}],
  rifles:[{name:'AK-47',price:2700,icon:'━',action:'ak'},{name:'M4A1-S',price:2900,icon:'━',disabled:true},{name:'AWP',price:4750,icon:'━',disabled:true}],
  grenades:[{name:'Светошумовая граната',price:200,icon:'●',disabled:true},{name:'Дымовая граната',price:300,icon:'●',disabled:true},{name:'Осколочная граната',price:300,icon:'●',disabled:true}]
@@ -494,7 +494,7 @@ const shopShapes={
 };
 let selectedBuyItem=null;
 const buyDescriptions={
-  'USP-S':'Точный стартовый пистолет с глушителем. Подходит для аккуратной стрельбы.',
+  'USP-S':'Точный стартовый пистолет с глушителем. Подходит для аккуратной стрельбы.','Боезапас':'Пополняет запас патронов для выбранного оружия.','Аптечка':'Восстанавливает здоровье, но не выше 100.',
   'AK-47':'Мощная автоматическая винтовка. Основное оружие стороны Т.',
   'Бронежилет':'Защита корпуса от входящего урона.',
   'Бронежилет + шлем':'Полный комплект защиты головы и корпуса.',
@@ -512,11 +512,12 @@ function updateBuyPreview(item){
   $('#buyPreviewType').textContent=item?.disabled?'СКОРО В ИГРЕ':item?.action?'ДОСТУПНО ДЛЯ ПОКУПКИ':'ПРЕДМЕТ';
   $('#buyPreviewDesc').textContent=buyDescriptions[item?.name]||'Предмет экипировки для матча.';
   $('#buyPreviewPrice').textContent='$'+(item?.price??0);
-  const stats={'AK-47':['34','30 / 90','ДАЛЬНЯЯ'],'USP-S':['42','12 / 36','СРЕДНЯЯ']};
+  const stats={'AK-47':['34','30 / 90','ДАЛЬНЯЯ'],'USP-S':['42','12 / 36','СРЕДНЯЯ'],'Боезапас':['—','+90 / +36','—'],'Аптечка':['+50','—','—']};
   const stat=stats[item?.name]||['—','—','—'];
   $('#buyStatDamage').textContent=stat[0];$('#buyStatAmmo').textContent=stat[1];$('#buyStatRange').textContent=stat[2];
   const purchase=$('#buyPurchase');
-  purchase.disabled=!item||!!item.disabled||!item.action||money<item.price||buySeconds<=0;
+  const alreadyFull=(item?.action==='ammo'&&!!ammoPools[weapon]&&ammoPools[weapon].reserve>=(weapon===1?90:36))||(item?.action==='medkit'&&health>=100);
+  purchase.disabled=!item||!!item.disabled||!item.action||money<item.price||buySeconds<=0||alreadyFull;
   purchase.innerHTML=purchase.disabled?'НЕДОСТУПНО <span>—</span>':'КУПИТЬ <span>↗</span>';
   document.querySelectorAll('.buy-card').forEach(card=>card.classList.toggle('selected',Number(card.dataset.index)===((buyItems[buyTab]||[]).indexOf(item))));
 }
@@ -711,7 +712,7 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=6;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');controls.lock();
 }
@@ -720,7 +721,7 @@ function endRound(won){
   if(won){if(playerTeam==='blue')roundsBlue++;else roundsRed++;}else{if(playerTeam==='blue')roundsRed++;else roundsBlue++;}
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=6;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -936,11 +937,9 @@ function animate(now){
     roundFreezeSeconds=Math.max(0,roundFreezeSeconds-dt);
     buySeconds=Math.max(0,buySeconds-dt);
     if(buyMenuOpen)renderBuyMenu();
-    if(roundFreezeSeconds===0){
-      if(buyMenuOpen)closeBuyMenu();
-      notify('БОЙ НАЧАЛСЯ');
-    }
+    if(roundFreezeSeconds===0){notify('БОЙ НАЧАЛСЯ');}
   }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)renderBuyMenu();}
+  if(matchActive&&buySeconds<=0&&buyMenuOpen){closeBuyMenu();notify('ВРЕМЯ ПОКУПКИ ЗАКОНЧИЛОСЬ');}
   if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
     const speed=(move.crouch?2.8:(move.shift?7.2:4.8))*dt;
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
@@ -1010,6 +1009,8 @@ function purchaseItem(item){
   else if(item.action==='helmet'){armor=100;hasHelmet=true;}
   else if(item.action==='ak'){ammoPools[1]={ammo:30,reserve:90};setWeapon(1);}
   else if(item.action==='usp'){ammoPools[2]={ammo:12,reserve:36};setWeapon(2);}
+  else if(item.action==='ammo'){const pool=ammoPools[weapon];if(!pool){$('#buyMessage').textContent='Для этого предмета нет боезапаса';return;}const max=weapon===1?90:36;if(pool.reserve>=max){$('#buyMessage').textContent='Запас патронов уже полный';return;}pool.reserve=max;reserve=max;if(weapon!==3)ammo=pool.ammo;}
+  else if(item.action==='medkit'){if(health>=100){$('#buyMessage').textContent='Здоровье уже полное';return;}health=Math.min(100,health+50);}
   else {$('#buyMessage').textContent='Этот предмет пока не добавлен в игру';return;}
   money-=item.price;playSound('weapon_buy',.65);
   $('#buyMessage').textContent='КУПЛЕНО: '+item.name;
