@@ -37,7 +37,7 @@ const sand = material(0xc8aa7b), plaster = material(0xb99568), trim = material(0
 const crateMat = material(0x65503a), dark = material(0x353c40), metal = material(0x68747a, .55);
 const solids = [];
 const mapRoot=new THREE.Group();
-mapRoot.add(mapRoot);
+scene.add(mapRoot);
 function block(x, y, z, w, h, d, mat, solid = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z); mapRoot.add(mesh);
