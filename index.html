@@ -50,7 +50,18 @@
   </div>
   <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
 </div>
-<div id="settingsModal" class="settings-modal" aria-hidden="true">
+<div id="mapSelectionScreen" class="map-selection-screen" aria-hidden="true">
+  <header class="map-select-header"><div class="map-select-brand"><img src="./assets/logo/Logo_menu.png" alt="REBORN"><span>PLAY <small>ВЫБОР КАРТЫ</small></span></div><div class="map-select-kind">OFFLINE MATCHMAKING <b>●</b></div><button id="mapSelectBack" type="button">← НАЗАД</button></header>
+  <div class="map-select-toolbar"><div><b>СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ</b><span>Выбери арену для локального матча</span></div><div class="map-select-filters"><span>КАРТЫ</span><b>ВСЕ ДОСТУПНЫЕ</b></div></div>
+  <div class="map-select-content"><aside class="map-select-sidebar"><small>ПОДБОР КАРТ</small><b class="active">ВСЕ КАРТЫ</b><b>ИЗБРАННОЕ</b><b>НОВЫЕ</b><div class="map-select-sidebar-bottom">РЕЖИМ<br><strong>4 VS 4 / 1 VS 1</strong><p>Размер матча выбирается в главном меню.</p></div></aside>
+    <main class="map-select-grid-large">
+      <button class="map-tile selected" data-select-map="factory"><span class="map-tile-art art-factory"></span><span class="map-tile-name">IRONWORKS <i>NEW</i></span><small>ЗАВОД · INDUSTRIAL</small><em>ДОСТУПНА</em></button>
+      <button class="map-tile" data-select-map="urban"><span class="map-tile-art art-urban"></span><span class="map-tile-name">URBAN MAZE</span><small>ГОРОД · CLOSE QUARTERS</small><em>ДОСТУПНА</em></button>
+      <button class="map-tile" data-select-map="sandstone"><span class="map-tile-art art-sand"></span><span class="map-tile-name">SANDSTONE YARD</span><small>ПУСТЫНЯ · CLASSIC</small><em>ДОСТУПНА</em></button>
+    </main>
+  </div>
+  <footer class="map-select-footer"><span>REBORN · ЛОКАЛЬНЫЙ СЕРВЕР</span><span id="mapSelectChosen">ВЫБРАНО: IRONWORKS</span><button id="mapSelectGo" type="button">GO <b>→</b></button></footer>
+</div><div id="settingsModal" class="settings-modal" aria-hidden="true">
   <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="settings-head"><div><small>REBORN · ПАРАМЕТРЫ</small><h2 id="settingsHeading">НАСТРОЙКИ</h2></div><button id="closeSettings" class="settings-close" aria-label="Закрыть">×</button></div>
     <div class="settings-group"><label for="sensitivity">ЧУВСТВИТЕЛЬНОСТЬ МЫШИ <b id="sensitivityValue">0.8</b></label><input id="sensitivity" type="range" min="0.3" max="1.5" step="0.1" value="0.8"><small>Скорость поворота камеры</small></div>
@@ -200,7 +211,21 @@ const loading=document.querySelector('#loadingScreen');
 const loadingTitle=document.querySelector('#loadingTitle');
 const loadingText=document.querySelector('#loadingText');
 let loadingGame=false,gameLoaded=false;
-play.addEventListener('click',async()=>{
+function openMapSelection(){
+  if(loadingGame||gameLoaded)return;
+  menu.style.display='none';mapSelection.classList.add('visible');mapSelection.setAttribute('aria-hidden','false');renderMapTiles();
+}
+function closeMapSelection(){mapSelection.classList.remove('visible');mapSelection.setAttribute('aria-hidden','true');menu.style.display='grid';}
+const mapSelection=document.querySelector('#mapSelectionScreen');
+function renderMapTiles(){
+  document.querySelectorAll('[data-select-map]').forEach(tile=>tile.classList.toggle('selected',tile.dataset.selectMap===selectedMap));
+  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD'}[selectedMap]);
+}
+document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
+document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
+document.querySelector('#mapSelectGo').addEventListener('click',()=>{closeMapSelection();beginMapLoading();});
+play.addEventListener('click',openMapSelection);
+async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
@@ -221,6 +246,7 @@ play.addEventListener('click',async()=>{
     retry.addEventListener('click',()=>{loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');menu.style.display='grid';play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;retry.remove();});
     document.querySelector('.loading-card').append(retry);
   }
-});
+}
+;
 </script>
 </body></html>
