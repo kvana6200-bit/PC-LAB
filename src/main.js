@@ -275,19 +275,14 @@ const weaponDefs = {
   9: { name:'MP7', mag:30, reserve:120, delay:92, damage:27, reload:1450, spread:.004 },
   10:{ name:'P90', mag:50, reserve:100, delay:78, damage:24, reload:1750, spread:.0045 }
 };
-let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
+let weapon = 2, ammo = 12, reserve = 36, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
-const ammoPools={
-  1:{ammo:30,reserve:90},2:{ammo:12,reserve:36},
-  4:{ammo:20,reserve:120},5:{ammo:7,reserve:35},
-  6:{ammo:25,reserve:100},7:{ammo:25,reserve:75},8:{ammo:5,reserve:30},
-  9:{ammo:30,reserve:120},10:{ammo:50,reserve:100}
-};
+const ammoPools={2:{ammo:12,reserve:36}};
+let ownedWeapons=new Set([2]);
 function resetRoundAmmo(){
-  for(const id of Object.keys(weaponDefs)){
-    const def=weaponDefs[id];
-    if(Number(id)!==3)ammoPools[id]={ammo:def.mag,reserve:def.reserve};
-  }
+  ownedWeapons=new Set([2]);
+  for(const id of Object.keys(ammoPools))delete ammoPools[id];
+  ammoPools[2]={ammo:12,reserve:36};
   ammo=12;reserve=36;
 }
 const gun = new THREE.Group();
@@ -594,7 +589,7 @@ for(let i=0;i<allyBotCount+enemyBotCount;i++){
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
-let money=10000,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
+let money=800,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerMoveBlend=0,playerWalkPhase=0,playerStrafeLean=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
@@ -694,6 +689,7 @@ function renderBuyMenu(){
 }
 function setWeapon(n){
   if(!weaponDefs[n])return;
+  if(n!==3&&!ownedWeapons.has(n)){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
   if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
   weapon=n;reloading=false;reloadToken++;
@@ -862,7 +858,7 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
   menu.style.display='none';hud.style.display='block';controls.lock();
@@ -871,9 +867,10 @@ window.rebornStartMatch=startMatch;
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
   if(won){if(playerTeam==='blue')roundsBlue++;else roundsRed++;}else{if(playerTeam==='blue')roundsRed++;else roundsBlue++;}
-  hudUpdate();playSound(won?'round_win':'round_lose',.8);notify(won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ');
+  const roundReward=won?3250:1400;money+=roundReward;
+  hudUpdate();playSound(won?'round_win':'round_lose',.8);notify((won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ')+' · +$'+roundReward);
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -1175,12 +1172,16 @@ function purchaseItem(item){
   }
   if(item.action==='armor'){armor=100;hasHelmet=false;}
   else if(item.action==='helmet'){armor=100;hasHelmet=true;}
-  else if(item.action==='ak'){ammoPools[1]={ammo:30,reserve:90};setWeapon(1);}
-  else if(item.action==='usp'){ammoPools[2]={ammo:12,reserve:36};setWeapon(2);}
+  else if(item.action==='ak'){
+    ownedWeapons.add(1);ammoPools[1]={ammo:30,reserve:90};setWeapon(1);
+  }
+  else if(item.action==='usp'){
+    ownedWeapons.add(2);ammoPools[2]={ammo:12,reserve:36};setWeapon(2);
+  }
   else if(item.action.startsWith('weapon_')){
     const id=Number(item.action.slice(7)),def=weaponDefs[id];
-    if(!def||!ammoPools[id]){ $('#buyMessage').textContent='Оружие пока недоступно';return; }
-    ammoPools[id]={ammo:def.mag,reserve:def.reserve};setWeapon(id);
+    if(!def){ $('#buyMessage').textContent='Оружие пока недоступно';return; }
+    ownedWeapons.add(id);ammoPools[id]={ammo:def.mag,reserve:def.reserve};setWeapon(id);
   }
   else if(item.action==='ammo'){
     const pool=ammoPools[weapon],def=weaponDefs[weapon];
