@@ -996,7 +996,8 @@ function shoot(){
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
   playSound([1,6,7,8,9,10].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
   ammo--;saveActiveWeaponAmmo();hudUpdate();
-  const spread=def.spread+shotBloom;
+  const airbornePenalty=grounded?0:0.03;
+  const spread=def.spread+shotBloom+airbornePenalty;
   // Randomized shot dispersion grows during sustained fire and settles after a pause.
   raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
   raycaster.far=140;
