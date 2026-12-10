@@ -912,3 +912,8 @@ html,body{
   min-width:0!important;
   width:100%!important;
 }
+
+.settings-section-title{margin:18px 0 2px;padding:10px 0 7px;border-bottom:1px solid #d5a34d55;color:#e8b866;font-size:10px;font-weight:900;letter-spacing:2px}
+.crosshair{width:var(--crosshair-size,14px)!important;height:var(--crosshair-size,14px)!important;transition:width .18s ease,height .18s ease}
+.settings-panel{animation:settings-panel-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes settings-panel-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
