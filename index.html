@@ -24,7 +24,7 @@
     </aside>
     <main class="cs-main menu-home-v2">
       <section class="home-left-column">
-        <div class="home-news-heading"><span>НОВОСТИ</span><i>REBORN INTELLIGENCE</i></div>
+        <div class="home-news-heading"><span>НОВОСТИ</span><i>REBORN INTELLIGENCE</i><span id="menuTitle" hidden></span><span id="menuText" hidden></span></div>
         <article class="home-news-card home-news-feature">
           <div class="home-news-image news-image-tournament"><span>REBORN</span><b>ОБНОВЛЕНИЕ 0.5</b></div>
           <div class="home-news-copy"><small>10 ДЕКАБРЯ 2026 · ОБНОВЛЕНИЕ</small><h2>НОВАЯ ОПЕРАЦИЯ: IRONWORKS</h2><p>Новая промышленная арена, обновлённое меню и подготовка режима с закладкой устройства.</p></div>
@@ -51,9 +51,7 @@
     </main>
     <aside class="cs-right"></aside>
     <div class="legacy-map-controls" aria-hidden="true">
-      <button id="mode1v1" type="button"></button><button id="mode4v4" type="button"></button>
       <button id="mapSandstone" type="button"></button><button id="mapUrban" type="button"></button><button id="mapFactory" type="button"></button>
-      <button id="teamCT" type="button"></button><button id="teamT" type="button"></button>
       <span id="mapModeLabel"></span><span id="selectedMapLabel"></span><span id="modeArtText"></span><span id="teamSizeLabel"></span>
     </div>
   </div>
@@ -62,7 +60,7 @@
 <div id="mapSelectionScreen" class="map-selection-screen" aria-hidden="true">
   <header class="map-select-header"><div class="map-select-brand"><img src="./assets/logo/Logo_menu.png" alt="REBORN"><span>PLAY <small>ВЫБОР КАРТЫ</small></span></div><div class="map-select-kind">OFFLINE MATCHMAKING <b>●</b></div><button id="mapSelectBack" type="button">← НАЗАД</button></header>
   <div class="map-select-toolbar"><div><b>СОРЕВНОВАТЕЛЬНЫЙ РЕЖИМ</b><span>Выбери арену для локального матча</span></div><div class="map-select-filters"><span>КАРТЫ</span><b>ВСЕ ДОСТУПНЫЕ</b></div></div>
-  <div class="map-select-content"><aside class="map-select-sidebar"><small>ПОДБОР КАРТ</small><b class="active">ВСЕ КАРТЫ</b><b>ИЗБРАННОЕ</b><b>НОВЫЕ</b><div class="map-select-sidebar-bottom">РЕЖИМ<br><strong>4 VS 4 / 1 VS 1</strong><p>Размер матча выбирается в главном меню.</p></div></aside>
+  <div class="map-select-content"><aside class="map-select-sidebar"><small>ПОДБОР КАРТ</small><b class="active">ВСЕ КАРТЫ</b><b>ИЗБРАННОЕ</b><b>НОВЫЕ</b><div class="map-select-sidebar-bottom">РЕЖИМ<div class="cs-mode-picker"><button id="mode1v1" type="button">1 НА 1</button><button id="mode4v4" type="button">4 НА 4</button></div><p>СТОРОНА</p><div class="cs-mode-picker"><button id="teamCT" type="button">КТ</button><button id="teamT" type="button">Т</button></div><strong>ЛОКАЛЬНЫЙ МАТЧ</strong></div></aside>
     <main class="map-select-grid-large">
       <button class="map-tile selected" data-select-map="factory"><span class="map-tile-art art-factory"></span><span class="map-tile-name">IRONWORKS <i>NEW</i></span><small>ЗАВОД · INDUSTRIAL</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="urban"><span class="map-tile-art art-urban"></span><span class="map-tile-name">URBAN MAZE</span><small>ГОРОД · CLOSE QUARTERS</small><em>ДОСТУПНА</em></button>
