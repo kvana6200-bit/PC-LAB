@@ -13,48 +13,82 @@
     <div class="cs-top-status"><span class="cs-status-dot"></span> ОФЛАЙН · ТРЕНИРОВКА</div>
     <div class="cs-profile"><span class="cs-avatar">P</span><span>ИГРОК<small>ЛОКАЛЬНЫЙ ПРОФИЛЬ</small></span></div>
   </header>
-  <div class="cs-menu-body menu-v2">
+  <div class="cs-menu-body menu-v3">
     <aside class="cs-sidebar">
       <div class="cs-section-label">REBORN</div>
-      <button id="start" class="cs-play-button"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ<small>МАТЧ С БОТАМИ</small></span><b>›</b></button>
-      <div class="cs-nav-item"><span>▦</span><span>ИНВЕНТАРЬ</span></div>
-      <div class="cs-nav-item"><span>◈</span><span>НАГРАДЫ</span></div>
-      <button id="openSettings" class="cs-nav-item cs-nav-button"><span>⚙</span><span>НАСТРОЙКИ</span></button>
-      <div class="cs-sidebar-bottom"><span class="cs-build">BUILD 0.4</span><span>PC · WEB EDITION</span></div>
+      <button id="start" class="cs-play-button" aria-label="Играть"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ</span></button>
+      <button class="cs-nav-item" type="button"><span>▦</span><span>ИНВЕНТАРЬ</span></button>
+      <button class="cs-nav-item" type="button"><span>◈</span><span>НАГРАДЫ</span></button>
+      <button id="openSettings" class="cs-nav-item cs-nav-button" type="button"><span>⚙</span><span>НАСТРОЙКИ</span></button>
+      <div class="cs-sidebar-bottom"><span>© REBORN</span><span>BUILD 0.5</span></div>
     </aside>
-    <main class="cs-main menu-home-v2">
+    <main class="cs-main menu-home-v3">
       <section class="home-left-column">
-        <div class="home-news-heading"><span>НОВОСТИ</span><i>REBORN INTELLIGENCE</i><span id="menuTitle" hidden></span><span id="menuText" hidden></span></div>
+        <div class="home-news-heading"><span>НОВОСТИ</span><i>НОВОСТИ REBORN</i><span id="menuTitle" hidden></span><span id="menuText" hidden></span></div>
         <article class="home-news-card home-news-feature">
-          <div class="home-news-image news-image-tournament"><span>REBORN</span><b>ОБНОВЛЕНИЕ 0.5</b></div>
-          <div class="home-news-copy"><small>10 ДЕКАБРЯ 2026 · ОБНОВЛЕНИЕ</small><h2>НОВАЯ ОПЕРАЦИЯ: IRONWORKS</h2><p>Новая промышленная арена, обновлённое меню и подготовка режима с закладкой устройства.</p></div>
+          <div class="home-news-image news-image-tournament"><span class="news-overline">ОПЕРАЦИЯ · 2026</span><b>IRONWORKS</b><em>НОВАЯ ПРОМЫШЛЕННАЯ КАРТА</em></div>
+          <div class="home-news-copy"><small>10 ДЕКАБРЯ 2026 · ОБНОВЛЕНИЕ</small><h2>НОВАЯ ОПЕРАЦИЯ: IRONWORKS</h2><p>Промышленная арена, новые маршруты и подготовка режима с закладкой устройства.</p></div>
         </article>
         <article class="home-news-card home-news-secondary">
-          <div class="home-news-image news-image-factory"><span>IRONWORKS</span></div>
-          <div class="home-news-copy"><small>НОВАЯ КАРТА</small><h3>ЗАВОД ОТКРЫТ ДЛЯ БОЯ</h3><p>Исследуй цеха, переходы и складские помещения.</p></div>
+          <div class="home-news-image news-image-factory"><span>FACTORY UPDATE</span><b>НОВЫЙ РЕЖИМ</b></div>
+          <div class="home-news-copy"><small>СОБЫТИЕ · REBORN</small><h3>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</h3><p>Выбирай карту, сторону и отправляйся на локальный сервер.</p></div>
         </article>
         <section class="home-store">
-          <div class="home-store-tabs"><b>КУПОНЫ</b><span>МАГАЗИН</span><span>КЛЮЧИ</span><span>РЫНОК</span><i>ПОПУЛЯРНОЕ</i></div>
+          <div class="home-store-tabs"><b>КУПОНЫ</b><span>МАГАЗИН</span><span>КЛЮЧИ</span><span>РЫНОК</span><i>ВИТРИНА</i></div>
           <div class="home-store-items">
-            <div class="home-store-item"><div class="store-crate">▧</div><small>НАБОР ОПЕРАТИВА</small><b>FIELD KIT</b><em>СКОРО</em></div>
-            <div class="home-store-item"><div class="store-crate sticker">✦</div><small>НАБОР ЭМБЛЕМ</small><b>UNIT PATCHES</b><em>СКОРО</em></div>
-            <div class="home-store-item"><div class="store-crate token">◈</div><small>ПРЕМИУМ КУПОН</small><b>REBORN PASS</b><em>СКОРО</em></div>
+            <div class="home-store-item"><div class="store-crate store-kit"><span>▧</span><i>FIELD</i></div><small>НАБОР ОПЕРАТИВА</small><b>FIELD KIT</b><em>СКОРО</em></div>
+            <div class="home-store-item"><div class="store-crate store-patch"><span>✦</span><i>UNIT</i></div><small>ЭМБЛЕМЫ ПОДРАЗДЕЛЕНИЯ</small><b>UNIT PATCHES</b><em>СКОРО</em></div>
+            <div class="home-store-item"><div class="store-crate store-pass"><span>◈</span><i>PASS</i></div><small>ПРЕМИУМ КУПОН</small><b>REBORN PASS</b><em>СКОРО</em></div>
           </div>
         </section>
       </section>
-      <section class="home-operator-stage" aria-label="Промышленная сцена REBORN">
-        <div class="factory-backdrop"><i class="factory-window"></i><i class="factory-pipe pipe-one"></i><i class="factory-pipe pipe-two"></i><i class="factory-lamp"></i><i class="factory-floor"></i></div>
-        <div class="operator-figure"><i class="operator-head"></i><i class="operator-helmet"></i><i class="operator-goggle goggle-left"></i><i class="operator-goggle goggle-right"></i><i class="operator-mask"></i><i class="operator-torso"></i><i class="operator-vest"></i><i class="operator-shoulder shoulder-left"></i><i class="operator-shoulder shoulder-right"></i><i class="operator-pouch pouch-one"></i><i class="operator-pouch pouch-two"></i><i class="operator-pouch pouch-three"></i><i class="operator-arm arm-left"></i><i class="operator-arm arm-right"></i><i class="operator-glove glove-left"></i><i class="operator-glove glove-right"></i><i class="operator-leg leg-left"></i><i class="operator-leg leg-right"></i><i class="operator-boot boot-left"></i><i class="operator-boot boot-right"></i></div>
-        <div class="operator-caption"><small>REBORN SECURITY UNIT</small><b>ГОТОВ К ОПЕРАЦИИ</b><span>IRONWORKS · INDUSTRIAL ZONE</span></div>
+      <section class="home-operator-stage" aria-label="Оператор на промышленном объекте">
+        <div class="factory-scene-v3">
+          <div class="factory-sky"></div><div class="factory-glass"></div><div class="factory-beams"></div>
+          <div class="factory-vessel vessel-a"></div><div class="factory-vessel vessel-b"></div>
+          <div class="factory-pipe pipe-a"></div><div class="factory-pipe pipe-b"></div><div class="factory-catwalk"></div>
+          <div class="factory-haze"></div><div class="factory-ground"></div>
+        </div>
+        <svg class="operator-art-v3" viewBox="0 0 520 820" role="img" aria-label="Стилизованный боец REBORN в экипировке">
+          <defs>
+            <linearGradient id="opArmor" x1="0" x2="1"><stop stop-color="#172a36"/><stop offset=".42" stop-color="#56636a"/><stop offset=".7" stop-color="#354650"/><stop offset="1" stop-color="#152a37"/></linearGradient>
+            <linearGradient id="opHelmet" x1="0" x2="1"><stop stop-color="#1b303c"/><stop offset=".48" stop-color="#879092"/><stop offset="1" stop-color="#253b47"/></linearGradient>
+            <linearGradient id="opPants" x1="0" x2="1"><stop stop-color="#172b37"/><stop offset=".5" stop-color="#46545a"/><stop offset="1" stop-color="#1a2d39"/></linearGradient>
+            <filter id="opShadow"><feGaussianBlur stdDeviation="13"/></filter>
+          </defs>
+          <ellipse cx="260" cy="790" rx="190" ry="25" fill="#08141d" opacity=".65" filter="url(#opShadow)"/>
+          <path d="M183 535 157 790 235 790 270 575 294 790 375 790 345 530Z" fill="url(#opPants)" stroke="#172a35" stroke-width="8"/>
+          <path d="m160 760 75 0 5 38h-90zM295 760h80l18 38h-98z" fill="#182a34" stroke="#718087" stroke-width="6"/>
+          <path d="m180 280-55 40-48 185 63 22 70-150 9-91zM341 280l58 39 55 177-61 27-66-145-12-90z" fill="url(#opArmor)" stroke="#172a35" stroke-width="9"/>
+          <path d="M179 270 Q260 238 341 270 L386 482 352 573 168 573 134 482Z" fill="url(#opArmor)" stroke="#172a35" stroke-width="10"/>
+          <path d="m189 290 142 0 29 195-199 0z" fill="#344751" stroke="#849092" stroke-width="5"/>
+          <path d="M205 315h110v135H205z" fill="#293d47" stroke="#9b9d91" stroke-width="5"/>
+          <path d="M215 330h90v23h-90zM215 365h90v23h-90zM215 400h90v23h-90z" fill="#718078" opacity=".55"/>
+          <path d="m145 346-30 131 44 14 43-116zM374 344l38 130-43 18-48-118z" fill="#263b46" stroke="#849092" stroke-width="5"/>
+          <path d="M206 170 Q260 144 314 170 L325 258 Q310 294 260 299 Q210 294 195 258Z" fill="#394951" stroke="#182d39" stroke-width="10"/>
+          <path d="M183 164 Q188 77 260 70 Q334 77 338 164 L321 189 200 189Z" fill="url(#opHelmet)" stroke="#152a36" stroke-width="10"/>
+          <path d="M190 148 Q260 124 330 148 L326 173 Q260 157 194 173Z" fill="#a2aaa3" opacity=".85"/>
+          <path d="M203 190 Q260 172 317 190 L311 229 Q260 248 209 229Z" fill="#172a35"/>
+          <path d="M213 198h38v25h-38zM269 198h38v25h-38z" rx="6" fill="#9ca9a8" opacity=".9"/>
+          <path d="M255 248h10v28h-10z" fill="#172a35"/>
+          <path d="M156 315 126 470l26 14 60-119M360 313l38 155-27 17-64-123" fill="none" stroke="#a08f6d" stroke-width="13" opacity=".7"/>
+          <path d="M177 490h165" stroke="#d2b178" stroke-width="6" opacity=".8"/>
+          <path d="M194 580h-24l-13 115h45l17-115M302 580h44l28 115h-48l-24-115" fill="#253945" stroke="#101f29" stroke-width="8"/>
+          <path d="M176 610h32M307 610h43" stroke="#87918e" stroke-width="8" opacity=".55"/>
+          <path d="M120 467q-25 24-16 58l30 17 28-23-9-47zM392 467q25 24 16 58l-30 17-28-23 9-47z" fill="#263b46" stroke="#101f29" stroke-width="8"/>
+        </svg>
+        <div class="operator-caption"><small>REBORN SECURITY UNIT</small><b>ОПЕРАТИВНИК · 01</b><span>IRONWORKS INDUSTRIAL COMPLEX</span></div>
+        <div class="operator-status"><i></i> ГОТОВ К ОПЕРАЦИИ</div>
       </section>
-      <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>ВЫБЕРИ КАРТУ И НАЖМИ «ИГРАТЬ»</span></div>
+      <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>НАЖМИ «ИГРАТЬ», ЧТОБЫ ВЫБРАТЬ КАРТУ</span></div>
     </main>
-    <aside class="cs-friends-rail"><div class="friends-badge">●</div><div class="friends-count"><b>08</b><small>ДРУЗЬЯ</small></div><div class="friend-avatar online">R</div><div class="friend-avatar">K</div><div class="friend-avatar">M</div><div class="friend-avatar">V</div><div class="friend-avatar">A</div><div class="friend-avatar">S</div><div class="friend-avatar">N</div><div class="friend-avatar">D</div><div class="friends-add">＋</div></aside>
-    <aside class="cs-right"></aside>
-    <div class="legacy-map-controls" aria-hidden="true">
-      <button id="mapSandstone" type="button"></button><button id="mapUrban" type="button"></button><button id="mapFactory" type="button"></button>
-      <span id="mapModeLabel"></span><span id="selectedMapLabel"></span><span id="modeArtText"></span><span id="teamSizeLabel"></span>
-    </div>
+    <aside class="cs-right">
+      <div class="cs-friends-title">ДРУЗЬЯ <b>04</b></div>
+      <div class="cs-friend"><i>R</i><span>RAVEN<small>В СЕТИ</small></span></div>
+      <div class="cs-friend"><i>V</i><span>VORTEX<small>В МЕНЮ</small></span></div>
+      <div class="cs-friend"><i>M</i><span>MASON<small>НЕ В СЕТИ</small></span></div>
+      <div class="cs-friend"><i>K</i><span>KILO<small>В СЕТИ</small></span></div>
+    </aside>
   </div>
   <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
 </div>
