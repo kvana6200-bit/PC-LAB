@@ -583,9 +583,10 @@ globalThis.makeBot = function makeBot(index, x, z) {
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
 let ctSpawnPoints,tSpawnPoints;
 if(selectedMap==='urban'){
-  block(-26,.08,-14,7,.16,5.5,spawnBlue,false);block(27,.08,30,7,.16,5.5,spawnRed,false);
-  ctSpawnPoints=[[-28.2,-15.4],[-23.8,-15.4],[-28.2,-12.6],[-23.8,-12.6]];
-  tSpawnPoints=[[24.8,28.6],[29.2,28.6],[24.8,31.4],[29.2,31.4]];
+  // Две разнесённые стартовые зоны на противоположных концах Urban Maze.
+  block(-26,.08,-14,9,.16,7,spawnBlue,false);block(27,.08,30,9,.16,7,spawnRed,false);
+  ctSpawnPoints=[[-28.8,-16],[-23.2,-16],[-28.8,-12],[-23.2,-12]];
+  tSpawnPoints=[[24.2,28],[29.8,28],[24.2,32],[29.8,32]];
 }else if(selectedMap==='factory'){
   block(-28,.08,0,7,.16,7,spawnBlue,false);block(28,.08,0,7,.16,7,spawnRed,false);
   ctSpawnPoints=[[-30,-3],[-30,3],[-26,-3],[-26,3]];
@@ -844,36 +845,23 @@ function killBot(bot){
   bot.nextRespawn=Infinity;
 }
 function clearShot(from,to){
-  // Segment-vs-box test against every solid map block. This avoids missed
-  // wall hits from mesh raycasting and prevents bots firing through cover.
+  // Проверяем отрезок выстрела по реальным мировым границам всех твёрдых
+  // объектов карты. Box3 учитывает масштаб mapRoot и не зависит от Raycaster.
   const delta=new THREE.Vector3().subVectors(to,from);
   const distance=delta.length();
   if(distance<0.05)return true;
-  // Raycaster requires a unit direction, but the segment/AABB test below
-  // must retain the full displacement vector for its 0..1 interval.
-  const wallRaycaster=new THREE.Raycaster(from,delta.clone().normalize(),0,distance-0.12);
-  if(wallRaycaster.intersectObjects(solids.map(s=>s.mesh),false).length)return false;
+  const ray=new THREE.Ray(from,delta.multiplyScalar(1/distance));
+  const box=new THREE.Box3();
+  const hitPoint=new THREE.Vector3();
   for(const solid of solids){
     const mesh=solid.mesh;
-    const height=(mesh.geometry?.parameters?.height||0)*(selectedMap==='urban'?1:.78);
-    const worldY=mesh.position.y*(selectedMap==='urban'?1:.78);
-    const min=[solid.minX,worldY-height/2,solid.minZ];
-    const max=[solid.maxX,worldY+height/2,solid.maxZ];
-    const origin=[from.x,from.y,from.z];
-    const direction=[delta.x,delta.y,delta.z];
-    let enter=0,exit=1,miss=false;
-    for(let axis=0;axis<3;axis++){
-      const d=direction[axis],o=origin[axis];
-      if(Math.abs(d)<1e-8){
-        if(o<min[axis]||o>max[axis]){miss=true;break;}
-      }else{
-        let a=(min[axis]-o)/d,b=(max[axis]-o)/d;
-        if(a>b){const swap=a;a=b;b=swap;}
-        enter=Math.max(enter,a);exit=Math.min(exit,b);
-        if(enter>exit){miss=true;break;}
-      }
+    mesh.updateWorldMatrix(true,false);
+    box.setFromObject(mesh);
+    if(!box.isEmpty()&&ray.intersectBox(box,hitPoint)){
+      const hitDistance=from.distanceTo(hitPoint);
+      // Не считаем касание самой цели/последних сантиметров препятствием.
+      if(hitDistance>0.08&&hitDistance<distance-0.18)return false;
     }
-    if(!miss&&exit>.015&&enter<.985)return false;
   }
   return true;
 }
