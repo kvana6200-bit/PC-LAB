@@ -18,9 +18,13 @@ async function connect(result){
  renderPlayers(room.players);$("onlineConnection").textContent="ПОДКЛЮЧЕНИЕ К СЕРВЕРУ…";
  const wsUrl=ACCOUNT_API.replace(/^http/,"ws")+result.wsPath;
  socket=new WebSocket(wsUrl+"?ticket="+encodeURIComponent(result.wsTicket)+"&player="+encodeURIComponent(result.playerId));
+ window.fableOnlineSend=(payload)=>{
+  if(!socket||socket.readyState!==WebSocket.OPEN)return false;
+  try{socket.send(JSON.stringify(payload));return true;}catch{return false;}
+ };
  socket.addEventListener("open",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ УСТАНОВЛЕНО";say("Ты подключён к комнате "+room.code);});
- socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}});
- socket.addEventListener("close",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ ЗАКРЫТО";});
+ socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}window.dispatchEvent(new CustomEvent("fable-online-message",{detail:data}));});
+ socket.addEventListener("close",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ ЗАКРЫТО";window.fableOnlineSend=null;});
  socket.addEventListener("error",()=>{$("onlineConnection").textContent="ОШИБКА СОЕДИНЕНИЯ";});
 }
 function renderPlayers(players){$("onlinePlayers").innerHTML=players.map(p=>'<div class="online-player">'+escapeHtml(p.username)+' <span>· '+p.team+'</span></div>').join("");}
