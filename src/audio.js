@@ -26,11 +26,13 @@ const urls = Object.fromEntries(
 );
 const loops = new Map();
 
+function readAudioSettings(){try{return {...{masterVolume:100,musicVolume:35,effectsVolume:100},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {masterVolume:100,musicVolume:35,effectsVolume:100}}}
 export function playSound(name, volume = 0.7) {
   const url = urls[name];
   if (!url) return;
   const audio = new Audio(url);
-  audio.volume = Math.max(0, Math.min(1, volume));
+  const prefs=readAudioSettings();
+  audio.volume = Math.max(0, Math.min(1, volume * (prefs.masterVolume/100) * (prefs.effectsVolume/100)));
   audio.play().catch(() => {});
 }
 
@@ -43,7 +45,9 @@ export function setLoop(name, enabled, volume = 0.4) {
     audio.loop = true;
     loops.set(name, audio);
   }
-  audio.volume = Math.max(0, Math.min(1, volume));
+  const prefs=readAudioSettings();
+  const category=name==='menu_music'?'musicVolume':'effectsVolume';
+  audio.volume = Math.max(0, Math.min(1, volume * (prefs.masterVolume/100) * (prefs[category]/100)));
   if (enabled && audio.paused) audio.play().catch(() => {});
   if (!enabled && !audio.paused) {
     audio.pause();
