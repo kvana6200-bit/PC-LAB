@@ -398,49 +398,94 @@ propBox(uspModel,.34,-.145,-.655,.105,.012,.14,pistolRed,0,.003);
 propBox(uspModel,.34,-.136,-.655,.075,.008,.075,pistolWhite,0,.002);
 uspModel.visible=false;gun.add(uspModel);
 
-// Additional purchasable low-poly weapon silhouettes. These are stylized game props.
+// Individually shaped, detailed low-poly first-person weapon props.
 const extraWeaponModels={};
-function makeCompactWeapon(id,bodyColor,accentColor,kind='pistol'){
-  const g=new THREE.Group(),body=material(bodyColor,.48),accent=material(accentColor,.38);
-  const rubber=material(0x171b1e,.88),highlight=material(0x899398,.42);
-  if(kind==='pistol'){
-    propBox(g,.34,-.29,-.61,.22,.15,.62,body);
-    propBox(g,.34,-.205,-.62,.224,.035,.57,accent);
-    propBox(g,.34,-.43,-.43,.17,.31,.22,rubber,.13);
-    propBox(g,.34,-.36,-.59,.18,.07,.36,body);
-    propBox(g,.34,-.51,-.39,.17,.07,.18,accent,.13);
-    propBox(g,.34,-.16,-.95,.11,.08,.20,body);
-    propCylinder(g,.34,-.205,-1.13,.052,.28,highlight,12);
-    propBox(g,.34,-.12,-.49,.065,.035,.08,highlight);
-  }else{
-    propBox(g,.34,-.28,-.48,.29,.22,.76,body);
-    propBox(g,.34,-.16,-.49,.30,.045,.72,accent);
-    propBox(g,.34,-.43,-.30,.19,.30,.22,rubber,.12);
-    propBox(g,.34,-.48,-.64,.18,.37,.17,body,-.08);
-    propBox(g,.34,-.17,-.99,.20,.14,.32,accent);
-    propCylinder(g,.34,-.25,-1.34,.055,kind==='sniper'?.72:.42,highlight,12);
-    propCylinder(g,.34,-.25,-1.70,kind==='sniper'?.075:.065,.09,body,12);
-    propBox(g,.34,-.045,-.50,.14,.07,.55,rubber);
-    propBox(g,.34,-.07,-.82,.19,.045,.30,highlight);
-    if(kind==='sniper'){
-      propBox(g,.34,.015,-.56,.12,.12,.38,rubber);
-      propBox(g,.34,-.09,-.57,.23,.06,.22,accent);
-    }
-    if(kind==='bullpup'){
-      propBox(g,.34,-.045,-.47,.22,.11,.62,accent);
-      propBox(g,.34,-.49,-.80,.19,.32,.22,rubber,.1);
-      propBox(g,.34,-.30,-.10,.28,.20,.28,body);
-    }
+function createWeaponProp(id){
+  const g=new THREE.Group();
+  const steel=material(0x424b52,.32),dark=material(0x171d22,.62),black=material(0x0b1014,.78);
+  const polymer=material(0x303a40,.76),edge=material(0x899398,.3),accent=material(0x9b8060,.52);
+  const addBox=(x,y,z,w,h,d,m,rz=0)=>propBox(g,x,y,z,w,h,d,m,rz,.018);
+  const addTube=(x,y,z,r,len,m,sides=12)=>propCylinder(g,x,y,z,r,len,m,sides);
+  const pistol=[4,5].includes(id),sniper=id===8;
+  if(id===4){ // Glock-like compact polymer pistol
+    addBox(.34,-.285,-.62,.225,.16,.68,polymer);
+    addBox(.34,-.205,-.64,.23,.075,.63,steel);
+    addBox(.34,-.245,-.92,.17,.055,.18,dark);
+    addBox(.34,-.43,-.43,.18,.32,.24,black,.12);
+    addBox(.34,-.49,-.43,.19,.13,.22,polymer,.12);
+    for(let i=0;i<6;i++)addBox(.34,-.205,-.78+i*.045,.236,.009,.012,edge);
+    addBox(.34,-.16,-.49,.07,.04,.08,black);addBox(.34,-.16,-.91,.07,.04,.08,black);
+    addTube(.34,-.205,-1.08,.052,.27,steel);
+    addBox(.34,-.36,-.59,.19,.045,.31,dark);
+  }else if(id===5){ // Heavy angular hand-cannon
+    addBox(.34,-.285,-.60,.27,.19,.72,steel);
+    addBox(.34,-.19,-.63,.28,.045,.65,edge);
+    addBox(.34,-.34,-.94,.25,.10,.20,dark);
+    addBox(.34,-.44,-.43,.20,.34,.25,black,.16);
+    addBox(.34,-.49,-.43,.205,.14,.24,accent,.16);
+    addBox(.34,-.13,-.52,.11,.08,.18,black);
+    addTube(.34,-.245,-1.10,.075,.22,dark);
+    addBox(.34,-.38,-.60,.22,.04,.27,black);
+  }else if(id===6){ // UMP-style compact SMG
+    addBox(.34,-.28,-.50,.28,.22,.70,polymer);
+    addBox(.34,-.17,-.54,.29,.045,.65,steel);
+    addBox(.34,-.43,-.31,.19,.30,.22,black,.1);
+    addBox(.34,-.47,-.72,.17,.30,.16,dark,-.08);
+    addBox(.34,-.34,-.78,.16,.24,.14,polymer,-.08);
+    addBox(.34,-.13,-.98,.16,.11,.38,steel);
+    addTube(.34,-.25,-1.28,.052,.36,edge);
+    addBox(.34,-.055,-.55,.12,.06,.60,black);
+    for(let i=0;i<5;i++)addBox(.34,-.17,-.78+i*.045,.295,.012,.014,edge);
+  }else if(id===7){ // M4-style carbine with stock and handguard
+    addBox(.34,-.285,.12,.23,.20,.46,polymer);
+    addBox(.34,-.29,-.32,.29,.22,.72,steel);
+    addBox(.34,-.17,-.36,.30,.045,.67,polymer);
+    addBox(.34,-.39,-.32,.25,.045,.66,dark);
+    addBox(.34,-.28,.48,.20,.18,.56,black);
+    addBox(.34,-.28,.73,.23,.20,.10,polymer);
+    addBox(.34,-.43,-.06,.18,.30,.18,black,.12);
+    addBox(.34,-.44,-.58,.16,.29,.18,black,-.08);
+    addBox(.34,-.12,-.40,.11,.06,.82,dark);
+    addTube(.34,-.25,-1.03,.047,.50,edge);
+    addTube(.34,-.25,-1.31,.065,.08,black);
+    for(let i=0;i<7;i++)addBox(.34,-.17,-.58+i*.07,.305,.012,.018,edge);
+  }else if(id===8){ // Long precision rifle with scope and bipod-like silhouette
+    addBox(.34,-.28,-.40,.28,.23,.82,steel);
+    addBox(.34,-.17,-.43,.29,.05,.78,polymer);
+    addBox(.34,-.29,.34,.22,.18,.70,black);
+    addBox(.34,-.29,.68,.26,.20,.12,polymer);
+    addBox(.34,-.43,-.10,.19,.32,.18,black,.1);
+    addBox(.34,-.43,-.70,.17,.32,.18,black,-.08);
+    addBox(.34,-.045,-.42,.15,.13,.52,black);
+    addTube(.34,.035,-.44,.095,.34,accent);
+    addTube(.34,.035,-.44,.115,.045,edge);
+    addTube(.34,-.25,-1.18,.047,.72,edge);
+    addTube(.34,-.25,-1.57,.064,.08,black);
+    addBox(.34,-.18,-.78,.09,.22,.08,steel);
+  }else if(id===9){ // MP7 compact PDW with raised top rail
+    addBox(.34,-.27,-.47,.27,.22,.72,polymer);
+    addBox(.34,-.15,-.48,.28,.045,.69,steel);
+    addBox(.34,-.045,-.48,.12,.055,.72,black);
+    addBox(.34,-.42,-.30,.18,.28,.20,black,.1);
+    addBox(.34,-.47,-.72,.16,.28,.16,dark,-.08);
+    addBox(.34,-.14,-.94,.18,.12,.32,steel);
+    addTube(.34,-.25,-1.22,.047,.34,edge);
+    addBox(.34,-.32,-.56,.16,.20,.18,black);
+    for(let i=0;i<6;i++)addBox(.34,-.17,-.68+i*.055,.285,.012,.014,edge);
+  }else if(id===10){ // P90-inspired top-mag bullpup silhouette
+    addBox(.34,-.27,-.44,.31,.25,.84,polymer);
+    addBox(.34,-.14,-.44,.30,.05,.78,steel);
+    addBox(.34,-.025,-.40,.25,.12,.60,black);
+    addBox(.34,-.37,-.10,.25,.17,.35,dark);
+    addBox(.34,-.43,-.76,.20,.30,.22,black,.08);
+    addBox(.34,-.48,-.75,.18,.08,.25,accent,.08);
+    addBox(.34,-.13,-.95,.18,.12,.34,steel);
+    addTube(.34,-.25,-1.23,.05,.34,edge);
+    addBox(.34,-.09,-.50,.11,.035,.72,edge);
   }
   g.visible=false;gun.add(g);extraWeaponModels[id]=g;return g;
 }
-makeCompactWeapon(4,0x303a40,0x56636a,'pistol');
-makeCompactWeapon(5,0x262b30,0x9b8060,'pistol');
-makeCompactWeapon(6,0x303a36,0x68735f,'smg');
-makeCompactWeapon(7,0x252e34,0x637b72,'rifle');
-makeCompactWeapon(8,0x343b40,0x8c9699,'sniper');
-makeCompactWeapon(9,0x303940,0x718078,'smg');
-makeCompactWeapon(10,0x29343b,0x87908a,'bullpup');
+for(const id of [4,5,6,7,8,9,10])createWeaponProp(id);
 // Blocky white Roblox-style arms, physically attached to the AK grip and handguard.
 const arms=new THREE.Group();
 const armWhite=material(0xf0f2f5,.98);
@@ -693,7 +738,16 @@ function saveActiveWeaponAmmo(){
   ammoPools[weapon].ammo=ammo;
   ammoPools[weapon].reserve=reserve;
 }
+function syncWeaponModels(){
+  akModel.visible=weapon===1;
+  uspModel.visible=weapon===2;
+  for(const [id,model] of Object.entries(extraWeaponModels))model.visible=weapon===Number(id);
+  gun.visible=playerAlive&&weapon!==3;
+  arms.visible=playerAlive;
+  knife.visible=playerAlive&&weapon===3;
+}
 function setWeapon(n){
+  n=Number(n);
   if(!weaponDefs[n])return;
   if(n!==3&&!ownedWeapons.has(n)){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
@@ -706,9 +760,7 @@ function setWeapon(n){
     }
     ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;
   }
-  gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;
-  akModel.visible=n===1;uspModel.visible=n===2;
-  for(const [id,model] of Object.entries(extraWeaponModels))model.visible=n===Number(id);
+  syncWeaponModels();
   hudUpdate();
 }
 function reload(){
