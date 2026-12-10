@@ -826,7 +826,7 @@ function updateBots(dt,now){
     }
     // Цель каждый кадр выбирается по ближайшему противнику; фиксированных маршрутных точек нет.
     bot.phase+=dt*7;
-    const combatRange=28;
+    const combatRange=40;
     const movingBot=dist>combatRange;
     const stride=movingBot?Math.sin(bot.phase)*.52:0;
     bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
@@ -894,12 +894,21 @@ function updateBots(dt,now){
       bot.lastX=pos.x;bot.lastZ=pos.z;
       if(bot.stuckTime>.72){bot.path=[];bot.pathAt=0;bot.pathCursor=0;bot.pathBias=-(bot.pathBias||1);bot.stuckTime=0;bot.nextThink=0;}
     }else if(hasSight&&now>bot.nextShot){
-      bot.nextShot=now+(bot.team==='blue'?440:460)+Math.random()*190;
-      spawnTracer(muzzle,aim,bot.team==='blue'?0x62c8ff:0xff694f);
+      bot.nextShot=now+(bot.team==='blue'?520:560)+Math.random()*260;
+      const hitChance=Math.max(.24,Math.min(.72,.76-d*.012));
+      const hit=Math.random()<hitChance;
+      const missSpread=hit?0:Math.max(.7,d*.075);
+      const tracerEnd=aim.clone();
+      if(!hit){
+        tracerEnd.x+=(Math.random()-.5)*missSpread*2;
+        tracerEnd.y+=(Math.random()-.5)*missSpread*.65;
+        tracerEnd.z+=(Math.random()-.5)*missSpread*2;
+      }
+      spawnTracer(muzzle,tracerEnd,bot.team==='blue'?0x62c8ff:0xff694f);
       playSound('gunshot_ak',.22);
-      if(target.isPlayer&&bot.team===enemyTeam)damagePlayer(9+Math.floor(Math.random()*5));
-      else if(target.bot&&target.bot.alive){
-        target.bot.hp-=bot.team==='blue'?22:18;
+      if(hit&&target.isPlayer&&bot.team===enemyTeam)damagePlayer(7+Math.floor(Math.random()*5));
+      else if(hit&&target.bot&&target.bot.alive){
+        target.bot.hp-=bot.team==='blue'?18:15;
         if(target.bot.hp<=0){
           target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;
           addKillFeed(bot.team==='blue'?'СОЮЗНИК':'ПРОТИВНИК','AK-47');
