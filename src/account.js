@@ -42,7 +42,7 @@ function showGuest(){
   disconnected.hidden=apiReady();
 }
 async function request(path, options={}){
-  const token=sessionStorage.getItem(tokenKey);
+  const token=localStorage.getItem(tokenKey);
   const headers={"Content-Type":"application/json",...(options.headers||{})};
   if(token) headers.Authorization="Bearer "+token;
   const response=await fetch(ACCOUNT_API.replace(/\/$/,"")+path,{...options,headers});
@@ -73,20 +73,20 @@ form.addEventListener("submit",async e=>{
   try{
     const data=await request(mode==="login"?"/api/login":"/api/register",{method:"POST",body:JSON.stringify({username,password})});
     if(!data.token||!data.user)throw new Error("Сервер не вернул данные аккаунта");
-    sessionStorage.setItem(tokenKey,data.token);showProfile(data.user);showMessage("Готово. Аккаунт подключён.");
+    localStorage.setItem(tokenKey,data.token);showProfile(data.user);showMessage("Готово. Аккаунт подключён.");
     $("accountPassword").value="";
   }catch(error){showMessage(error.message||"Не удалось подключиться.",true);}
   finally{submit.disabled=false;}
 });
 $("accountLogout").addEventListener("click",async()=>{
   try{if(apiReady())await request("/api/logout",{method:"POST",body:"{}"});}catch{}
-  sessionStorage.removeItem(tokenKey);showGuest();setMode("login");showMessage("Ты вышел из аккаунта.");
+  localStorage.removeItem(tokenKey);showGuest();setMode("login");showMessage("Ты вышел из аккаунта.");
 });
 async function restoreSession(){
   showGuest();setMode("login");
   if(!apiReady())return;
-  const token=sessionStorage.getItem(tokenKey);if(!token)return;
-  try{const data=await request("/api/me",{method:"GET"});if(data.user)showProfile(data.user);else sessionStorage.removeItem(tokenKey);}
-  catch{sessionStorage.removeItem(tokenKey);}
+  const token=localStorage.getItem(tokenKey);if(!token)return;
+  try{const data=await request("/api/me",{method:"GET"});if(data.user)showProfile(data.user);else localStorage.removeItem(tokenKey);}
+  catch{localStorage.removeItem(tokenKey);}
 }
 restoreSession();
