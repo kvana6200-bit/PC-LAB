@@ -6,7 +6,13 @@ function token(){return localStorage.getItem("fableStrikeSession")||"";}
 function say(text,error=false){message.textContent=text;message.classList.toggle("error",error);}
 function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");say(token()?"":"Сначала войди в аккаунт.",!token());}
 function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
-$("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListener("click",close);
+function leaveRoom(){
+ if(socket&&socket.readyState===WebSocket.OPEN){try{socket.send(JSON.stringify({type:"leave"}));}catch{}}
+ if(socket){socket.close();socket=null;}
+ window.fableOnlineSend=null;room=null;roomBox.hidden=true;$("onlinePlayers").innerHTML="";
+ $("onlineConnection").textContent="НЕ ПОДКЛЮЧЁН";say("Ты вышел из комнаты.");
+}
+$("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListener("click",close);$("onlineLeave").addEventListener("click",leaveRoom);
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
 document.querySelectorAll("[data-online-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.onlineMode;document.querySelectorAll("[data-online-mode]").forEach(x=>x.classList.toggle("active",x===b));}));
 async function request(path,data){
