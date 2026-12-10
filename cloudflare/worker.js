@@ -81,6 +81,7 @@ export default {
       }
       return json({error:"Not found"},404,cors);
     }catch(error){
+      console.error("FABLE STRIKE API error:", error);
       if(String(error&&error.message||"").includes("JSON"))return json({error:"Некорректный JSON."},400,cors);
       return json({error:"Внутренняя ошибка сервера."},500,cors);
     }
