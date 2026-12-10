@@ -49,7 +49,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[]};
+      const room={code:body.code,hostId:body.player.id,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[]};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -110,6 +110,8 @@ export class MatchRoom {
     }else if(msg.type==="state"){
       const clean={type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving};
       this.broadcast(clean,id);
+    }else if(msg.type==="action"&&msg.action==="start"){
+      this.state.storage.get("room").then(room=>{if(!room||room.hostId!==id)return;const map=["factory","urban","sandstone"].includes(msg.map)?msg.map:room.map;this.broadcast({type:"action",playerId:id,action:"start",map});});
     }else if(msg.type==="action"&&["fire","hit","reload"].includes(msg.action)){
       if(msg.action==="hit"){
         const targetId=String(msg.targetId||"");
@@ -130,7 +132,7 @@ export class MatchRoom {
   }
 }
 function clampNum(value,min,max){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):0;}
-function safeRoom(room){return {code:room.code,mode:room.mode,map:room.map,players:room.players.map(p=>({id:p.id,username:p.username,team:p.team})),maxPlayers:room.mode==="4v4"?8:2};}
+function safeRoom(room){return {code:room.code,mode:room.mode,map:room.map,hostId:room.hostId,players:room.players.map(p=>({id:p.id,username:p.username,team:p.team})),maxPlayers:room.mode==="4v4"?8:2};}
 
 export default {
   async fetch(request,env){
