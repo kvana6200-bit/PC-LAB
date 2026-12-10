@@ -9,7 +9,7 @@ function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden"
 function leaveRoom(){
  if(socket&&socket.readyState===WebSocket.OPEN){try{socket.send(JSON.stringify({type:"leave"}));}catch{}}
  if(socket){socket.close();socket=null;}
- window.fableOnlineSend=null;room=null;roomBox.hidden=true;$("onlinePlayers").innerHTML="";
+ window.fableOnlineSend=null;window.fableOnlinePlayerId=null;room=null;roomBox.hidden=true;$("onlinePlayers").innerHTML="";
  $("onlineConnection").textContent="НЕ ПОДКЛЮЧЁН";say("Ты вышел из комнаты.");
 }
 $("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListener("click",close);$("onlineLeave").addEventListener("click",leaveRoom);
@@ -20,7 +20,7 @@ async function request(path,data){
  const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");return result;
 }
 async function connect(result){
- room=result.room;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
+ room=result.room;window.fableOnlinePlayerId=result.playerId;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
  renderPlayers(room.players);$("onlineConnection").textContent="ПОДКЛЮЧЕНИЕ К СЕРВЕРУ…";
  const wsUrl=ACCOUNT_API.replace(/^http/,"ws")+result.wsPath;
  socket=new WebSocket(wsUrl+"?ticket="+encodeURIComponent(result.wsTicket)+"&player="+encodeURIComponent(result.playerId));
