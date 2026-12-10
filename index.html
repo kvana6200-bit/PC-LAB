@@ -16,7 +16,7 @@
   <div class="cs-menu-body menu-v3">
     <aside class="cs-sidebar">
       <div class="cs-section-label">REBORN</div>
-      <button id="start" class="cs-play-button" aria-label="Играть"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ</span></button>
+      <button id="start" type="button" class="cs-play-button" aria-label="Играть"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ</span></button>
       <button class="cs-nav-item" type="button"><span>▦</span><span>ИНВЕНТАРЬ</span></button>
       <button class="cs-nav-item" type="button"><span>◈</span><span>НАГРАДЫ</span></button>
       <button id="openSettings" class="cs-nav-item cs-nav-button" type="button"><span>⚙</span><span>НАСТРОЙКИ</span></button>
@@ -275,7 +275,7 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612101530');
+    await import('./src/main.js?v=202612101720');
     gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;mapButtons.factory.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
