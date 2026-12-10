@@ -77,7 +77,7 @@
           <path d="M176 610h32M307 610h43" stroke="#87918e" stroke-width="8" opacity=".55"/>
           <path d="M120 467q-25 24-16 58l30 17 28-23-9-47zM392 467q25 24 16 58l-30 17-28-23 9-47z" fill="#263b46" stroke="#101f29" stroke-width="8"/>
         </svg>
-        <div class="operator-caption"><small>REBORN SECURITY UNIT</small><b>ОПЕРАТИВНИК · 01</b><span>IRONWORKS INDUSTRIAL COMPLEX</span></div>
+        
         <div class="operator-status"><i></i> ГОТОВ К ОПЕРАЦИИ</div>
       </section>
       <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>НАЖМИ «ИГРАТЬ», ЧТОБЫ ВЫБРАТЬ КАРТУ</span></div>
@@ -265,7 +265,11 @@ const loadingTitle=document.querySelector('#loadingTitle');
 const loadingText=document.querySelector('#loadingText');
 let loadingGame=false,gameLoaded=false;
 function openMapSelection(){
-  if(loadingGame||gameLoaded)return;
+  if(loadingGame)return;
+  if(gameLoaded){
+    if(typeof window.rebornStartMatch==='function')window.rebornStartMatch();
+    return;
+  }
   menu.style.display='none';mapSelection.classList.add('visible');mapSelection.setAttribute('aria-hidden','false');renderMapTiles();
 }
 function closeMapSelection(){mapSelection.classList.remove('visible');mapSelection.setAttribute('aria-hidden','true');menu.style.display='grid';}
@@ -289,8 +293,8 @@ async function beginMapLoading(){
     await import('./src/main.js?v=202612101720');
     gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;mapButtons.factory.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
-    play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
-    play.click();
+    menu.style.display='grid';
+    play.disabled=false;play.textContent='НАЧАТЬ МАТЧ';loadingGame=false;
   }catch(error){
     console.error('Game loading failed:',error);
     loadingTitle.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ';
