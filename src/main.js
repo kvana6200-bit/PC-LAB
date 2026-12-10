@@ -936,9 +936,9 @@ function animate(now){
   if(matchActive&&roundFreezeSeconds>0){
     roundFreezeSeconds=Math.max(0,roundFreezeSeconds-dt);
     buySeconds=Math.max(0,buySeconds-dt);
-    if(buyMenuOpen)renderBuyMenu();
+    if(buyMenuOpen)$('#buyTimer').textContent=formatTime(buySeconds);
     if(roundFreezeSeconds===0){notify('БОЙ НАЧАЛСЯ');}
-  }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)renderBuyMenu();}
+  }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)$('#buyTimer').textContent=formatTime(buySeconds);}
   if(matchActive&&buySeconds<=0&&buyMenuOpen){closeBuyMenu();notify('ВРЕМЯ ПОКУПКИ ЗАКОНЧИЛОСЬ');}
   if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
     const speed=(move.crouch?2.8:(move.shift?7.2:4.8))*dt;
