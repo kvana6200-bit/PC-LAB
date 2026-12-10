@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "fable-strike-accounts",
-      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
+      "database_id": "8a4c9cf6-d1d4-4793-bb7a-f9935a4edf7f"
     }
   ],
   "durable_objects": {
