@@ -507,6 +507,7 @@ const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
 let money=10000,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
+let playerMoveBlend=0,playerWalkPhase=0,playerStrafeLean=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
 const move={forward:false,back:false,left:false,right:false,shift:false,crouch:false};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -990,12 +991,15 @@ function animate(now){
   }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)$('#buyTimer').textContent=formatTime(buySeconds);}
   if(matchActive&&buySeconds<=0&&buyMenuOpen){closeBuyMenu();notify('ВРЕМЯ ПОКУПКИ ЗАКОНЧИЛОСЬ');}
   if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
-    const speed=(move.crouch?2.8:(move.shift?7.2:4.8))*dt;
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
+    const movingInput=forward!==0||side!==0;
+    const targetMoveBlend=playerAlive&&movingInput?1:0;
+    playerMoveBlend+=(targetMoveBlend-playerMoveBlend)*Math.min(1,dt*(targetMoveBlend?10:7));
+    const speed=(move.crouch?3.1:(move.shift?7.8:5.2))*dt;
     const len=Math.hypot(forward,side)||1;
     if(playerAlive){
       const oldX=camera.position.x,oldZ=camera.position.z;
-      const moving=forward!==0||side!==0;
+      const moving=movingInput;
       setLoop('footsteps',moving,.32);
       if(forward)controls.moveForward(forward/len*speed);
       if(side)controls.moveRight(side/len*speed);
@@ -1005,6 +1009,8 @@ function animate(now){
       const floorEye=move.crouch?1.12:1.7;
       if(camera.position.y<floorEye){camera.position.y=floorEye;velocityY=0;grounded=true;}
       if(grounded)camera.position.y+=(floorEye-camera.position.y)*Math.min(1,dt*16);
+      if(grounded&&moving)playerWalkPhase+=dt*(move.shift?13:move.crouch?6:9);
+      playerStrafeLean+=(side*.035-playerStrafeLean)*Math.min(1,dt*8);
     }
     if(mouseFireHeld&&weapon===1&&playerAlive)shoot();
     if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
@@ -1016,10 +1022,17 @@ function animate(now){
     cameraRecoil=Math.max(0,cameraRecoil-dt*.055);shotBloom=Math.max(0,shotBloom-dt*.012);
     const recoilDelta=cameraRecoil-appliedCameraRecoil;
     camera.rotation.x=clamp(camera.rotation.x+recoilDelta,-1.35,1.35);appliedCameraRecoil=cameraRecoil;
-    gun.position.y=-.12+Math.sin(now*.009)*.008-recoilKick*.62;
-    gun.position.z=recoilKick*.9;
-    gun.position.x=.1+Math.sin(now*.006)*.006+recoilSide;
-    gun.rotation.x=-recoilKick*1.35;gun.rotation.z=recoilRoll;
+    const walkWave=Math.sin(playerWalkPhase),walkDouble=Math.sin(playerWalkPhase*2);
+    const moveBob=playerMoveBlend*(move.crouch ? .012 : .026);
+    const jumpOffset=grounded?0:clamp((camera.position.y-(move.crouch?1.12:1.7))*.035,-.035,.045);
+    gun.position.y=-.12+walkDouble*moveBob*.55+Math.sin(now*.004)*.002-recoilKick*.62-jumpOffset;
+    gun.position.z=recoilKick*.9+Math.abs(walkWave)*playerMoveBlend*.025;
+    gun.position.x=.1+walkWave*moveBob*.45+recoilSide;
+    gun.rotation.x=-recoilKick*1.35+walkDouble*playerMoveBlend*.018;
+    gun.rotation.y=walkWave*playerMoveBlend*.018;
+    gun.rotation.z=recoilRoll-playerStrafeLean*.42+walkWave*playerMoveBlend*.012;
+    arms.position.set(playerStrafeLean*.18,move.crouch?-.10:0,Math.abs(walkWave)*playerMoveBlend*.018);
+    arms.rotation.set(walkDouble*playerMoveBlend*.012,-playerStrafeLean*.18,playerStrafeLean*.65+walkWave*playerMoveBlend*.012);
     if(inspectTimer>0){
       inspectTimer=Math.max(0,inspectTimer-dt);
       const p=1-inspectTimer/1.15;
@@ -1039,6 +1052,7 @@ function animate(now){
     }else{
       knife.rotation.set(0,0,0);
       knife.position.y=0;
+      gun.rotation.y=0;
     }
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
   }
