@@ -917,3 +917,57 @@ html,body{
 .crosshair{width:var(--crosshair-size,14px)!important;height:var(--crosshair-size,14px)!important;transition:width .18s ease,height .18s ease}
 .settings-panel{animation:settings-panel-in .28s cubic-bezier(.2,.8,.2,1) both}
 @keyframes settings-panel-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Universal responsive layout: fluid sizing across 16:9, 16:10, ultrawide and laptops */
+#menu.main-menu.cs-menu{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important}
+#menu .cs-topbar{min-height:clamp(48px,6.3vh,70px);padding-inline:clamp(10px,1.8vw,32px)}
+#menu .reborn-logo{width:clamp(112px,10.2vw,190px);max-height:clamp(34px,4.6vh,52px)}
+#menu .cs-menu-body.menu-v3{grid-template-columns:clamp(54px,4.45vw,82px) minmax(0,1fr) clamp(54px,4vw,76px)!important;min-width:0;min-height:0}
+#menu .menu-home-v3{grid-template-columns:minmax(0,clamp(260px,33vw,560px)) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) clamp(30px,4vh,44px)!important;min-width:0;min-height:0}
+#menu .home-left-column{padding:clamp(9px,1.25vw,22px)!important;overflow-y:auto;overscroll-behavior:contain}
+#menu .home-news-image{height:clamp(64px,12vh,142px)}
+#menu .news-image-factory{height:clamp(44px,7vh,78px)}
+#menu .home-store-items{gap:clamp(4px,.55vw,10px)}
+#menu .store-crate{height:clamp(42px,7.5vh,84px)}
+#menu .home-operator-stage{min-width:0;min-height:0}
+#menu .operator-art-v3{max-height:96%;max-width:90%;object-fit:contain}
+#menu .cs-footer{min-height:24px;padding-inline:clamp(8px,1.4vw,24px)}
+@media(max-width:1100px){
+ #menu .cs-menu-body.menu-v3{grid-template-columns:58px minmax(0,1fr)!important}
+ #menu .menu-v3 .cs-right{display:none!important}
+ #menu .menu-home-v3{grid-template-columns:minmax(230px,40%) minmax(0,1fr)!important}
+ #menu .cs-profile{font-size:9px}
+}
+@media(max-width:760px){
+ #menu .cs-topbar{min-height:48px}
+ #menu .cs-top-status{display:none}
+ #menu .cs-menu-body.menu-v3{grid-template-columns:50px minmax(0,1fr)!important}
+ #menu .menu-v3 .cs-sidebar{gap:8px;padding:10px 3px}
+ #menu .menu-v3 .cs-play-button,#menu .menu-v3 .cs-nav-item{min-height:46px;font-size:7px}
+ #menu .menu-v3 .cs-nav-item>span:first-child{font-size:18px}
+ #menu .menu-home-v3{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 32px!important}
+ #menu .menu-home-v3 .home-operator-stage{display:none}
+ #menu .menu-home-v3 .home-left-column{grid-column:1!important;grid-row:1!important}
+ #menu .menu-home-v3 .cs-news-strip{grid-column:1!important;grid-row:2!important}
+ #menu .cs-profile small{display:none}
+}
+@media(max-width:480px){
+ #menu .cs-logo{min-width:0}
+ #menu .reborn-logo{width:104px}
+ #menu .cs-profile{gap:5px;font-size:8px}
+ #menu .cs-avatar{width:26px;height:26px}
+ #menu .menu-v3 .cs-sidebar{gap:5px}
+ #menu .home-news-copy p{font-size:8px}
+}
+@media(max-height:700px) and (min-width:761px){
+ #menu.main-menu.cs-menu{grid-template-rows:48px minmax(0,1fr) 24px}
+ #menu .cs-menu-body.menu-v3{min-height:0}
+ #menu .home-news-image{height:clamp(52px,10vh,78px)}
+ #menu .news-image-factory{height:42px}
+ #menu .home-store{margin-top:6px;padding-top:5px}
+ #menu .store-crate{height:44px}
+ #menu .cs-right{padding-top:10px;padding-bottom:10px}
+}
+@media(min-aspect-ratio:2/1){
+ #menu .menu-home-v3{grid-template-columns:minmax(300px,27vw) minmax(0,1fr)!important}
+}
