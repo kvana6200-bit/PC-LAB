@@ -331,6 +331,7 @@ if(selectedMap==='sandstone'){
   for(const s of solids){s.minX*=sandstoneScale;s.maxX*=sandstoneScale;s.minZ*=sandstoneScale;s.maxZ*=sandstoneScale;}
 }
 
+const GAME_DAMAGE = 20; // Единый базовый урон для всех игровых пушек и сторон.
 const weaponDefs = {
   1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
   2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
@@ -626,9 +627,17 @@ globalThis.makeBot = function makeBot(index, x, z) {
   const torso = new THREE.Mesh(new THREE.BoxGeometry(.68,.82,.34),uniform); torso.position.y=1.28; torso.userData.hitZone='body'; root.add(torso);
   const chest = new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.37),vest); chest.position.set(0,1.42,.015); chest.userData.hitZone='body'; root.add(chest);
   const slungGun=new THREE.Group();
-  const botGunBody=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.72),material(0x20272b,.55));botGunBody.position.set(.48,1.56,.12);slungGun.add(botGunBody);
-  const botGunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.42,8),material(0x68747a,.5));botGunBarrel.rotation.x=Math.PI/2;botGunBarrel.position.set(.48,1.57,-.43);slungGun.add(botGunBarrel);
-  const botGunStock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,.28),material(0x765033,.85));botGunStock.position.set(.48,1.56,.58);slungGun.add(botGunStock);
+  const botWeaponTypes=[
+    {name:'AK-STYLE',length:.82,height:.14,barrel:.48,stock:.30,color:0x765033},
+    {name:'COMPACT',length:.56,height:.17,barrel:.28,stock:.16,color:0x343b40},
+    {name:'CARBINE',length:.72,height:.12,barrel:.38,stock:.22,color:0x59645b},
+    {name:'HEAVY',length:.92,height:.18,barrel:.54,stock:.34,color:0x4a5054},
+    {name:'LIGHT',length:.62,height:.11,barrel:.32,stock:.18,color:0x80664b}
+  ];
+  const botWeapon=botWeaponTypes[index%botWeaponTypes.length];
+  const botGunBody=new THREE.Mesh(new THREE.BoxGeometry(.12,botWeapon.height,botWeapon.length),material(0x20272b,.55));botGunBody.position.set(.48,1.56,.12);slungGun.add(botGunBody);
+  const botGunBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,botWeapon.barrel,8),material(0x68747a,.5));botGunBarrel.rotation.x=Math.PI/2;botGunBarrel.position.set(.48,1.57,-.43);slungGun.add(botGunBarrel);
+  const botGunStock=new THREE.Mesh(new THREE.BoxGeometry(.14,.18,botWeapon.stock),material(botWeapon.color,.85));botGunStock.position.set(.48,1.56,.58);slungGun.add(botGunStock);
   const botGunGrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.24,.13),material(0x252a2d,.9));botGunGrip.position.set(.48,1.39,.05);slungGun.add(botGunGrip);
   const sling=new THREE.Mesh(new THREE.BoxGeometry(.045,.65,.045),material(0x343b40,.95));sling.position.set(.19,1.48,.06);sling.rotation.z=-.42;root.add(sling);
   slungGun.rotation.x=-.12;slungGun.rotation.z=-.08;root.add(slungGun);
@@ -643,7 +652,7 @@ globalThis.makeBot = function makeBot(index, x, z) {
     arm.position.set(side*.46,1.28,-.02); root.add(arm);arms.push(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
+  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
   bots.push(bot); return bot;
 }
 // Bot factory is attached directly to globalThis above.
@@ -950,7 +959,7 @@ function shoot(){
     playSound('knife_swing',.65);
     const candidates=bots.filter(b=>b.alive&&b.team===enemyTeam);
     const target=candidates.map(b=>({b,d:camera.position.distanceTo(b.root.position)})).filter(o=>o.d<2.7).sort((a,b)=>a.d-b.d)[0];
-    if(target){killBot(target.b);}else notify('СЛИШКОМ ДАЛЕКО');
+    if(target){target.b.hp=Math.max(0,target.b.hp-GAME_DAMAGE);if(target.b.hp<=0)killBot(target.b);else notify('ПОПАДАНИЕ');}else notify('СЛИШКОМ ДАЛЕКО');
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
@@ -972,15 +981,9 @@ function shoot(){
       else {
         const zone=hit.object.userData.hitZone||'body';
         if(zone==='head')playSound('headshot',.32);
-        const distance=tracerStart.distanceTo(hit.point);
-        // Урон постепенно снижается с дистанцией; у USP-S спад заметнее, чем у AK-47.
-        const distanceMultiplier=weapon===1
-          ?(distance<=12?1:distance<=25?.85:distance<=40?.70:.55)
-          :(distance<=8?1:distance<=18?.82:distance<=30?.64:.48);
         const zoneMultiplier=zone==='head'?3:zone==='legs'?.75:1;
-        // AK-47 и Desert Eagle устраняют бота одним попаданием в голову.
-        const oneTapHeadshot=zone==='head'&&(weapon===1||weapon===5);
-        const dealt=oneTapHeadshot?bot.hp:Math.max(1,Math.round(def.damage*zoneMultiplier*distanceMultiplier));
+        // Все виды оружия используют одинаковый базовый урон; зона попадания даёт общий множитель.
+        const dealt=Math.max(1,Math.round(GAME_DAMAGE*zoneMultiplier));
         bot.hp=Math.max(0,bot.hp-dealt);
         if(bot.hp<=0)killBot(bot);
       }
@@ -1188,12 +1191,12 @@ function updateBots(dt,now){
       }
       spawnTracer(muzzle,tracerEnd,bot.team==='blue'?0x62c8ff:0xff694f);
       playSound('gunshot_ak',.22);
-      if(hit&&target.isPlayer&&bot.team===enemyTeam)damagePlayer(7+Math.floor(Math.random()*5));
+      if(hit&&target.isPlayer&&bot.team===enemyTeam)damagePlayer(GAME_DAMAGE);
       else if(hit&&target.bot&&target.bot.alive){
-        target.bot.hp-=bot.team==='blue'?18:15;
+        target.bot.hp=Math.max(0,target.bot.hp-GAME_DAMAGE);
         if(target.bot.hp<=0){
           target.bot.alive=false;scene.remove(target.bot.root);target.bot.nextRespawn=Infinity;
-          addKillFeed(bot.team==='blue'?'СОЮЗНИК':'ПРОТИВНИК','AK-47');
+          addKillFeed(bot.team==='blue'?'СОЮЗНИК':'ПРОТИВНИК',bot.weaponName);
         }
       }
     }
