@@ -808,7 +808,7 @@ $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
