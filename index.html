@@ -109,6 +109,12 @@
     <div class="settings-group"><label for="sensitivity">ЧУВСТВИТЕЛЬНОСТЬ МЫШИ <b id="sensitivityValue">0.8</b></label><input id="sensitivity" type="range" min="0.3" max="1.5" step="0.1" value="0.8"><small>Скорость поворота камеры</small></div>
     <div class="settings-group"><label for="fov">УГОЛ ОБЗОРА (FOV) <b id="fovValue">76°</b></label><input id="fov" type="range" min="70" max="100" step="1" value="76"><small>Ширина обзора во время матча</small></div>
     <div class="settings-group"><label for="graphics">КАЧЕСТВО ГРАФИКИ</label><select id="graphics"><option value="0.75">Низкое · максимум FPS</option><option value="1">Среднее · баланс</option><option value="1.25">Высокое · чётче изображение</option></select><small>Влияет на разрешение рендеринга, не на размер окна</small></div>
+    <div class="settings-section-title">ЗВУК</div>
+    <div class="settings-group"><label for="masterVolume">ОБЩАЯ ГРОМКОСТЬ <b id="masterVolumeValue">100%</b></label><input id="masterVolume" type="range" min="0" max="100" step="5" value="100"></div>
+    <div class="settings-group"><label for="musicVolume">МУЗЫКА МЕНЮ <b id="musicVolumeValue">35%</b></label><input id="musicVolume" type="range" min="0" max="100" step="5" value="35"></div>
+    <div class="settings-group"><label for="effectsVolume">ЗВУКОВЫЕ ЭФФЕКТЫ <b id="effectsVolumeValue">100%</b></label><input id="effectsVolume" type="range" min="0" max="100" step="5" value="100"></div>
+    <div class="settings-section-title">ИНТЕРФЕЙС</div>
+    <div class="settings-group"><label for="crosshairSize">РАЗМЕР ПРИЦЕЛА <b id="crosshairSizeValue">14 px</b></label><input id="crosshairSize" type="range" min="8" max="24" step="1" value="14"><small>Меняет размер прицела в матче</small></div>
     <div class="settings-actions"><button id="resetSettings" type="button">СБРОСИТЬ</button><button id="saveSettings" type="button">ГОТОВО</button></div>
     <p class="settings-note">Настройки сохраняются в этом браузере.</p>
   </section>
@@ -188,17 +194,22 @@
 </div>
 <script type="module">
 const settingsModal=document.querySelector('#settingsModal');
-const settingDefaults={sensitivity:0.8,fov:76,graphics:1};
+const settingDefaults={sensitivity:0.8,fov:76,graphics:1,masterVolume:100,musicVolume:35,effectsVolume:100,crosshairSize:14};
 const readSettings=()=>{try{return {...settingDefaults,...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {...settingDefaults}}};
-const settingInputs={sensitivity:document.querySelector('#sensitivity'),fov:document.querySelector('#fov'),graphics:document.querySelector('#graphics')};
-function syncSettings(){const v=readSettings();settingInputs.sensitivity.value=v.sensitivity;settingInputs.fov.value=v.fov;settingInputs.graphics.value=String(v.graphics);document.querySelector('#sensitivityValue').textContent=Number(v.sensitivity).toFixed(1);document.querySelector('#fovValue').textContent=v.fov+'°';}
+const settingInputs={sensitivity:document.querySelector('#sensitivity'),fov:document.querySelector('#fov'),graphics:document.querySelector('#graphics'),masterVolume:document.querySelector('#masterVolume'),musicVolume:document.querySelector('#musicVolume'),effectsVolume:document.querySelector('#effectsVolume'),crosshairSize:document.querySelector('#crosshairSize')};
+const settingLabels={masterVolume:'masterVolumeValue',musicVolume:'musicVolumeValue',effectsVolume:'effectsVolumeValue',crosshairSize:'crosshairSizeValue'};
+function applyInterfaceSettings(v){document.documentElement.style.setProperty('--crosshair-size',Number(v.crosshairSize||14)+'px');}
+function syncSettings(){const v=readSettings();for(const [k,input] of Object.entries(settingInputs))input.value=String(v[k]);document.querySelector('#sensitivityValue').textContent=Number(v.sensitivity).toFixed(1);document.querySelector('#fovValue').textContent=v.fov+'°';for(const k of ['masterVolume','musicVolume','effectsVolume'])document.querySelector('#'+settingLabels[k]).textContent=v[k]+'%';document.querySelector('#crosshairSizeValue').textContent=v.crosshairSize+' px';applyInterfaceSettings(v);}
 function closeSettings(){settingsModal.classList.remove('visible');settingsModal.setAttribute('aria-hidden','true');}
 document.querySelector('#openSettings').addEventListener('click',()=>{syncSettings();settingsModal.classList.add('visible');settingsModal.setAttribute('aria-hidden','false');});
 document.querySelector('#closeSettings').addEventListener('click',closeSettings);
-document.querySelector('#saveSettings').addEventListener('click',()=>{const v={sensitivity:Number(settingInputs.sensitivity.value),fov:Number(settingInputs.fov.value),graphics:Number(settingInputs.graphics.value)};localStorage.setItem('rebornSettings',JSON.stringify(v));closeSettings();});
+document.querySelector('#saveSettings').addEventListener('click',()=>{const v=Object.fromEntries(Object.entries(settingInputs).map(([k,input])=>[k,Number(input.value)]));localStorage.setItem('rebornSettings',JSON.stringify(v));applyInterfaceSettings(v);closeSettings();});
 document.querySelector('#resetSettings').addEventListener('click',()=>{localStorage.setItem('rebornSettings',JSON.stringify(settingDefaults));syncSettings();});
 settingInputs.sensitivity.addEventListener('input',()=>document.querySelector('#sensitivityValue').textContent=Number(settingInputs.sensitivity.value).toFixed(1));
 settingInputs.fov.addEventListener('input',()=>document.querySelector('#fovValue').textContent=settingInputs.fov.value+'°');
+for(const k of ['masterVolume','musicVolume','effectsVolume'])settingInputs[k].addEventListener('input',()=>document.querySelector('#'+settingLabels[k]).textContent=settingInputs[k].value+'%');
+settingInputs.crosshairSize.addEventListener('input',()=>document.querySelector('#crosshairSizeValue').textContent=settingInputs.crosshairSize.value+' px');
+syncSettings();
 settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)closeSettings();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&settingsModal.classList.contains('visible'))closeSettings();});
 const modeButtons={one:document.querySelector('#mode1v1'),four:document.querySelector('#mode4v4')};
