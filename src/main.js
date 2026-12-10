@@ -92,7 +92,8 @@ function stonePillar(x,z,h=4){
   deco(x,h+.12,z,1.15,.24,1.15,lightStone);
   deco(x,.16,z,1.12,.32,1.12,lightStone);
 }
-const selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
+const storedMap=localStorage.getItem('rebornMap');
+const selectedMap=['urban','factory'].includes(storedMap)?storedMap:'sandstone';
 if(selectedMap==='urban'){
   // URBAN MAZE — walkable floor cells traced from the complete 800x800 top-down reference.
   const urbanMaskData=atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIwAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAH/4AAAAB///+AAAAAf////4AP///4AAAAD/z///gA////gAAAAf/P//+AD/A/+AAAAA/////4AP8D///wAAB///wP/z/wP///gAAH///A////A////AAAf///////8D///+AAD//////4/wf///8AAf//////j+D////wAB//////+PwP+AA/AAP//////gGA/wAD8AAf/////+AAD/AAPwAB//////4AAP8AA/AAB//////gAA/wAB8AAH/////+AAD/AAHwAAf/////4AAP8AP/AAB///wB/gAA/wB//8AH///AH+AAD/AH//wAf//8D/4AAP8Af//AB///wMfgAA/wB//8AH///Aw+AAD/AH//wAf//8Dz4AAP/AP/4AB///gP/gAA/8A//gAHGMeA//AAf/wA/+AAEAwAD/+AD//AA/4AAYHAAP/////8AD/gABh+AA//////wAP4YAHP4AH//////AA/DgAf//gf/////8AD8OAB//+B//////wAPw4AP//4H//////AA//gA///gf/////8AD/+AB//+B//////wAP/4AH5P4H//////AA/jgAAAf8ef////8AD8OAAAB/55/////wAPw4AD///ngHD///AA/DgAP//+eAcP//4AD8GAA////4Dwf/+AAPwAAD////gfh//gAA/AAAP///+A+P/+H//8AAA////4D4//4f//wAAD////gPj//h///AAAP///+AeP/+H//8AAA////wB4//4f//wAAD///PAPggAB//8AAAP//8/j/wAAH//wAAA///z///AAAfngAAAD///P//8z/B+eAAAAP//8/////+H54AAAA///wf////4f/AAAeAAH/Af////h/8AAB4gAf+AH///+H/wAAHgAB/4Af///4f/AAAeD///gB////hh8AAB4P//+AH///8GD4AAH////4Af///AAHwAAf////gB///8AAfAAB////+AH///wAB8AAH////4Af///AAHwAAf////gB///8///AAB////+AH////yP8AAH/P//4Af////I/wAAAAAD/gB////8z/AAAAAAH+AH//////8AAAAAAf4Af///P//wAAAAAD//////8///AAAAAAP//////+H/wAAAAAAf//////4f/AAAAAAA//////+GPwAAAAAAB//////wAAAAAAAAAD//////AAAAAAAAAAP/////8AAAAAAAAAA//////wAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
@@ -176,7 +177,7 @@ if(selectedMap==='urban'){
   crate(30,30,2.2,1.25,1.8,woodDark);
   block(5,1.05,3,2.2,2.1,1.5,metal);
   block(-7,.75,27,1.8,1.5,1.5,crateMat);
-}else{
+}else if(selectedMap==='sandstone'){
   // SANDSTONE YARD — separate compact desert arena.
   const paleStone=material(0xc9b58e), lightStone=material(0xe0d0aa), shadowStone=material(0x77664c);
   const tileMat=material(0xc9b58e), tileAlt=material(0xd5c39e);
@@ -206,6 +207,20 @@ if(selectedMap==='urban'){
   for(let i=0;i<4;i++)crate(-33+(i%2)*2.1,-8+Math.floor(i/2)*2,2,1.55,1.8);
   palm(-29,-43,6.8);palm(-23,-43,7.6);palm(-17,-43,6.5);palm(2,-43,5.8);
   scene.background=new THREE.Color(0xb9d3e2);scene.fog=new THREE.Fog(0xd9cfb8,68,125);sun.position.set(-24,38,22);
+}else{
+  // IRONWORKS: enclosed low-poly industrial hall.
+  scene.background=new THREE.Color(0x202a30);scene.fog=new THREE.Fog(0x29343a,28,88);
+  sun.color.setHex(0xffc477);sun.intensity=1.15;sun.position.set(-18,24,12);
+  const ff=material(0x454b4d,.94),fw=material(0x596064,.88),fd=material(0x252c30,.82),fm=material(0x788184,.55),fy=material(0xb58a3d,.7);
+  block(0,-.22,0,76,.44,76,ff,false);
+  block(0,5,-37,76,10,2,fw);block(0,5,37,76,10,2,fw);block(-37,5,0,2,10,76,fw);block(37,5,0,2,10,76,fw);
+  for(const x of [-27,-13,13,27]){block(x,5,-31,1.1,10,1.1,fm);block(x,5,31,1.1,10,1.1,fm);}
+  block(-21,2.1,-13,10,4.2,12,fd);block(-21,4.35,-13,10,.3,12,fm);
+  block(21,2.1,13,10,4.2,12,fd);block(21,4.35,13,10,.3,12,fm);
+  block(-3,1.3,-23,8,2.6,5,fw);block(3,1.3,23,8,2.6,5,fw);
+  block(-17,.9,12,5,1.8,3.2,fm);block(17,.9,-12,5,1.8,3.2,fm);block(0,.65,0,7,1.3,5,fd);
+  for(const x of [-30,-10,10,30]){const lamp=new THREE.PointLight(0xffb45c,1.35,19,2);lamp.position.set(x,8,0);scene.add(lamp);const f=new THREE.Mesh(new THREE.BoxGeometry(3,.18,.55),new THREE.MeshStandardMaterial({color:0xffc36a,emissive:0xff9d36,emissiveIntensity:1.6}));f.position.set(x,9.5,0);mapRoot.add(f);}
+  for(const z of [-29,29])for(let x=-32;x<=32;x+=4){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.7,.025,.32),fy);stripe.position.set(x,.015,z);mapRoot.add(stripe);}
 }
 if(selectedMap==='sandstone'){
   const sandstoneScale=.78;
@@ -402,6 +417,10 @@ if(selectedMap==='urban'){
   block(-26,.08,-14,7,.16,5.5,spawnBlue,false);block(27,.08,30,7,.16,5.5,spawnRed,false);
   ctSpawnPoints=[[-28.2,-15.4],[-23.8,-15.4],[-28.2,-12.6],[-23.8,-12.6]];
   tSpawnPoints=[[24.8,28.6],[29.2,28.6],[24.8,31.4],[29.2,31.4]];
+}else if(selectedMap==='factory'){
+  block(-28,.08,0,7,.16,7,spawnBlue,false);block(28,.08,0,7,.16,7,spawnRed,false);
+  ctSpawnPoints=[[-30,-3],[-30,3],[-26,-3],[-26,3]];
+  tSpawnPoints=[[30,-3],[30,3],[26,-3],[26,3]];
 }else{
   block(-15,.08,33,10,.16,7,spawnBlue,false);block(15,.08,-33,10,.16,7,spawnRed,false);
   deco(-15,.18,29.4,4,.05,.22,lightStone);deco(15,.18,-29.4,4,.05,.22,lightStone);
