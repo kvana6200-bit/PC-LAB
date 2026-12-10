@@ -1,7 +1,7 @@
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status, headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
-const ITERATIONS = 210000;
+const ITERATIONS = 100000;
 
 function corsHeaders(request, env){
   const origin=request.headers.get("Origin")||"";
@@ -81,9 +81,7 @@ export default {
       }
       return json({error:"Not found"},404,cors);
     }catch(error){
-      console.error("FABLE STRIKE API error name:", error?.name || "unknown");
-      console.error("FABLE STRIKE API error message:", error?.message || String(error));
-      console.error("FABLE STRIKE API error stack:", error?.stack || "no stack");
+      console.error("FABLE STRIKE API error:", error?.name || "Error", error?.message || String(error));
       if(String(error&&error.message||"").includes("JSON"))return json({error:"Некорректный JSON."},400,cors);
       return json({error:"Внутренняя ошибка сервера."},500,cors);
     }
