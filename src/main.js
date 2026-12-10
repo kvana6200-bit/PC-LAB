@@ -318,10 +318,23 @@ propCylinder(akModel,.34,-.255,-1.245,.052,.47,brushedSteel,12);
 propCylinder(akModel,.34,-.255,-1.49,.067,.09,matteBlack,12);
 propCylinder(akModel,.34,-.255,-1.555,.052,.045,brushedSteel,12);
 propBox(akModel,.34,-.145,-1.19,.11,.07,.17,carbon,0,.015);
-// Angular box magazine: deliberately blocky low-poly silhouette.
+// Curved-looking layered magazine silhouette with subtle ribs and edge highlights.
 propBox(akModel,.34,-.535,-.675,.205,.43,.19,matteBlack,-.12,0);
 propBox(akModel,.34,-.545,-.775,.211,.12,.195,darkSteel,-.12,0);
-for(let i=0;i<5;i++)propLine(akModel,.34,-.405-i*.052,-.62-i*.018,.19,.012,.18,i%2?darkSteel:carbon,-.12);
+propBox(akModel,.34,-.53,-.665,.018,.34,.205,darkSteel,-.12,.006);
+propBox(akModel,.34,-.53,-.665,.012,.30,.21,carbon,-.12,.004);
+for(let i=0;i<7;i++)propLine(akModel,.34,-.405-i*.043,-.62-i*.014,.19,.009,.18,i%2?darkSteel:carbon,-.12);
+propBox(akModel,.34,-.755,-.69,.19,.025,.18,carbon,-.12,.008);
+// Receiver side plates, small fastener heads and extra furniture seams add depth at game distance.
+propBox(akModel,.34,-.265,-.39,.314,.105,.48,darkSteel,0,.018);
+propBox(akModel,.34,-.265,-.39,.292,.075,.445,matteBlack,0,.012);
+for(const side of [-1,1]){
+  propBox(akModel,.34+side*.158,-.255,-.39,.012,.13,.50,brushedSteel,0,.004);
+  for(let i=0;i<4;i++)propCylinder(akModel,.34+side*.164,-.255,-.53+i*.095,.012,.012,gunAccent,8);
+}
+// Raised, layered handguard bands and stock end-cap.
+for(let i=0;i<5;i++)propLine(akModel,.34,-.17,-.91+i*.065,.296,.012,.018,darkSteel);
+propBox(akModel,.34,-.285,.405,.29,.29,.045,carbon,-.035,.012);
 propBox(akModel,.34,-.065,-.43,.12,.045,.58,carbon,0,.012);
 for(let i=0;i<7;i++)propLine(akModel,.34,-.035,-.66+i*.075,.13,.018,.025,brushedSteel);
 propBox(akModel,.34,.005,-.13,.09,.105,.075,matteBlack,0,.012);
@@ -404,8 +417,21 @@ let recoilKick=0,recoilSide=0,recoilRoll=0;
 let inspectTimer=0;
 let cameraRecoil=0,appliedCameraRecoil=0,shotBloom=0;
 const knife = new THREE.Group();
-const handle = new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.42),gripMat); handle.position.set(.32,-.32,-.65); knife.add(handle);
-const blade = new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.58),metal); blade.position.set(.32,-.26,-1.12); knife.add(blade);
+const knifeSteel=material(0x9ca7ad,.28),knifeEdge=material(0xd7dfe2,.2),knifeDark=material(0x171d22,.72),knifeRubber=material(0x303a40,.9);
+// Fictional tactical-style game knife: tapered, beveled blade and textured ergonomic handle.
+const bladeShape=new THREE.Shape();
+bladeShape.moveTo(-.055,0);bladeShape.lineTo(.055,0);bladeShape.lineTo(.052,.40);
+bladeShape.lineTo(.018,.64);bladeShape.lineTo(0,.76);bladeShape.lineTo(-.045,.58);bladeShape.lineTo(-.055,.18);bladeShape.closePath();
+const bladeGeo=new THREE.ExtrudeGeometry(bladeShape,{depth:.035,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.012,bevelThickness:.012,curveSegments:2});
+const bladeMesh=new THREE.Mesh(bladeGeo,knifeSteel);bladeMesh.rotation.x=-Math.PI/2;bladeMesh.position.set(.32,-.285,-.82);knife.add(bladeMesh);
+const edgeLine=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.53),knifeEdge);edgeLine.position.set(.275,-.264,-1.12);knife.add(edgeLine);
+const spineLine=new THREE.Mesh(new THREE.BoxGeometry(.012,.01,.46),knifeDark);spineLine.position.set(.365,-.245,-1.06);knife.add(spineLine);
+// Guard and layered grip.
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,.075),knifeDark);guard.position.set(.32,-.30,-.79);knife.add(guard);
+const handleCore=new THREE.Mesh(new THREE.CylinderGeometry(.055,.067,.40,8),knifeDark);handleCore.rotation.x=Math.PI/2;handleCore.position.set(.32,-.32,-.57);knife.add(handleCore);
+const gripSleeve=new THREE.Mesh(new THREE.CylinderGeometry(.059,.071,.30,8),knifeRubber);gripSleeve.rotation.x=Math.PI/2;gripSleeve.position.set(.32,-.32,-.57);knife.add(gripSleeve);
+for(let i=0;i<6;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(.058,.006,5,10),knifeDark);rib.rotation.x=Math.PI/2;rib.position.set(.32,-.32,-.69+i*.047);knife.add(rib);}
+const pommel=new THREE.Mesh(new THREE.CylinderGeometry(.073,.073,.055,8),knifeSteel);pommel.rotation.x=Math.PI/2;pommel.position.set(.32,-.32,-.35);knife.add(pommel);
 camera.add(knife); knife.visible = false;
 
 const raycaster = new THREE.Raycaster();
