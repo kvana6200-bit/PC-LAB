@@ -1072,3 +1072,41 @@ canvas{width:100%!important;height:100%!important}
 #awpScope .scope-h{left:50%;top:50%;width:100%;height:1px;transform:translate(-50%,-50%)}
 #awpScope .scope-v{left:50%;top:50%;height:100%;width:1px;transform:translate(-50%,-50%)}
 #awpScope .scope-center{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #fff;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 3px #000}
+
+
+/* FABLE STRIKE 2 account and player profile */
+.account-profile-button{border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:5px 8px;border-radius:8px;transition:background .18s ease,transform .18s ease}
+.account-profile-button:hover{background:#ffffff0d;transform:translateY(-1px)}
+.account-profile-button:focus-visible{outline:2px solid #e8b866;outline-offset:3px}
+.account-profile-button b{display:block;color:#f0f3f5;font-size:10px;letter-spacing:1px}
+.account-modal{position:fixed;inset:0;z-index:500;display:none;place-items:center;padding:18px;background:#05090dcc;backdrop-filter:blur(8px)}
+.account-modal.visible{display:grid}
+.account-panel{position:relative;width:min(440px,100%);max-height:min(92vh,760px);overflow:auto;padding:30px;background:linear-gradient(145deg,#1b2832,#101820 72%);border:1px solid #d5a34d55;box-shadow:0 24px 80px #000b;color:#e8edf0}
+.account-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#9eabb2;font-size:28px;cursor:pointer}
+.account-kicker{color:#d5a34d;font-size:9px;font-weight:900;letter-spacing:2px}
+.account-panel h2{margin:9px 0 7px;font-size:23px;letter-spacing:1px}
+.account-subtitle{margin:0 0 20px;color:#9eabb2;font-size:12px;line-height:1.55}
+.account-notice{margin:0 0 16px;padding:10px 12px;border:1px solid #d5a34d55;background:#d5a34d12;color:#e8c783;font-size:9px;line-height:1.5;letter-spacing:.5px}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;padding:4px;background:#0b1218;border:1px solid #ffffff12}
+.account-tabs button{min-height:36px;border:0;background:transparent;color:#87959e;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.account-tabs button.active{background:#d5a34d;color:#151d22}
+#accountForm{display:grid;gap:9px}
+#accountForm label{margin-top:5px;color:#c0cbd0;font-size:9px;font-weight:900;letter-spacing:1px}
+#accountForm input{width:100%;height:43px;box-sizing:border-box;padding:0 12px;border:1px solid #ffffff22;border-radius:4px;outline:none;background:#0b131a;color:#f3f5f6;font:13px Arial,sans-serif}
+#accountForm input:focus{border-color:#d5a34d;box-shadow:0 0 0 2px #d5a34d22}
+.account-hint{margin:1px 0 5px;color:#82919a;font-size:10px}
+.account-submit,.account-logout{min-height:44px;border:1px solid #edc77d;background:linear-gradient(110deg,#c9943f,#e3b967);color:#182027;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.account-submit:disabled{opacity:.55;cursor:wait}
+.account-message{min-height:16px;color:#d9b36b;font-size:11px;line-height:1.4}
+.account-message.error{color:#ef8c82}
+.account-profile-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid #ffffff1a;background:#0b131a}
+.account-avatar-large{display:grid;place-items:center;width:52px;height:52px;border:1px solid #d5a34d;color:#e7b65f;background:#26343e;font-size:22px;font-weight:900}
+.account-profile-card b{display:block;font-size:15px;letter-spacing:1px}
+.account-profile-card small{display:block;margin-top:5px;color:#82919a;font-size:8px;letter-spacing:1px}
+.account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.account-stats div{padding:12px 5px;text-align:center;background:#0b131a;border:1px solid #ffffff12}
+.account-stats b{display:block;color:#e8b866;font-size:20px}
+.account-stats span{display:block;margin-top:4px;color:#8f9da5;font-size:8px;letter-spacing:.8px}
+.account-logout{width:100%;border-color:#ffffff30;background:#202c35;color:#dce4e8}
+.account-footnote{margin-top:18px;color:#71818a;font-size:9px;line-height:1.5;text-align:center}
+@media(max-width:520px){.account-panel{padding:25px 19px}.account-profile-button{gap:5px;padding:3px}.account-profile-button b{font-size:8px}.account-profile-button small{font-size:7px;letter-spacing:1px}}
