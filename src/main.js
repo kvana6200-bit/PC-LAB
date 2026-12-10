@@ -584,9 +584,9 @@ function reload(){
   },def.reload);
 }
 function collides(x,z,r=.38){
-  const mapScale=selectedMap==='urban'?1:.78;
-  const minX=selectedMap==='urban'?-47.2:-38.2*mapScale,maxX=selectedMap==='urban'?47.2:38.2*mapScale;
-  const minZ=selectedMap==='urban'?-47.2:-37.2*mapScale,maxZ=selectedMap==='urban'?47.2:37.2*mapScale;
+  const mapScale=selectedMap==='sandstone'?.78:1;
+  const boundX=selectedMap==='urban'?47.2:38.2*mapScale,boundZ=selectedMap==='urban'?47.2:37.2*mapScale;
+  const minX=-boundX,maxX=boundX,minZ=-boundZ,maxZ=boundZ;
   if(x<minX+r||x>maxX-r||z<minZ+r||z>maxZ-r)return true;
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
