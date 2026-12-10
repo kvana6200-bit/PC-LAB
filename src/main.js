@@ -379,8 +379,8 @@ propBox(uspModel,.34,-.125,-.86,.075,.035,.09,pistolBlack,0,.006);
 // Compact black frame and open trigger guard.
 propBox(uspModel,.34,-.365,-.59,.188,.075,.48,pistolBlack,0,.012);
 propBox(uspModel,.34,-.345,-.385,.18,.12,.17,pistolBlack,0,.012);
-const guard=new THREE.Mesh(new THREE.TorusGeometry(.092,.012,6,16),pistolBlack);
-guard.position.set(.34,-.407,-.56);guard.rotation.x=Math.PI/2;uspModel.add(guard);
+const uspTriggerGuard=new THREE.Mesh(new THREE.TorusGeometry(.092,.012,6,16),pistolBlack);
+uspTriggerGuard.position.set(.34,-.407,-.56);uspTriggerGuard.rotation.x=Math.PI/2;uspModel.add(uspTriggerGuard);
 propBox(uspModel,.34,-.398,-.56,.022,.11,.025,pistolEdge,0,.004);
 // Angled black grip with the large red lower insert visible in the reference.
 propBox(uspModel,.34,-.49,-.405,.174,.34,.22,pistolBlack,.13,.012);
