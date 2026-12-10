@@ -912,7 +912,9 @@ function shoot(){
           ?(distance<=12?1:distance<=25?.85:distance<=40?.70:.55)
           :(distance<=8?1:distance<=18?.82:distance<=30?.64:.48);
         const zoneMultiplier=zone==='head'?3:zone==='legs'?.75:1;
-        const dealt=Math.max(1,Math.round(def.damage*zoneMultiplier*distanceMultiplier));
+        // AK-47 и Desert Eagle устраняют бота одним попаданием в голову.
+        const oneTapHeadshot=zone==='head'&&(weapon===1||weapon===5);
+        const dealt=oneTapHeadshot?bot.hp:Math.max(1,Math.round(def.damage*zoneMultiplier*distanceMultiplier));
         bot.hp=Math.max(0,bot.hp-dealt);
         if(bot.hp<=0)killBot(bot);
       }
