@@ -769,3 +769,61 @@ html,body{
 #menu .home-store-item:hover{transform:translateY(-3px)}
 #menu .operator-art-v3{animation:operator-idle-v3 5.5s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes operator-idle-v3{0%,100%{translate:0 0}50%{translate:0 -4px}}
+
+/* Interaction repair + polished menu motion */
+#menu .cs-menu-body.menu-v3>.cs-sidebar{position:relative;z-index:30;pointer-events:auto}
+#menu #start.cs-play-button{position:relative;z-index:31;display:flex!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation;user-select:none;isolation:isolate;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease,background .22s ease}
+#menu #start.cs-play-button>*{pointer-events:none}
+#menu #start.cs-play-button:hover{transform:translateY(-2px) scale(1.025);filter:brightness(1.08);box-shadow:0 9px 24px #08182466,0 0 0 1px #fff8}
+#menu #start.cs-play-button:active{transform:translateY(1px) scale(.975);filter:brightness(.96)}
+#menu #start.cs-play-button:focus-visible{outline:3px solid #f4c778;outline-offset:4px}
+#menu .cs-menu-body.menu-v3,#menu .menu-home-v3{isolation:isolate}
+#menu .menu-v3 .cs-sidebar>*{animation:reborn-sidebar-in .55s both cubic-bezier(.2,.75,.25,1)}
+#menu .menu-v3 .cs-sidebar>*:nth-child(1){animation-delay:.04s}
+#menu .menu-v3 .cs-sidebar>*:nth-child(2){animation-delay:.10s}
+#menu .menu-v3 .cs-sidebar>*:nth-child(3){animation-delay:.16s}
+#menu .menu-v3 .cs-sidebar>*:nth-child(4){animation-delay:.22s}
+#menu .menu-v3 .cs-sidebar>*:nth-child(5){animation-delay:.28s}
+#menu .home-news-heading{animation:reborn-fade-up .65s .08s both}
+#menu .home-news-card{animation:reborn-fade-up .7s both cubic-bezier(.2,.7,.25,1)}
+#menu .home-news-feature{animation-delay:.16s}
+#menu .home-news-secondary{animation-delay:.27s}
+#menu .home-store{animation:reborn-fade-up .75s .38s both}
+#menu .home-store-item:hover .store-crate{filter:brightness(1.18);transform:translateY(-3px) rotate(-1deg)}
+#menu .store-crate{transition:transform .28s ease,filter .28s ease,box-shadow .28s ease}
+#menu .home-operator-stage{animation:reborn-stage-in .9s .05s both}
+#menu .factory-sky{animation:factory-light-drift 16s ease-in-out infinite alternate}
+#menu .factory-haze{animation:factory-haze-drift 11s ease-in-out infinite alternate}
+#menu .factory-catwalk{animation:factory-glint 6s ease-in-out infinite}
+#menu .operator-art-v3{animation:operator-idle-v3 5.5s ease-in-out infinite;transform-origin:50% 100%}
+#menu .operator-status i{animation:operator-status-pulse 2s ease-in-out infinite}
+#menu .cs-friend i{transition:transform .22s ease,filter .22s ease,border-color .22s ease}
+#menu .cs-friend:hover i{transform:translateY(-3px) scale(1.08);filter:brightness(1.2);border-color:#e8c178}
+#menu .cs-topbar{animation:reborn-top-in .55s both}
+#menu .cs-footer{animation:reborn-fade-in .8s .25s both}
+#mapSelectionScreen.visible{animation:map-screen-in .38s cubic-bezier(.2,.8,.2,1) both}
+#mapSelectionScreen.visible .map-select-header{animation:reborn-top-in .45s both}
+#mapSelectionScreen.visible .map-select-toolbar{animation:reborn-fade-in .5s .08s both}
+#mapSelectionScreen.visible .map-select-sidebar{animation:reborn-fade-up .5s .12s both}
+#mapSelectionScreen.visible .map-tile{animation:reborn-fade-up .55s both}
+#mapSelectionScreen.visible .map-tile:nth-child(1){animation-delay:.08s}
+#mapSelectionScreen.visible .map-tile:nth-child(2){animation-delay:.16s}
+#mapSelectionScreen.visible .map-tile:nth-child(3){animation-delay:.24s}
+#mapSelectionScreen.visible .map-select-footer{animation:reborn-fade-in .45s .2s both}
+.map-tile{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .25s ease,filter .25s ease}
+.map-tile:hover{transform:translateY(-6px) scale(1.012);filter:brightness(1.08);box-shadow:0 16px 34px #0008}
+.map-tile:active{transform:translateY(-1px) scale(.99)}
+.map-select-header>button,.map-select-footer button,.cs-mode-picker button{transition:transform .2s ease,filter .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.map-select-header>button:hover,.map-select-footer button:hover,.cs-mode-picker button:hover{filter:brightness(1.15);transform:translateY(-2px);box-shadow:0 5px 16px #0005}
+.map-select-footer button:active,.cs-mode-picker button:active{transform:scale(.97)}
+@keyframes reborn-sidebar-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes reborn-fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reborn-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes reborn-top-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reborn-stage-in{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+@keyframes map-screen-in{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@keyframes factory-light-drift{from{transform:translateX(-1.5%);filter:brightness(.96)}to{transform:translateX(1.5%);filter:brightness(1.06)}}
+@keyframes factory-haze-drift{from{opacity:.55;transform:translateX(-1%)}to{opacity:1;transform:translateX(1%)}}
+@keyframes factory-glint{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes operator-status-pulse{0%,100%{opacity:1;box-shadow:0 0 9px #83c88b}50%{opacity:.55;box-shadow:0 0 2px #83c88b}}
+@media(prefers-reduced-motion:reduce){#menu *,#mapSelectionScreen *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
