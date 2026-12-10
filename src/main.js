@@ -36,9 +36,11 @@ const material = (color, roughness = 0.9) => new THREE.MeshStandardMaterial({ co
 const sand = material(0xc8aa7b), plaster = material(0xb99568), trim = material(0x806448);
 const crateMat = material(0x65503a), dark = material(0x353c40), metal = material(0x68747a, .55);
 const solids = [];
+const mapRoot=new THREE.Group();
+mapRoot.add(mapRoot);
 function block(x, y, z, w, h, d, mat, solid = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  mesh.position.set(x, y, z); scene.add(mesh);
+  mesh.position.set(x, y, z); mapRoot.add(mesh);
   if (solid) solids.push({ minX: x-w/2, maxX: x+w/2, minZ: z-d/2, maxZ: z+d/2, mesh });
   return mesh;
 }
@@ -50,7 +52,7 @@ const woodLight=material(0x8b7658), woodDark=material(0x554938), iron=material(0
 const cloth=material(0x88765b), green=material(0x536044), cratePaper=material(0x9a8b70);
 function deco(x,y,z,w,h,d,mat,rot=0){
   const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  o.position.set(x,y,z);o.rotation.y=rot;scene.add(o);return o;
+  o.position.set(x,y,z);o.rotation.y=rot;mapRoot.add(o);return o;
 }
 function crate(x,z,w=2.8,h=1.8,d=2.4,mat=woodDark){
   block(x,h/2,z,w,h,d,mat);
@@ -76,13 +78,13 @@ function lowBarrier(x,z,w=4,d=.65){
 }
 function palm(x,z,height=6){
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,height,7),woodDark);
-  trunk.position.set(x,height/2,z);trunk.rotation.z=.07;scene.add(trunk);
+  trunk.position.set(x,height/2,z);trunk.rotation.z=.07;mapRoot.add(trunk);
   const crownY=height-.15;
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
     const leaf=new THREE.Mesh(new THREE.ConeGeometry(.27,3.8,5),green);
     leaf.position.set(x+Math.cos(a)*1.25,crownY+.45,z+Math.sin(a)*1.25);
-    leaf.rotation.z=Math.PI/2.2;leaf.rotation.y=-a;scene.add(leaf);
+    leaf.rotation.z=Math.PI/2.2;leaf.rotation.y=-a;mapRoot.add(leaf);
   }
 }
 function stonePillar(x,z,h=4){
@@ -108,9 +110,9 @@ if(selectedMap==='urban'){
   scene.fog=new THREE.Fog(0x9bbdce,78,142);
   sun.color.setHex(0xffe6bd);sun.intensity=2.35;sun.position.set(-34,38,-42);
   const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.1,20,16),new THREE.MeshBasicMaterial({color:0xfff0c4}));
-  sunDisc.position.set(-34,29,-42);scene.add(sunDisc);
+  sunDisc.position.set(-34,29,-42);mapRoot.add(sunDisc);
   const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(5.2,20,16),new THREE.MeshBasicMaterial({color:0xffe1a0,transparent:true,opacity:.13,depthWrite:false}));
-  sunGlow.position.copy(sunDisc.position);scene.add(sunGlow);
+  sunGlow.position.copy(sunDisc.position);mapRoot.add(sunGlow);
   // Merge contiguous walkable cells into floor strips to keep the map light on older PCs.
   for(let z=0;z<gridSize;z++){
     let run=-1;
@@ -134,7 +136,7 @@ if(selectedMap==='urban'){
     const cx=(x1+x2)/2,cz=(z1+z2)/2;
     const w=horizontal?length:wallThickness,d=horizontal?wallThickness:length;
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,wallHeight,d),mat);
-    mesh.position.set(cx,wallY,cz);scene.add(mesh);
+    mesh.position.set(cx,wallY,cz);mapRoot.add(mesh);
     solids.push({minX:cx-w/2,maxX:cx+w/2,minZ:cz-d/2,maxZ:cz+d/2,mesh});
     wallRuns.push(mesh);
   };
@@ -180,7 +182,7 @@ if(selectedMap==='urban'){
   const tileMat=material(0xc9b58e), tileAlt=material(0xd5c39e);
   const woodLight=material(0x8b7658), woodDark=material(0x554938), iron=material(0x41494b,.62);
   const cloth=material(0x88765b), green=material(0x536044), cratePaper=material(0x9a8b70);
-  function deco(x,y,z,w,h,d,mat,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=rot;scene.add(o);return o;}
+  function deco(x,y,z,w,h,d,mat,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=rot;mapRoot.add(o);return o;}
   function crate(x,z,w=2.8,h=1.8,d=2.4,mat=woodDark){
     block(x,h/2,z,w,h,d,mat);
     for(let i=-1;i<=1;i++){deco(x+i*w*.29,h/2,z-d/2-.035,.12,h*.9,.07,woodLight);deco(x+i*w*.29,h/2,z+d/2+.035,.12,h*.9,.07,woodLight);}
@@ -189,7 +191,7 @@ if(selectedMap==='urban'){
   }
   function stackedCrates(x,z,count=2,w=2.7,d=2.3){for(let i=0;i<count;i++)crate(x+(i%2)*.12,z-(i%2)*.08,w-(i%2)*.15,1.45,d);}
   function lowBarrier(x,z,w=4,d=.65){block(x,.55,z,w,1.1,d,trim);for(let i=0;i<Math.floor(w/.7);i++)deco(x-w/2+.35+i*.7,.58,z-d/2-.035,.10,.9,.07,woodLight);deco(x,.98,z,w+.08,.13,d+.08,lightStone);}
-  function palm(x,z,height=6){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,height,7),woodDark);trunk.position.set(x,height/2,z);trunk.rotation.z=.07;scene.add(trunk);for(let i=0;i<8;i++){const a=i*Math.PI/4;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.27,3.8,5),green);leaf.position.set(x+Math.cos(a)*1.25,height-.15+.45,z+Math.sin(a)*1.25);leaf.rotation.z=Math.PI/2.2;leaf.rotation.y=-a;scene.add(leaf);}}
+  function palm(x,z,height=6){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,height,7),woodDark);trunk.position.set(x,height/2,z);trunk.rotation.z=.07;mapRoot.add(trunk);for(let i=0;i<8;i++){const a=i*Math.PI/4;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.27,3.8,5),green);leaf.position.set(x+Math.cos(a)*1.25,height-.15+.45,z+Math.sin(a)*1.25);leaf.rotation.z=Math.PI/2.2;leaf.rotation.y=-a;mapRoot.add(leaf);}}
   const sand=material(0xc8aa7b),plaster=material(0xb99568),trim=material(0x806448);
   block(0,-.2,0,78,.4,78,sand,false);
   block(0,3.4,-38.5,78,6.8,1,plaster);block(0,3.4,38.5,78,6.8,1,plaster);block(-38.5,3.4,0,1,6.8,78,plaster);block(38.5,3.4,0,1,6.8,78,plaster);
@@ -199,12 +201,18 @@ if(selectedMap==='urban'){
   crate(-9,2,2.7,1.7,2.3);stackedCrates(-2,-1,2,2.8,2.4);crate(8,-3,3.2,1.8,2.5);stackedCrates(17,5,3,2.8,2.5);
   crate(24,13,3,1.7,2.5);crate(28,-9,2.8,1.8,2.4);stackedCrates(5,20,2,2.5,2.2);crate(-8,24,2.6,1.6,2.2);
   for(const [x,z] of [[-14,-12],[14,-15],[29,21]])block(x,.9,z,2.6,1.8,2.3,metal);
-  for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.72),material(0x77705a));b.position.set(-7+i*1.12,.38,29-i*.48);b.rotation.y=-.25;scene.add(b);solids.push({minX:b.position.x-.72,maxX:b.position.x+.72,minZ:b.position.z-.42,maxZ:b.position.z+.42,mesh:b});}
+  for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.72),material(0x77705a));b.position.set(-7+i*1.12,.38,29-i*.48);b.rotation.y=-.25;mapRoot.add(b);solids.push({minX:b.position.x-.72,maxX:b.position.x+.72,minZ:b.position.z-.42,maxZ:b.position.z+.42,mesh:b});}
   lowBarrier(11,26,6,.8);lowBarrier(-28,-1,4,.8);
   for(let i=0;i<4;i++)crate(-33+(i%2)*2.1,-8+Math.floor(i/2)*2,2,1.55,1.8);
   palm(-29,-43,6.8);palm(-23,-43,7.6);palm(-17,-43,6.5);palm(2,-43,5.8);
   scene.background=new THREE.Color(0xb9d3e2);scene.fog=new THREE.Fog(0xd9cfb8,68,125);sun.position.set(-24,38,22);
 }
+if(selectedMap==='sandstone'){
+  const sandstoneScale=.78;
+  mapRoot.scale.setScalar(sandstoneScale);
+  for(const s of solids){s.minX*=sandstoneScale;s.maxX*=sandstoneScale;s.minZ*=sandstoneScale;s.maxZ*=sandstoneScale;}
+}
+
 const weaponDefs = {
   1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
   2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
@@ -402,6 +410,11 @@ if(selectedMap==='urban'){
   ctSpawnPoints=[[-17,34],[-14,34],[-17,31],[-14,31]];
   tSpawnPoints=[[14,-34],[17,-34],[14,-31],[17,-31]];
 }
+if(selectedMap==='sandstone'){
+  const sandstoneScale=.78;
+  ctSpawnPoints=ctSpawnPoints.map(([x,z])=>[x*sandstoneScale,z*sandstoneScale]);
+  tSpawnPoints=tSpawnPoints.map(([x,z])=>[x*sandstoneScale,z*sandstoneScale]);
+}
 function chooseSpawn(team,exclude=null,occupied=[]){
   const list=team==='blue'?ctSpawnPoints:tSpawnPoints;
   const available=list.filter(([x,z])=>
@@ -553,8 +566,9 @@ function reload(){
   },def.reload);
 }
 function collides(x,z,r=.38){
-  const minX=selectedMap==='urban'?-47.2:-38.2,maxX=selectedMap==='urban'?47.2:38.2;
-  const minZ=selectedMap==='urban'?-47.2:-37.2,maxZ=selectedMap==='urban'?47.2:37.2;
+  const mapScale=selectedMap==='urban'?1:.78;
+  const minX=selectedMap==='urban'?-47.2:-38.2*mapScale,maxX=selectedMap==='urban'?47.2:38.2*mapScale;
+  const minZ=selectedMap==='urban'?-47.2:-37.2*mapScale,maxZ=selectedMap==='urban'?47.2:37.2*mapScale;
   if(x<minX+r||x>maxX-r||z<minZ+r||z>maxZ-r)return true;
   return solids.some(s=>x+r>s.minX&&x-r<s.maxX&&z+r>s.minZ&&z-r<s.maxZ);
 }
@@ -623,9 +637,10 @@ function clearShot(from,to){
   if(wallRaycaster.intersectObjects(solids.map(s=>s.mesh),false).length)return false;
   for(const solid of solids){
     const mesh=solid.mesh;
-    const height=mesh.geometry?.parameters?.height||0;
-    const min=[solid.minX,mesh.position.y-height/2,solid.minZ];
-    const max=[solid.maxX,mesh.position.y+height/2,solid.maxZ];
+    const height=(mesh.geometry?.parameters?.height||0)*(selectedMap==='urban'?1:.78);
+    const worldY=mesh.position.y*(selectedMap==='urban'?1:.78);
+    const min=[solid.minX,worldY-height/2,solid.minZ];
+    const max=[solid.maxX,worldY+height/2,solid.maxZ];
     const origin=[from.x,from.y,from.z];
     const direction=[delta.x,delta.y,delta.z];
     let enter=0,exit=1,miss=false;
