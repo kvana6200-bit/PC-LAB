@@ -800,7 +800,40 @@ function confirmExitMatch(){
 $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
-$('#start').addEventListener('click',startMatch);
+const mapScreen=$('#mapSelectionScreen');
+const mapOptions=[...document.querySelectorAll('[data-select-map]')];
+let chosenMap=localStorage.getItem('rebornMap')||'sandstone';
+let chosenMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
+let chosenTeam=localStorage.getItem('rebornTeam')==='red'?'red':'blue';
+function refreshMapPicker(){
+  mapOptions.forEach(card=>card.classList.toggle('selected',card.dataset.selectMap===chosenMap));
+  $('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD'}[chosenMap]||'SANDSTONE YARD');
+  $('#mode1v1').classList.toggle('selected',chosenMode==='1v1');
+  $('#mode4v4').classList.toggle('selected',chosenMode==='4v4');
+  $('#teamCT').classList.toggle('selected',chosenTeam==='blue');
+  $('#teamT').classList.toggle('selected',chosenTeam==='red');
+}
+$('#start').addEventListener('click',()=>{
+  refreshMapPicker();mapScreen.classList.add('visible');mapScreen.setAttribute('aria-hidden','false');
+});
+$('#mapSelectBack').addEventListener('click',()=>{
+  mapScreen.classList.remove('visible');mapScreen.setAttribute('aria-hidden','true');menu.style.display='grid';
+});
+mapOptions.forEach(card=>card.addEventListener('click',()=>{
+  chosenMap=card.dataset.selectMap;refreshMapPicker();
+}));
+$('#mode1v1').addEventListener('click',()=>{chosenMode='1v1';refreshMapPicker();});
+$('#mode4v4').addEventListener('click',()=>{chosenMode='4v4';refreshMapPicker();});
+$('#teamCT').addEventListener('click',()=>{chosenTeam='blue';refreshMapPicker();});
+$('#teamT').addEventListener('click',()=>{chosenTeam='red';refreshMapPicker();});
+$('#mapSelectGo').addEventListener('click',()=>{
+  localStorage.setItem('rebornMap',chosenMap);
+  localStorage.setItem('rebornMode',chosenMode);
+  localStorage.setItem('rebornTeam',chosenTeam);
+  sessionStorage.setItem('rebornStartAfterMapPick','1');
+  location.reload();
+});
+refreshMapPicker();
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
 controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
@@ -1060,6 +1093,10 @@ function animate(now){
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));});
 hudUpdate();requestAnimationFrame(animate);
+if(sessionStorage.getItem('rebornStartAfterMapPick')==='1'){
+  sessionStorage.removeItem('rebornStartAfterMapPick');
+  setTimeout(()=>{mapScreen.classList.remove('visible');mapScreen.setAttribute('aria-hidden','true');startMatch();},180);
+}
 
 function purchaseItem(item){
   if(!buyMenuOpen||!matchActive||item.disabled||buySeconds<=0){
