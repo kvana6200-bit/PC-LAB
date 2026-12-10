@@ -128,7 +128,7 @@ export default {
         const auth=await authenticatedUser(request,env);
         if(!auth)return json({error:"Войди в аккаунт для сетевой игры."},401,cors);
         const body=await readJson(request);
-        const code=path.endsWith("/create")?Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join(""):String(body.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+        const code=path.endsWith("/create")?Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join(""):String(body.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
         if(!code||code.length!==6)return json({error:"Код комнаты должен содержать 6 символов."},400,cors);
         const id=env.ROOMS.idFromName(code),stub=env.ROOMS.get(id);
         const player={id:auth.user.id,username:auth.user.username,team:body.team==="T"?"T":"CT"};
