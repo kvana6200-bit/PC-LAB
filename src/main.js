@@ -811,7 +811,8 @@ function updateBots(dt,now){
     }
     // Цель каждый кадр выбирается по ближайшему противнику; фиксированных маршрутных точек нет.
     bot.phase+=dt*7;
-    const movingBot=dist>5.2;
+    const combatRange=28;
+    const movingBot=dist>combatRange;
     const stride=movingBot?Math.sin(bot.phase)*.52:0;
     bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
     bot.feet[0].rotation.x=-stride*.42;bot.feet[1].rotation.x=stride*.42;
@@ -834,7 +835,7 @@ function updateBots(dt,now){
     const aim=target.position.clone?target.position.clone():new THREE.Vector3(target.position.x,1.25,target.position.z);
     aim.y=target.isPlayer?camera.position.y:1.25;
     const hasSight=clearShot(muzzle,aim);
-    if(d>5.2||!hasSight){
+    if(d>combatRange||!hasSight){
       const waypointDistance=Math.hypot(moveDx,moveDz);
       const step=Math.min(4.6*dt,Math.max(.12,waypointDistance-.48));
       const baseAngle=Math.atan2(moveDx,moveDz);
