@@ -253,44 +253,14 @@ function renderTeam(){const ct=selectedTeam==='blue';teamButtons.ct.classList.to
 function chooseTeam(team){if(window.rebornGameLoaded)return;selectedTeam=team;localStorage.setItem('rebornTeam',team);renderTeam();}
 teamButtons.ct.addEventListener('click',()=>chooseTeam('blue'));
 teamButtons.t.addEventListener('click',()=>chooseTeam('red'));
-const mapButtons={sandstone:document.querySelector('#mapSandstone'),urban:document.querySelector('#mapUrban'),factory:document.querySelector('#mapFactory')};
-let selectedMap=['urban','factory'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
-function renderMap(){
-  const urban=selectedMap==='urban';
-  const thumb=document.querySelector('.cs-map-thumb');
-  const architecture=document.querySelector('.cs-architecture');
-  mapButtons.sandstone.classList.toggle('selected',!urban);
-  mapButtons.urban.classList.toggle('selected',urban);
-  mapButtons.factory.classList.toggle('selected',selectedMap==='factory');
-  mapButtons.sandstone.setAttribute('aria-pressed',String(!urban));
-  mapButtons.urban.setAttribute('aria-pressed',String(urban));
-  mapButtons.factory.setAttribute('aria-pressed',String(selectedMap==='factory'));
-  thumb.dataset.map=selectedMap;
-  thumb.setAttribute('aria-label',urban?'Предпросмотр карты Urban Maze':'Предпросмотр карты Sandstone Yard');
-  architecture.dataset.map=selectedMap;
-  const names={sandstone:'SANDSTONE YARD',urban:'URBAN MAZE',factory:'IRONWORKS'};
-  document.querySelector('#selectedMapLabel').textContent='ВЫБРАНО: '+names[selectedMap];
-  document.querySelector('.map-label').textContent=names[selectedMap];
-  document.querySelector('.cs-map-info strong').textContent=names[selectedMap];
-  document.querySelector('#menuText').textContent=selectedMap==='factory'?'Промышленный комплекс с литейным цехом и металлическими переходами.':urban?'Городская карта с узкими переулками, двориками и кирпичными укрытиями.':'Песчаная арена с каменными стенами, пальмами и грузовыми укрытиями.';
-}
-function chooseMap(map){
-  if(window.rebornGameLoaded)return;
-  if(!['sandstone','urban','factory'].includes(map))return;
-  selectedMap=map;
-  localStorage.setItem('rebornMap',selectedMap);
-  renderMap();
-}
-mapButtons.sandstone.addEventListener('click',()=>chooseMap('sandstone'));
-mapButtons.urban.addEventListener('click',()=>chooseMap('urban'));
-mapButtons.factory.addEventListener('click',()=>chooseMap('factory'));
-renderMap();
-renderTeam();
 let selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
-function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.toggle('selected',one);modeButtons.four.classList.toggle('selected',!one);modeButtons.one.setAttribute('aria-pressed',String(one));modeButtons.four.setAttribute('aria-pressed',String(!one));document.querySelector('#mapModeLabel').textContent='КЛАССИЧЕСКАЯ КАРТА · '+(one?'1 НА 1':'4 НА 4');document.querySelector('#modeArtText').innerHTML=one?'1 <small>VS</small> 1':'4 <small>VS</small> 4';document.querySelector('#teamSizeLabel').textContent=one?'1 × 1':'4 × 4';}
-function chooseMode(mode){if(window.rebornGameLoaded){return;}selectedMode=mode;localStorage.setItem('rebornMode',mode);renderMode();}
+function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.toggle('selected',one);modeButtons.four.classList.toggle('selected',!one);modeButtons.one.setAttribute('aria-pressed',String(one));modeButtons.four.setAttribute('aria-pressed',String(!one));}
+function chooseMode(mode){if(window.rebornGameLoaded)return;if(mode!=='1v1'&&mode!=='4v4')return;selectedMode=mode;localStorage.setItem('rebornMode',mode);renderMode();}
 modeButtons.one.addEventListener('click',()=>chooseMode('1v1'));
 modeButtons.four.addEventListener('click',()=>chooseMode('4v4'));
+let selectedMap=['urban','factory'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
+function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
+renderTeam();
 renderMode();
 const play=document.querySelector('#start');
 const menu=document.querySelector('#menu');
@@ -326,7 +296,7 @@ async function beginMapLoading(){
     loadingText.textContent='Создаём карту и расставляем ботов…';
     await import('./src/main.js?v=202612101915');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
-    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;mapButtons.factory.disabled=true;
+    gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     menu.style.display='grid';
     play.disabled=false;play.textContent='НАЧАТЬ МАТЧ';loadingGame=false;
