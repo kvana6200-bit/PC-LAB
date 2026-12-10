@@ -31,7 +31,7 @@
       </div>
       <div class="cs-map-card">
         <div class="cs-map-thumb"><span class="map-sun"></span><span class="map-block map-block-a"></span><span class="map-block map-block-b"></span><span class="map-block map-block-c"></span><span class="map-label">DE_MIRAGE</span></div>
-        <div class="cs-map-info"><small>ВЫБРАННАЯ КАРТА</small><strong>MIRAGE DUEL</strong><span id="mapModeLabel">КЛАССИЧЕСКАЯ КАРТА · 4 НА 4</span><div class="cs-mode-picker" role="group" aria-label="Выбор режима"><button id="mode1v1" type="button" aria-pressed="false">1 НА 1</button><button id="mode4v4" type="button" aria-pressed="true">4 НА 4</button></div><small class="cs-mode-note">Режим фиксируется при запуске матча</small><small class="cs-mode-note">ВЫБОР КАРТЫ</small><div class="cs-mode-picker cs-map-picker" role="group" aria-label="Выбор карты"><button id="mapSandstone" type="button">SANDSTONE</button><button id="mapUrban" type="button">URBAN MAZE</button></div><small class="cs-mode-note" id="selectedMapLabel">КАРТА: SANDSTONE YARD</small><small class="cs-mode-note">ВЫБОР СТОРОНЫ</small><div class="cs-mode-picker" role="group" aria-label="Выбор стороны"><button id="teamCT" type="button" aria-pressed="true">КТ</button><button id="teamT" type="button" aria-pressed="false">Т</button></div></div>
+        <div class="cs-map-info"><small>ВЫБРАННАЯ КАРТА</small><strong>MIRAGE DUEL</strong><span id="mapModeLabel">КЛАССИЧЕСКАЯ КАРТА · 4 НА 4</span><div class="cs-mode-picker" role="group" aria-label="Выбор режима"><button id="mode1v1" type="button" aria-pressed="false">1 НА 1</button><button id="mode4v4" type="button" aria-pressed="true">4 НА 4</button></div><small class="cs-mode-note">Режим фиксируется при запуске матча</small><small class="cs-mode-note">ВЫБЕРИ КАРТУ</small><div class="map-select-grid"><button id="mapSandstone" class="map-select-card"><span class="map-card-art sand-art"></span><b>SANDSTONE</b><small>ПУСТЫНЯ</small></button><button id="mapUrban" class="map-select-card"><span class="map-card-art urban-art"></span><b>URBAN MAZE</b><small>ГОРОД</small></button><button id="mapFactory" class="map-select-card"><span class="map-card-art factory-art"></span><b>IRONWORKS</b><small>ЗАВОД · НОВАЯ</small></button></div><small class="cs-mode-note" id="selectedMapLabel">КАРТА: SANDSTONE YARD</small><small class="cs-mode-note">ВЫБОР СТОРОНЫ</small><div class="cs-mode-picker" role="group" aria-label="Выбор стороны"><button id="teamCT" type="button" aria-pressed="true">КТ</button><button id="teamT" type="button" aria-pressed="false">Т</button></div></div>
       </div>
       <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>КАРТА ЗАГРУЗИТСЯ ПОСЛЕ НАЖАТИЯ «ИГРАТЬ»</span></div>
     </main>
@@ -69,7 +69,7 @@
   </section>
 </div>
 <div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
-  <div class="loading-card"><img class="loading-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"><div class="loading-kicker">REBORN · ЗАГРУЗКА</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>НЕ ЗАКРЫВАЙТЕ ЭТУ ВКЛАДКУ</small></div>
+  <div class="loading-card"><img class="loading-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"><div class="loading-kicker">REBORN · ЗАГРУЗКА КАРТЫ</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2><p id="loadingMapName">SANDSTONE YARD</p><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>НЕ ЗАКРЫВАЙТЕ ЭТУ ВКЛАДКУ</small></div>
 </div>
 <div id="hud">
 <button id="buyShortcut" type="button" aria-label="Открыть закупку">ЗАКУПКА <kbd>B</kbd></button>
@@ -137,33 +137,37 @@ function renderTeam(){const ct=selectedTeam==='blue';teamButtons.ct.classList.to
 function chooseTeam(team){if(window.rebornGameLoaded)return;selectedTeam=team;localStorage.setItem('rebornTeam',team);renderTeam();}
 teamButtons.ct.addEventListener('click',()=>chooseTeam('blue'));
 teamButtons.t.addEventListener('click',()=>chooseTeam('red'));
-const mapButtons={sandstone:document.querySelector('#mapSandstone'),urban:document.querySelector('#mapUrban')};
-let selectedMap=localStorage.getItem('rebornMap')==='urban'?'urban':'sandstone';
+const mapButtons={sandstone:document.querySelector('#mapSandstone'),urban:document.querySelector('#mapUrban'),factory:document.querySelector('#mapFactory')};
+let selectedMap=['urban','factory'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
 function renderMap(){
   const urban=selectedMap==='urban';
   const thumb=document.querySelector('.cs-map-thumb');
   const architecture=document.querySelector('.cs-architecture');
   mapButtons.sandstone.classList.toggle('selected',!urban);
   mapButtons.urban.classList.toggle('selected',urban);
+  mapButtons.factory.classList.toggle('selected',selectedMap==='factory');
   mapButtons.sandstone.setAttribute('aria-pressed',String(!urban));
   mapButtons.urban.setAttribute('aria-pressed',String(urban));
+  mapButtons.factory.setAttribute('aria-pressed',String(selectedMap==='factory'));
   thumb.dataset.map=selectedMap;
   thumb.setAttribute('aria-label',urban?'Предпросмотр карты Urban Maze':'Предпросмотр карты Sandstone Yard');
   architecture.dataset.map=selectedMap;
-  document.querySelector('#selectedMapLabel').textContent='ВЫБРАНО: '+(urban?'URBAN MAZE':'SANDSTONE YARD');
-  document.querySelector('.map-label').textContent=urban?'URBAN MAZE':'SANDSTONE YARD';
-  document.querySelector('.cs-map-info strong').textContent=urban?'URBAN MAZE':'SANDSTONE YARD';
-  document.querySelector('#menuText').textContent=urban?'Городская карта с узкими переулками, двориками и кирпичными укрытиями.':'Песчаная арена с каменными стенами, пальмами и грузовыми укрытиями.';
+  const names={sandstone:'SANDSTONE YARD',urban:'URBAN MAZE',factory:'IRONWORKS'};
+  document.querySelector('#selectedMapLabel').textContent='ВЫБРАНО: '+names[selectedMap];
+  document.querySelector('.map-label').textContent=names[selectedMap];
+  document.querySelector('.cs-map-info strong').textContent=names[selectedMap];
+  document.querySelector('#menuText').textContent=selectedMap==='factory'?'Промышленный комплекс с литейным цехом и металлическими переходами.':urban?'Городская карта с узкими переулками, двориками и кирпичными укрытиями.':'Песчаная арена с каменными стенами, пальмами и грузовыми укрытиями.';
 }
 function chooseMap(map){
   if(window.rebornGameLoaded)return;
-  if(map!=='sandstone'&&map!=='urban')return;
+  if(!['sandstone','urban','factory'].includes(map))return;
   selectedMap=map;
   localStorage.setItem('rebornMap',selectedMap);
   renderMap();
 }
 mapButtons.sandstone.addEventListener('click',()=>chooseMap('sandstone'));
 mapButtons.urban.addEventListener('click',()=>chooseMap('urban'));
+mapButtons.factory.addEventListener('click',()=>chooseMap('factory'));
 renderMap();
 renderTeam();
 let selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
@@ -182,12 +186,12 @@ play.addEventListener('click',async()=>{
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
     await import('./src/main.js?v=202612091934');
-    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;
+    gameLoaded=true;window.rebornGameLoaded=true;modeButtons.one.disabled=true;modeButtons.four.disabled=true;teamButtons.ct.disabled=true;teamButtons.t.disabled=true;mapButtons.sandstone.disabled=true;mapButtons.urban.disabled=true;mapButtons.factory.disabled=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     play.disabled=false;play.textContent='ИГРАТЬ';loadingGame=false;
     play.click();
