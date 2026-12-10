@@ -22,3 +22,15 @@
 - Сессия живёт 7 дней и хранится в sessionStorage браузера.
 - Статистика пока только отображается; обновление результатов добавим вместе с серверной логикой матчей.
 - Не используй пароль от почты или других важных сервисов.
+
+
+## Сетевые комнаты (новое)
+Для комнат нужен Durable Object:
+1. В Cloudflare Worker открой **Settings → Bindings → Add → Durable Object namespace**.
+2. Variable name: `ROOMS`.
+3. Create new Durable Object class: `MatchRoom`.
+4. В **Settings → Builds / Deployments → Migrations** добавь migration tag `v1` с действием **New classes** и классом `MatchRoom`. Если панель предлагает SQL/SQLite-backed class, выбирай стандартный вариант Durable Object.
+5. Скопируй обновлённый `cloudflare/worker.js` из GitHub в Worker и нажми Deploy.
+6. Проверь, что binding `ROOMS` указывает на класс `MatchRoom`.
+
+После этого в меню игры появится «СЕТЕВАЯ ИГРА». Игроки должны войти в аккаунты, затем создать комнату или ввести её 6-значный код. На первом этапе сервер проверяет комнаты, участников и WebSocket-соединение; передача игрового движения и запуск полноценного матча будут следующим этапом.
