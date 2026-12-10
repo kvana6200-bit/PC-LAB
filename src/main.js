@@ -18,7 +18,8 @@ document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
 const controls = new PointerLockControls(camera, renderer.domElement);
 
-const touchControlsActive = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px) and (hover: none)').matches;
+const savedGameSettings=(()=>{try{return {...{sensitivity:0.8,fov:76,graphics:1,tabletMode:(matchMedia('(pointer: coarse)').matches||matchMedia('(max-width: 900px) and (hover: none)').matches)?1:0},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {sensitivity:0.8,fov:76,graphics:1,tabletMode:0}}})();
+const touchControlsActive = Number(savedGameSettings.tabletMode)===1;
 let touchLookPointer=null,touchLookX=0,touchLookY=0,touchFireHeld=false;
 let touchMovePointer=null,touchMoveOrigin=null;
 let touchControlsRoot=null;
@@ -92,7 +93,7 @@ renderer.domElement.addEventListener('click',()=>{
 // Stable FPS camera: allow looking up/down, but never let the view flip over.
 controls.minPolarAngle = 0.35;
 controls.maxPolarAngle = Math.PI - 0.35;
-const savedGameSettings=(()=>{try{return {...{sensitivity:0.8,fov:76,graphics:1},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {sensitivity:0.8,fov:76,graphics:1}}})();
+
 controls.pointerSpeed = Math.max(.3,Math.min(1.5,Number(savedGameSettings.sensitivity)||.8));
 camera.fov = Math.max(70,Math.min(100,Number(savedGameSettings.fov)||76));
 camera.updateProjectionMatrix();
