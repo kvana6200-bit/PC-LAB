@@ -1040,3 +1040,23 @@ canvas{width:100%!important;height:100%!important}
 #menu.main-menu.cs-menu .cs-sidebar:after{pointer-events:none!important}
 #mapSelectionScreen.visible{z-index:100!important;pointer-events:auto!important}
 #mapSelectionScreen button{pointer-events:auto!important;touch-action:manipulation}
+
+/* Touchscreen controls: only visible on phones and tablets, never on desktop. */
+#touchControls{display:none;position:fixed;inset:0;z-index:80;pointer-events:none;touch-action:none;user-select:none}
+@media (pointer:coarse),(max-width:900px) and (hover:none){
+ #touchControls.active{display:block}
+ #touchControls .touch-look-zone{position:absolute;inset:0 0 0 34%;pointer-events:auto;touch-action:none}
+ #touchControls .touch-stick{position:absolute;left:22px;bottom:26px;width:132px;height:132px;border:2px solid #dceaf055;border-radius:50%;background:#10202c88;pointer-events:auto;touch-action:none}
+ #touchControls .touch-stick-knob{position:absolute;left:42px;top:42px;width:44px;height:44px;border-radius:50%;background:#dceaf0bb;border:2px solid #fff;box-shadow:0 2px 14px #0008}
+ #touchControls .touch-actions{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,minmax(64px,88px));gap:8px;pointer-events:auto}
+ #touchControls button{min-height:44px;border:1px solid #d9e8ed88;border-radius:10px;background:#10202cbb;color:#fff;font:700 11px Arial,sans-serif;letter-spacing:.04em;touch-action:none;backdrop-filter:blur(5px)}
+ #touchControls .touch-fire{grid-column:span 2;min-height:58px;background:#b64032dd;border-color:#ffb5a8;font-size:15px}
+ #touchControls button:active{background:#247e9dcc}
+}
+@media (orientation:landscape) and (pointer:coarse){
+ #touchControls .touch-stick{width:116px;height:116px;bottom:18px}
+ #touchControls .touch-stick-knob{left:36px;top:36px}
+ #touchControls .touch-actions{right:12px;bottom:12px;grid-template-columns:repeat(3,76px)}
+ #touchControls .touch-actions button{min-height:40px}
+ #touchControls .touch-fire{grid-column:span 3;min-height:48px}
+}
