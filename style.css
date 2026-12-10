@@ -1020,3 +1020,23 @@ canvas{width:100%!important;height:100%!important}
 @media(min-aspect-ratio:2/1){
   #menu .menu-home-v3{grid-template-columns:minmax(260px,27vw) minmax(0,1fr)!important}
 }
+
+
+/* Ensure the PLAY control remains above decorative menu layers and receives input. */
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3>.cs-sidebar{
+  position:relative!important;z-index:40!important;
+  pointer-events:auto!important;isolation:isolate;
+}
+#menu.main-menu.cs-menu .cs-play-button,
+#menu.main-menu.cs-menu #start{
+  position:relative!important;z-index:41!important;
+  display:flex!important;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;
+  cursor:pointer!important;touch-action:manipulation;
+}
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3:before,
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3:after,
+#menu.main-menu.cs-menu .cs-sidebar:before,
+#menu.main-menu.cs-menu .cs-sidebar:after{pointer-events:none!important}
+#mapSelectionScreen.visible{z-index:100!important;pointer-events:auto!important}
+#mapSelectionScreen button{pointer-events:auto!important;touch-action:manipulation}
