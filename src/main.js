@@ -17,6 +17,73 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
 const controls = new PointerLockControls(camera, renderer.domElement);
+
+const touchControlsActive = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let touchLookPointer=null,touchLookX=0,touchLookY=0,touchFireHeld=false;
+let touchMovePointer=null,touchMoveOrigin=null;
+let touchControlsRoot=null;
+if(touchControlsActive){
+  touchControlsRoot=document.createElement('div');
+  touchControlsRoot.id='touchControls';
+  touchControlsRoot.innerHTML=`
+    <div class="touch-look-zone" aria-hidden="true"></div>
+    <div class="touch-stick"><div class="touch-stick-knob"></div></div>
+    <div class="touch-actions">
+      <button data-touch="fire" class="touch-fire">ОГОНЬ</button>
+      <button data-touch="jump">ПРЫЖОК</button>
+      <button data-touch="reload">R</button>
+      <button data-touch="crouch">ПРИСЕСТЬ</button>
+      <button data-touch="buy">ЗАКУПКА</button>
+      <button data-touch="switch">СМЕНА</button>
+    </div>`;
+  document.body.appendChild(touchControlsRoot);
+  const stick=touchControlsRoot.querySelector('.touch-stick');
+  const knob=touchControlsRoot.querySelector('.touch-stick-knob');
+  const lookZone=touchControlsRoot.querySelector('.touch-look-zone');
+  const setTouchMove=(dx,dy)=>{
+    const limit=43,len=Math.hypot(dx,dy)||1,scale=Math.min(1,limit/len);
+    const x=dx*scale,y=dy*scale;
+    knob.style.transform=`translate(${x}px,${y}px)`;
+    move.left=x<-12;move.right=x>12;move.forward=y<-12;move.back=y>12;
+    move.shift=false;
+  };
+  stick.addEventListener('pointerdown',e=>{if(!matchActive||matchEnded)return;e.preventDefault();touchMovePointer=e.pointerId;touchMoveOrigin={x:e.clientX,y:e.clientY};stick.setPointerCapture(e.pointerId);setTouchMove(0,0);});
+  stick.addEventListener('pointermove',e=>{if(e.pointerId!==touchMovePointer||!touchMoveOrigin)return;setTouchMove(e.clientX-touchMoveOrigin.x,e.clientY-touchMoveOrigin.y);});
+  const stopStick=e=>{if(e.pointerId!==touchMovePointer)return;touchMovePointer=null;touchMoveOrigin=null;setTouchMove(0,0);};
+  stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+  lookZone.addEventListener('pointerdown',e=>{if(!matchActive||matchEnded||buyMenuOpen)return;e.preventDefault();touchLookPointer=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;lookZone.setPointerCapture(e.pointerId);});
+  lookZone.addEventListener('pointermove',e=>{
+    if(e.pointerId!==touchLookPointer)return;
+    const dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;
+    const sensitivity=Math.max(.3,Math.min(1.5,Number(savedGameSettings.sensitivity)||.8));
+    camera.rotation.y-=dx*.0042*sensitivity;camera.rotation.x=clamp(camera.rotation.x-dy*.0038*sensitivity,-1.25,1.25);
+  });
+  const stopLook=e=>{if(e.pointerId===touchLookPointer)touchLookPointer=null;};
+  lookZone.addEventListener('pointerup',stopLook);lookZone.addEventListener('pointercancel',stopLook);
+  const action=(name,down)=>{
+    if(name==='fire'){touchFireHeld=down;if(down)shoot();}
+    if(!down)return;
+    if(name==='jump'&&grounded&&matchActive&&playerAlive&&roundFreezeSeconds<=0){playSound('jump',.55);velocityY=6.2;grounded=false;}
+    if(name==='reload')reload();
+    if(name==='crouch')move.crouch=!move.crouch;
+    if(name==='buy'){if(buyMenuOpen)closeBuyMenu();else openBuyMenu();}
+    if(name==='switch'){const ids=[...ownedWeapons].filter(id=>id!==weapon);setWeapon(ids[0]||2);}
+  };
+  touchControlsRoot.querySelectorAll('[data-touch]').forEach(button=>{
+    const name=button.dataset.touch;
+    if(name==='fire'){
+      button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);action(name,true);});
+      const stop=e=>{e.preventDefault();action(name,false);};
+      button.addEventListener('pointerup',stop);button.addEventListener('pointercancel',stop);button.addEventListener('lostpointercapture',()=>action(name,false));
+    }else button.addEventListener('pointerdown',e=>{e.preventDefault();action(name,true);});
+  });
+}
+function enterGameplay(){
+  if(touchControlsActive){menu.style.display='none';hud.style.display='block';if(touchControlsRoot)touchControlsRoot.classList.add('active');}
+  else controls.lock();
+}
+function leaveGameplayTouchUI(){if(touchControlsRoot)touchControlsRoot.classList.remove('active');}
+
 // The module may finish loading after the GO click; the first click in the
 // live game is then used to acquire pointer lock.
 renderer.domElement.addEventListener('click',()=>{
@@ -866,7 +933,7 @@ function clearShot(from,to){
   return true;
 }
 function shoot(){
-  if(!controls.isLocked||!matchActive||matchEnded||!playerAlive||roundFreezeSeconds>0)return;
+  if((!controls.isLocked&&!touchControlsActive)||!matchActive||matchEnded||!playerAlive||roundFreezeSeconds>0)return;
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
@@ -925,7 +992,7 @@ function startMatch(){
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
-  menu.style.display='none';hud.style.display='block';controls.lock();
+  menu.style.display='none';hud.style.display='block';enterGameplay();
 }
 window.rebornStartMatch=startMatch;
 function endRound(won){
@@ -934,7 +1001,7 @@ function endRound(won){
   const roundReward=won?3250:1400;money+=roundReward;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify((won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ')+' · +$'+roundReward);
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();controls.lock();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();enterGameplay();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -949,7 +1016,7 @@ function openExitConfirm(){
 function closeExitConfirm(){
   if(!exitConfirmOpen)return;
   exitConfirmOpen=false;const dialog=$('#exitConfirm');dialog.classList.remove('visible');dialog.setAttribute('aria-hidden','true');
-  if(matchActive&&!matchEnded&&playerAlive)controls.lock();
+  if(matchActive&&!matchEnded&&playerAlive)enterGameplay();
 }
 function confirmExitMatch(){
   exitConfirmOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
@@ -964,7 +1031,7 @@ $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
@@ -1155,7 +1222,7 @@ function animate(now){
     if(roundFreezeSeconds===0){notify('БОЙ НАЧАЛСЯ');}
   }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)$('#buyTimer').textContent=formatTime(buySeconds);}
   if(matchActive&&buySeconds<=0&&buyMenuOpen){closeBuyMenu();notify('ВРЕМЯ ПОКУПКИ ЗАКОНЧИЛОСЬ');}
-  if(controls.isLocked&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
+  if((controls.isLocked||touchControlsActive)&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
     const movingInput=forward!==0||side!==0;
     const targetMoveBlend=playerAlive&&movingInput?1:0;
@@ -1177,7 +1244,7 @@ function animate(now){
       if(grounded&&moving)playerWalkPhase+=dt*(move.shift?13:move.crouch?6:9);
       playerStrafeLean+=(side*.035-playerStrafeLean)*Math.min(1,dt*8);
     }
-    if(mouseFireHeld&&weapon===1&&playerAlive)shoot();
+    if((mouseFireHeld||touchFireHeld)&&playerAlive)shoot();
     if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
     updateBots(dt,now);matchSeconds-=dt;
     if(matchSeconds<=0)endRound(bots.filter(b=>b.alive&&b.team===playerTeam).length+(playerAlive?1:0)>bots.filter(b=>b.alive&&b.team===enemyTeam).length);
