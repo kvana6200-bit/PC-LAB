@@ -11,7 +11,7 @@
   <header class="cs-topbar">
     <div class="cs-logo"><img class="reborn-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"></div>
     <div class="cs-top-status"><span class="cs-status-dot"></span> ОФЛАЙН · ТРЕНИРОВКА</div>
-    <div class="cs-profile"><span class="cs-avatar">P</span><span>ИГРОК<small>ЛОКАЛЬНЫЙ ПРОФИЛЬ</small></span></div>
+    <button id="accountOpen" class="cs-profile account-profile-button" type="button" aria-label="Открыть аккаунт"><span class="cs-avatar" id="accountAvatar">P</span><span><b id="accountName">ГОСТЬ</b><small id="accountStatus">ВОЙТИ В АККАУНТ</small></span></button>
   </header>
   <div class="cs-menu-body menu-v3">
     <aside class="cs-sidebar">
@@ -289,4 +289,33 @@ async function beginMapLoading(){
 window.rebornBeginMapLoading=beginMapLoading;
 ;
 </script>
+
+<div id="accountModal" class="account-modal" aria-hidden="true">
+  <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="accountHeading">
+    <button id="accountClose" class="account-close" type="button" aria-label="Закрыть">×</button>
+    <div class="account-kicker">FABLE STRIKE 2 · PLAYER ID</div>
+    <h2 id="accountHeading">АККАУНТ ИГРОКА</h2>
+    <p class="account-subtitle">Войди, чтобы сохранять профиль и статистику между устройствами.</p>
+    <div id="accountDisconnected" class="account-notice">СЕРВЕР АККАУНТОВ ЕЩЁ НЕ ПОДКЛЮЧЁН. СНАЧАЛА НУЖНО РАЗВЕРНУТЬ WORKER И БАЗУ D1.</div>
+    <div id="accountFormView">
+      <div class="account-tabs"><button id="accountLoginTab" class="active" type="button">ВХОД</button><button id="accountRegisterTab" type="button">РЕГИСТРАЦИЯ</button></div>
+      <form id="accountForm" autocomplete="on">
+        <label for="accountUsername">ИГРОВОЙ НИКНЕЙМ</label>
+        <input id="accountUsername" name="username" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" placeholder="Например, RAVEN_01" autocomplete="username" required>
+        <label for="accountPassword">ПАРОЛЬ</label>
+        <input id="accountPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="Минимум 8 символов" autocomplete="current-password" required>
+        <p id="accountFormHint" class="account-hint">Ник: 3–16 символов, латинские буквы, цифры и _.</p>
+        <button id="accountSubmit" class="account-submit" type="submit">ВОЙТИ</button>
+        <div id="accountMessage" class="account-message" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <div id="accountProfileView" hidden>
+      <div class="account-profile-card"><div class="account-avatar-large" id="accountAvatarLarge">P</div><div><b id="accountProfileName">PLAYER</b><small>АККАУНТ FABLE STRIKE 2</small></div></div>
+      <div class="account-stats"><div><b id="accountWins">0</b><span>ПОБЕДЫ</span></div><div><b id="accountKills">0</b><span>УБИЙСТВА</span></div><div><b id="accountLosses">0</b><span>ПОРАЖЕНИЯ</span></div></div>
+      <button id="accountLogout" class="account-logout" type="button">ВЫЙТИ ИЗ АККАУНТА</button>
+    </div>
+    <div class="account-footnote">Не используй пароль от других важных аккаунтов.</div>
+  </section>
+</div>
+<script type="module" src="./src/account.js?v=202612102015"></script>
 </body></html>
