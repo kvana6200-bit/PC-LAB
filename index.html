@@ -16,6 +16,7 @@
   <div class="cs-menu-body menu-v3">
     <aside class="cs-sidebar">
       <div class="cs-section-label">REBORN</div>
+      <button id="onlineOpen" type="button" class="cs-nav-item cs-nav-button"><span>◎</span><span>СЕТЕВАЯ ИГРА</span></button>
       <button id="start" type="button" class="cs-play-button" aria-label="Играть"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ</span></button>
       <button class="cs-nav-item" type="button"><span>▦</span><span>ИНВЕНТАРЬ</span></button>
       <button class="cs-nav-item" type="button"><span>◈</span><span>НАГРАДЫ</span></button>
@@ -318,4 +319,21 @@ window.rebornBeginMapLoading=beginMapLoading;
   </section>
 </div>
 <script type="module" src="./src/account.js?v=202612102015"></script>
+
+<div id="onlineModal" class="online-modal" aria-hidden="true">
+  <section class="online-panel" role="dialog" aria-modal="true" aria-labelledby="onlineHeading">
+    <button id="onlineClose" class="account-close" type="button" aria-label="Закрыть">×</button>
+    <div class="account-kicker">FABLE STRIKE 2 · ONLINE</div>
+    <h2 id="onlineHeading">СЕТЕВАЯ ИГРА</h2>
+    <p class="account-subtitle">Создай комнату или подключись к другу по коду.</p>
+    <div class="online-mode-row"><button type="button" data-online-mode="1v1" class="active">1 НА 1</button><button type="button" data-online-mode="4v4">4 НА 4</button></div>
+    <label for="onlineMap">КАРТА</label><select id="onlineMap"><option value="factory">IRONWORKS</option><option value="urban">URBAN MAZE</option><option value="sandstone">SANDSTONE YARD</option></select>
+    <div class="online-actions"><button id="onlineCreate" class="account-submit" type="button">СОЗДАТЬ КОМНАТУ</button></div>
+    <div class="online-join"><input id="onlineCode" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off"><button id="onlineJoin" type="button">ВОЙТИ</button></div>
+    <div id="onlineRoom" class="online-room" hidden><b>КОМНАТА <span id="onlineRoomCode"></span></b><p id="onlineRoomInfo"></p><div id="onlinePlayers"></div><small id="onlineConnection">ПОДКЛЮЧЕНИЕ…</small></div>
+    <div id="onlineMessage" class="account-message" role="status" aria-live="polite"></div>
+  </section>
+</div>
+<script type="module" src="./src/online.js?v=202612102240"></script>
+
 </body></html>
