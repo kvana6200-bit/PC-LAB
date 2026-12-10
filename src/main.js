@@ -107,11 +107,11 @@ function getRemotePlayer(id){
   let remote=remotePlayers.get(id);if(remote)return remote;
   const root=new THREE.Group();
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.92,8),remoteBodyMat);
-  body.position.y=.88;root.add(body);
+  body.position.y=.88;body.userData.playerId=id;root.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),remoteHeadMat);
-  head.position.y=1.52;root.add(head);
+  head.position.y=1.52;head.userData.playerId=id;root.add(head);
   const legs=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.28),new THREE.MeshStandardMaterial({color:0x303a43}));
-  legs.position.y=.22;root.add(legs);
+  legs.position.y=.22;legs.userData.playerId=id;root.add(legs);
   const flash=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc15a}));
   flash.position.set(0,1.15,-.62);flash.visible=false;root.add(flash);
   scene.add(root);remote={root,flash,target:new THREE.Vector3(),yaw:0,flashUntil:0};remotePlayers.set(id,remote);return remote;
@@ -122,6 +122,8 @@ window.addEventListener('fable-online-message',event=>{
     const remote=getRemotePlayer(data.playerId);
     remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
     remote.yaw=Number(data.yaw)||0;
+  }else if(data.type==='action'&&data.action==='hit'&&data.targetId===window.fableOnlinePlayerId){
+    damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)));
   }else if(data.type==='action'&&data.playerId&&data.action==='fire'){
     const remote=getRemotePlayer(data.playerId);remote.flashUntil=performance.now()+110;remote.flash.visible=true;
   }else if(data.type==='presence'&&data.online===false&&data.playerId){
@@ -1054,12 +1056,21 @@ function shoot(){
   raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
   raycaster.far=140;
   const parts=[];for(const b of bots)if(b.alive)b.root.traverse(o=>{if(o.isMesh)parts.push(o);});
-  const hits=raycaster.intersectObjects([...parts,...solids.map(s=>s.mesh)],false);
+  const remoteParts=[];for(const remote of remotePlayers.values())remote.root.traverse(o=>{if(o.isMesh)remoteParts.push(o);});
+  const hits=raycaster.intersectObjects([...parts,...remoteParts,...solids.map(s=>s.mesh)],false);
   const tracerStart=raycaster.ray.origin.clone();
   const tracerEnd=hits.length?hits[0].point.clone():tracerStart.clone().add(raycaster.ray.direction.clone().multiplyScalar(140));
   spawnTracer(tracerStart,tracerEnd,0xffd36a);
   if(hits.length){
-    const hit=hits[0];const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
+    const hit=hits[0];
+    const remoteTarget=hit.object.userData.playerId;
+    if(remoteTarget&&remoteTarget!==window.fableOnlinePlayerId){
+      const zone=hit.object===remotePlayers.get(remoteTarget)?.root.children[1]?'head':'body';
+      const damage=weapon===8?100:Math.max(1,Math.round(GAME_DAMAGE*(zone==='head'?2:1)));
+      window.fableOnlineSend?.({type:'action',action:'hit',targetId:remoteTarget,damage,weapon});
+      notify('ПОПАДАНИЕ ПО ИГРОКУ');
+    }
+    const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
     if(bot){
       if(bot.team===playerTeam){}
       else {
