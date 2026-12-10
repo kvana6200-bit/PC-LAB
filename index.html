@@ -5,6 +5,9 @@
 <meta name="theme-color" content="#101820"><title>COUNTER STRIKE: REBORN — Mirage Duel</title>
 <link rel="stylesheet" href="./style.css?v=202612101910">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+.online-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.online-room-actions button{min-height:48px;padding:12px 14px;border:1px solid #425565;border-radius:8px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:1px;cursor:pointer;transition:.18s}.online-start{background:linear-gradient(135deg,#d9a64c,#f0c979);color:#18232b;border-color:#f0c979!important;box-shadow:0 5px 18px #d9a64c30}.online-start:hover{filter:brightness(1.1);transform:translateY(-1px)}.online-leave{background:linear-gradient(135deg,#263744,#17232d);color:#d9e3e9;border-color:#526979!important}.online-leave:hover{background:#344a59;border-color:#d9a64c!important}.online-room-actions button[hidden]{display:none}@media(max-width:480px){.online-room-actions{grid-template-columns:1fr}.online-room-actions button{min-height:46px}}
+</style>
 </head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
@@ -330,10 +333,10 @@ window.rebornBeginMapLoading=beginMapLoading;
     <label for="onlineMap">КАРТА</label><select id="onlineMap"><option value="factory">IRONWORKS</option><option value="urban">URBAN MAZE</option><option value="sandstone">SANDSTONE YARD</option></select>
     <div class="online-actions"><button id="onlineCreate" class="account-submit" type="button">СОЗДАТЬ КОМНАТУ</button></div>
     <div class="online-join"><input id="onlineCode" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off"><button id="onlineJoin" type="button">ВОЙТИ</button></div>
-    <div id="onlineRoom" class="online-room" hidden><b>КОМНАТА <span id="onlineRoomCode"></span></b><p id="onlineRoomInfo"></p><div id="onlinePlayers"></div><small id="onlineConnection">ПОДКЛЮЧЕНИЕ…</small><button id="onlineLeave" type="button" class="online-leave">ВЫЙТИ ИЗ КОМНАТЫ</button></div>
+    <div id="onlineRoom" class="online-room" hidden><b>КОМНАТА <span id="onlineRoomCode"></span></b><p id="onlineRoomInfo"></p><div id="onlinePlayers"></div><small id="onlineConnection">ПОДКЛЮЧЕНИЕ…</small><div class="online-room-actions"><button id="onlineStart" type="button" class="online-start" hidden>НАЧАТЬ МАТЧ <span>→</span></button><button id="onlineLeave" type="button" class="online-leave">ВЫЙТИ ИЗ КОМНАТЫ</button></div></div>
     <div id="onlineMessage" class="account-message" role="status" aria-live="polite"></div>
   </section>
 </div>
-<script type="module" src="./src/online.js?v=202612102340"></script>
+<script type="module" src="./src/online.js?v=202612102345"></script>
 
 </body></html>
