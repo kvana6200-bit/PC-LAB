@@ -294,12 +294,14 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612101915');
+    await import('./src/main.js?v=202612101947');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
-    menu.style.display='grid';
-    play.disabled=false;play.textContent='НАЧАТЬ МАТЧ';loadingGame=false;
+    loadingGame=false;
+    // Start the actual match immediately after the engine is ready.
+    window.rebornStartMatch();
+    play.disabled=false;play.textContent='ИГРАТЬ';
   }catch(error){
     console.error('Game loading failed:',error);
     loadingTitle.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ';
