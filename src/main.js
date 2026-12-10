@@ -271,14 +271,17 @@ const weaponDefs = {
   5: { name:'DESERT EAGLE', mag:7, reserve:35, delay:360, damage:62, reload:1750, spread:.006 },
   6: { name:'UMP-45', mag:25, reserve:100, delay:125, damage:29, reload:1550, spread:.0045 },
   7: { name:'M4A1-S', mag:25, reserve:75, delay:100, damage:31, reload:1550, spread:.003 },
-  8: { name:'AWP', mag:5, reserve:30, delay:1050, damage:90, reload:2200, spread:.001 }
+  8: { name:'AWP', mag:5, reserve:30, delay:1050, damage:90, reload:2200, spread:.001 },
+  9: { name:'MP7', mag:30, reserve:120, delay:92, damage:27, reload:1450, spread:.004 },
+  10:{ name:'P90', mag:50, reserve:100, delay:78, damage:24, reload:1750, spread:.0045 }
 };
 let weapon = 1, ammo = 30, reserve = 90, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
 const ammoPools={
   1:{ammo:30,reserve:90},2:{ammo:12,reserve:36},
   4:{ammo:20,reserve:120},5:{ammo:7,reserve:35},
-  6:{ammo:25,reserve:100},7:{ammo:25,reserve:75},8:{ammo:5,reserve:30}
+  6:{ammo:25,reserve:100},7:{ammo:25,reserve:75},8:{ammo:5,reserve:30},
+  9:{ammo:30,reserve:120},10:{ammo:50,reserve:100}
 };
 function resetRoundAmmo(){
   for(const id of Object.keys(weaponDefs)){
@@ -428,6 +431,11 @@ function makeCompactWeapon(id,bodyColor,accentColor,kind='pistol'){
       propBox(g,.34,.015,-.56,.12,.12,.38,rubber);
       propBox(g,.34,-.09,-.57,.23,.06,.22,accent);
     }
+    if(kind==='bullpup'){
+      propBox(g,.34,-.045,-.47,.22,.11,.62,accent);
+      propBox(g,.34,-.49,-.80,.19,.32,.22,rubber,.1);
+      propBox(g,.34,-.30,-.10,.28,.20,.28,body);
+    }
   }
   g.visible=false;gun.add(g);extraWeaponModels[id]=g;return g;
 }
@@ -436,6 +444,8 @@ makeCompactWeapon(5,0x262b30,0x9b8060,'pistol');
 makeCompactWeapon(6,0x303a36,0x68735f,'smg');
 makeCompactWeapon(7,0x252e34,0x637b72,'rifle');
 makeCompactWeapon(8,0x343b40,0x8c9699,'sniper');
+makeCompactWeapon(9,0x303940,0x718078,'smg');
+makeCompactWeapon(10,0x29343b,0x87908a,'bullpup');
 // Blocky white Roblox-style arms, physically attached to the AK grip and handguard.
 const arms=new THREE.Group();
 const armWhite=material(0xf0f2f5,.98);
@@ -604,7 +614,7 @@ function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor
 const buyItems={
  gear:[{name:'Бронежилет',price:650,icon:'▰',action:'armor'},{name:'Бронежилет + шлем',price:1000,icon:'⬟',action:'helmet'},{name:'Аптечка',price:500,icon:'+',action:'medkit'}],
  pistols:[{name:'USP-S',price:200,icon:'◀',action:'usp'},{name:'Glock-18',price:200,icon:'◀',action:'weapon_4'},{name:'Desert Eagle',price:700,icon:'◀',action:'weapon_5'},{name:'Боезапас',price:150,icon:'▤',action:'ammo'}],
- smg:[{name:'UMP-45',price:1200,icon:'▰',action:'weapon_6'},{name:'MP7',price:1500,icon:'▰',disabled:true},{name:'P90',price:2350,icon:'▰',disabled:true}],
+ smg:[{name:'UMP-45',price:1200,icon:'▰',action:'weapon_6'},{name:'MP7',price:1500,icon:'▰',action:'weapon_9'},{name:'P90',price:2350,icon:'▰',action:'weapon_10'}],
  rifles:[{name:'AK-47',price:2700,icon:'━',action:'ak'},{name:'M4A1-S',price:2900,icon:'━',action:'weapon_7'},{name:'AWP',price:4750,icon:'━',action:'weapon_8'}],
  grenades:[{name:'Светошумовая граната',price:200,icon:'●',disabled:true},{name:'Дымовая граната',price:300,icon:'●',disabled:true},{name:'Осколочная граната',price:300,icon:'●',disabled:true}]
 };
@@ -644,7 +654,8 @@ function updateBuyPreview(item){
   const stats={
     'AK-47':['34','30 / 90','ДАЛЬНЯЯ'],'USP-S':['42','12 / 36','СРЕДНЯЯ'],
     'Glock-18':['25','20 / 120','СРЕДНЯЯ'],'Desert Eagle':['62','7 / 35','ДАЛЬНЯЯ'],
-    'UMP-45':['29','25 / 100','СРЕДНЯЯ'],'M4A1-S':['31','25 / 75','ДАЛЬНЯЯ'],
+    'UMP-45':['29','25 / 100','СРЕДНЯЯ'],'MP7':['27','30 / 120','СРЕДНЯЯ'],
+    'P90':['24','50 / 100','СРЕДНЯЯ'],'M4A1-S':['31','25 / 75','ДАЛЬНЯЯ'],
     'AWP':['90','5 / 30','ДАЛЬНЯЯ'],'Боезапас':['—','ПОПОЛНЕНИЕ','—'],'Аптечка':['+50','—','—']
   };
   const stat=stats[item?.name]||['—','—','—'];
@@ -696,7 +707,7 @@ function reload(){
   const def=weaponDefs[weapon];
   if(weapon===3||reloading||ammo>=def.mag||reserve<=0||!matchActive)return;
   reloading=true;const token=++reloadToken;notify('ПЕРЕЗАРЯДКА');
-  playSound(weapon===1||weapon===7||weapon===8?'reload_ak':'reload_usp',.75);
+  playSound(weapon===1||weapon===7||weapon===8||weapon===9||weapon===10||weapon===6?'reload_ak':'reload_usp',.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
     const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;if(ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}reloading=false;hudUpdate();
@@ -802,7 +813,7 @@ function shoot(){
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
   if(weapon!==3){
-    const rifle=[1,6,7].includes(weapon),sniper=weapon===8,heavy=weapon===5;
+    const rifle=[1,6,7,9,10].includes(weapon),sniper=weapon===8,heavy=weapon===5;
     recoilKick=Math.min(recoilKick+(sniper?.11:rifle?.075:heavy?.085:.035),.30);
     recoilSide+=(Math.random()-.5)*(rifle?.035:heavy?.028:.014);
     recoilRoll+=(Math.random()-.5)*.018;
@@ -817,7 +828,7 @@ function shoot(){
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
-  playSound([1,6,7,8].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
+  playSound([1,6,7,8,9,10].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
   ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
   const spread=def.spread+shotBloom;
   // Randomized shot dispersion grows during sustained fire and settles after a pause.
@@ -908,6 +919,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Digit2')setWeapon(2);if(e.code==='Digit3')setWeapon(3);
   if(e.code==='Digit4')setWeapon(4);if(e.code==='Digit5')setWeapon(5);
   if(e.code==='Digit6')setWeapon(6);if(e.code==='Digit7')setWeapon(7);if(e.code==='Digit8')setWeapon(8);
+  if(e.code==='Digit9')setWeapon(9);if(e.code==='Digit0')setWeapon(10);
 });
 addEventListener('keyup',e=>{
   if(e.code==='KeyW')move.forward=false;if(e.code==='KeyS')move.back=false;
