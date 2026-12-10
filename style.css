@@ -499,3 +499,10 @@ html,body{
 #menu .legacy-map-controls{display:none!important}
 #menu .cs-footer{background:#142633;color:#9babb4;border-top:1px solid #ffffff1c}
 @media(max-width:850px){#menu .cs-menu-body.menu-v2{grid-template-columns:56px minmax(0,1fr)}#menu .menu-home-v2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 36px;overflow:auto}#menu .menu-home-v2 .home-operator-stage{display:none}#menu .menu-home-v2 .home-left-column{grid-column:1;grid-row:1}#menu .menu-v2 .cs-sidebar{gap:12px;padding:12px 4px}#menu .menu-v2 .cs-play-button,#menu .menu-v2 .cs-nav-item{font-size:7px}#menu .menu-home-v2 .cs-news-strip{grid-row:2;grid-column:1;font-size:7px}}
+
+.map-select-sidebar-bottom .cs-mode-picker{display:flex;gap:6px;margin:8px 0 12px}
+.map-select-sidebar-bottom .cs-mode-picker button{flex:1;min-width:0;padding:8px 4px;background:#14232d;border:1px solid #71818a;color:#d9e2e6;font-size:9px;cursor:pointer}
+.map-select-sidebar-bottom .cs-mode-picker button.selected{border-color:#e4b66d;color:#f0c77e;background:#27333a}
+.map-select-sidebar-bottom p{margin:8px 0 2px;color:#8b9ba4;font-size:9px;letter-spacing:1px}
+.map-select-sidebar-bottom>strong{display:block;color:#d8b576;font-size:9px;margin-top:8px;letter-spacing:1px}
+@media(max-width:720px){.map-select-sidebar-bottom{display:none}}
