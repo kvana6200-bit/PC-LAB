@@ -687,13 +687,25 @@ function renderBuyMenu(){
   const current=items.includes(selectedBuyItem)?selectedBuyItem:(items.find(item=>!item.disabled&&item.action)||items[0]);
   updateBuyPreview(current||null);
 }
+function saveActiveWeaponAmmo(){
+  if(weapon===3)return;
+  if(!ammoPools[weapon])ammoPools[weapon]={ammo:ammo,reserve:reserve};
+  ammoPools[weapon].ammo=ammo;
+  ammoPools[weapon].reserve=reserve;
+}
 function setWeapon(n){
   if(!weaponDefs[n])return;
   if(n!==3&&!ownedWeapons.has(n)){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
-  if(weapon!==3&&ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}
+  saveActiveWeaponAmmo();
   weapon=n;reloading=false;reloadToken++;
-  if(n!==3){ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;}
+  if(n!==3){
+    if(!ammoPools[n]){
+      const def=weaponDefs[n];
+      ammoPools[n]={ammo:def.mag,reserve:def.reserve};
+    }
+    ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;
+  }
   gun.visible=playerAlive&&n!==3;arms.visible=playerAlive;knife.visible=playerAlive&&n===3;
   akModel.visible=n===1;uspModel.visible=n===2;
   for(const [id,model] of Object.entries(extraWeaponModels))model.visible=n===Number(id);
@@ -706,7 +718,7 @@ function reload(){
   playSound(weapon===1||weapon===7||weapon===8||weapon===9||weapon===10||weapon===6?'reload_ak':'reload_usp',.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
-    const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;if(ammoPools[weapon]){ammoPools[weapon].ammo=ammo;ammoPools[weapon].reserve=reserve;}reloading=false;hudUpdate();
+    const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;saveActiveWeaponAmmo();reloading=false;hudUpdate();
   },def.reload);
 }
 function collides(x,z,r=.38){
@@ -825,7 +837,7 @@ function shoot(){
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
   playSound([1,6,7,8,9,10].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
-  ammo--;if(ammoPools[weapon])ammoPools[weapon].ammo=ammo;hudUpdate();
+  ammo--;saveActiveWeaponAmmo();hudUpdate();
   const spread=def.spread+shotBloom;
   // Randomized shot dispersion grows during sustained fire and settles after a pause.
   raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
