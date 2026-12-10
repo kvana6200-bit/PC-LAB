@@ -2,6 +2,7 @@ const json = (data, status=200, headers={}) => new Response(JSON.stringify(data)
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const ITERATIONS = 100000;
+const BUILD_VERSION = "2026-12-10-pbkdf2-100k-check";
 
 function corsHeaders(request, env){
   const origin=request.headers.get("Origin")||"";
@@ -44,7 +45,7 @@ export default {
     const cors=corsHeaders(request,env);
     if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{...cors,"Access-Control-Max-Age":"86400"}});
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,"")||"/";
-    if(request.method==="GET"&&path==="/api/health") return json({ok:true,service:"FABLE STRIKE 2 accounts"},200,cors);
+    if(request.method==="GET"&&path==="/api/health") return json({ok:true,service:"FABLE STRIKE 2 accounts",build:BUILD_VERSION,pbkdf2Iterations:ITERATIONS},200,cors);
     if(!cors["Access-Control-Allow-Origin"]&&request.headers.has("Origin")) return json({error:"Origin not allowed"},403);
     try{
       if(request.method==="POST"&&path==="/api/register"){
