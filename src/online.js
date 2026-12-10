@@ -1,0 +1,30 @@
+import { ACCOUNT_API } from "./account-config.js";
+const $=id=>document.getElementById(id);
+const modal=$("onlineModal"),message=$("onlineMessage"),roomBox=$("onlineRoom");
+let mode="1v1",socket=null,room=null;
+function token(){return localStorage.getItem("fableStrikeSession")||"";}
+function say(text,error=false){message.textContent=text;message.classList.toggle("error",error);}
+function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");say(token()?"":"Сначала войди в аккаунт.",!token());}
+function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
+$("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListener("click",close);
+modal.addEventListener("click",e=>{if(e.target===modal)close();});
+document.querySelectorAll("[data-online-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.onlineMode;document.querySelectorAll("[data-online-mode]").forEach(x=>x.classList.toggle("active",x===b));}));
+async function request(path,data){
+ const response=await fetch(ACCOUNT_API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:JSON.stringify(data)});
+ const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");return result;
+}
+async function connect(result){
+ room=result.room;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
+ renderPlayers(room.players);$("onlineConnection").textContent="ПОДКЛЮЧЕНИЕ К СЕРВЕРУ…";
+ const wsUrl=ACCOUNT_API.replace(/^http/,"ws")+result.wsPath;
+ socket=new WebSocket(wsUrl+"?auth=account");
+ socket.addEventListener("open",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ УСТАНОВЛЕНО";say("Ты подключён к комнате "+room.code);});
+ socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}});
+ socket.addEventListener("close",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ ЗАКРЫТО";});
+ socket.addEventListener("error",()=>{$("onlineConnection").textContent="ОШИБКА СОЕДИНЕНИЯ";});
+}
+function renderPlayers(players){$("onlinePlayers").innerHTML=players.map(p=>'<div class="online-player">'+escapeHtml(p.username)+' <span>· '+p.team+'</span></div>').join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("onlineCreate").addEventListener("click",async()=>{try{if(!token())throw new Error("Сначала войди в аккаунт.");say("Создаём комнату…");const result=await request("/api/rooms/create",{mode,map:$("onlineMap").value});await connect(result);}catch(e){say(e.message,true);}});
+$("onlineJoin").addEventListener("click",async()=>{try{if(!token())throw new Error("Сначала войди в аккаунт.");say("Подключаемся…");const result=await request("/api/rooms/join",{code:$("onlineCode").value});await connect(result);}catch(e){say(e.message,true);}});
+window.addEventListener("beforeunload",()=>{if(socket)socket.close();});
