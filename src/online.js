@@ -17,7 +17,7 @@ async function connect(result){
  room=result.room;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
  renderPlayers(room.players);$("onlineConnection").textContent="ПОДКЛЮЧЕНИЕ К СЕРВЕРУ…";
  const wsUrl=ACCOUNT_API.replace(/^http/,"ws")+result.wsPath;
- socket=new WebSocket(wsUrl+"?auth=account");
+ socket=new WebSocket(wsUrl+"?ticket="+encodeURIComponent(result.wsTicket)+"&player="+encodeURIComponent(result.playerId));
  socket.addEventListener("open",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ УСТАНОВЛЕНО";say("Ты подключён к комнате "+room.code);});
  socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}});
  socket.addEventListener("close",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ ЗАКРЫТО";});
