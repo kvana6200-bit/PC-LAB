@@ -360,10 +360,21 @@ function setAwpScope(enabled){
 document.addEventListener('contextmenu',e=>{if(weapon===8)e.preventDefault();});
 
 const ammoPools={2:{ammo:12,reserve:36}};
-let ownedWeapons=new Set([2]);
+const OWNED_WEAPONS_KEY='fableStrikeMatchWeapons';
+function readOwnedWeapons(){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(OWNED_WEAPONS_KEY)||'[2]');
+    return new Set([2,...(Array.isArray(saved)?saved:[]).map(Number).filter(id=>id!==3&&weaponDefs[id])]);
+  }catch{return new Set([2]);}
+}
+let ownedWeapons=readOwnedWeapons();
+function persistOwnedWeapons(){
+  try{sessionStorage.setItem(OWNED_WEAPONS_KEY,JSON.stringify([...ownedWeapons]));}catch{}
+}
 function resetRoundAmmo(newMatch=false){
-  // Купленные пушки сохраняются между раундами; в новом матче инвентарь начинается заново.
-  if(newMatch)ownedWeapons=new Set([2]);
+  // Инвентарь хранится всю текущую игровую сессию и переживает смену оружия/раунда.
+  if(newMatch){ownedWeapons=new Set([2]);persistOwnedWeapons();}
+  else{ownedWeapons=readOwnedWeapons();}
   if(!ownedWeapons.has(2))ownedWeapons.add(2);
   for(const id of Object.keys(ammoPools))delete ammoPools[id];
   for(const id of ownedWeapons){
@@ -868,7 +879,8 @@ function syncWeaponModels(){
 function setWeapon(n){
   n=Number(n);
   if(!weaponDefs[n])return;
-  if(n!==3&&!ownedWeapons.has(n)){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
+  if(n!==3&&!ownedWeapons.has(n)&&!ammoPools[n]){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
+  if(n!==3&&!ownedWeapons.has(n)){ownedWeapons.add(n);persistOwnedWeapons();}
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
   saveActiveWeaponAmmo();
   weapon=n;reloading=false;reloadToken++;if(n!==8)setAwpScope(false);
@@ -1341,15 +1353,15 @@ function purchaseItem(item){
   if(item.action==='armor'){armor=100;hasHelmet=false;}
   else if(item.action==='helmet'){armor=100;hasHelmet=true;}
   else if(item.action==='ak'){
-    ownedWeapons.add(1);ammoPools[1]={ammo:30,reserve:90};setWeapon(1);
+    ownedWeapons.add(1);persistOwnedWeapons();ammoPools[1]={ammo:30,reserve:90};setWeapon(1);
   }
   else if(item.action==='usp'){
-    ownedWeapons.add(2);ammoPools[2]={ammo:12,reserve:36};setWeapon(2);
+    ownedWeapons.add(2);persistOwnedWeapons();ammoPools[2]={ammo:12,reserve:36};setWeapon(2);
   }
   else if(item.action.startsWith('weapon_')){
     const id=Number(item.action.slice(7)),def=weaponDefs[id];
     if(!def){ $('#buyMessage').textContent='Оружие пока недоступно';return; }
-    ownedWeapons.add(id);ammoPools[id]={ammo:def.mag,reserve:def.reserve};setWeapon(id);
+    ownedWeapons.add(id);persistOwnedWeapons();ammoPools[id]={ammo:def.mag,reserve:def.reserve};setWeapon(id);
   }
   else if(item.action==='ammo'){
     const pool=ammoPools[weapon],def=weaponDefs[weapon];
