@@ -193,6 +193,40 @@
   </div>
 </div>
 <script type="module">
+/* Early, capture-phase menu controls: these must work even if later UI setup throws. */
+document.addEventListener('click',event=>{
+  const playButton=event.target.closest('#start');
+  if(playButton){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(window.rebornGameLoaded){
+      if(typeof window.rebornStartMatch==='function')window.rebornStartMatch();
+      else {playButton.disabled=false;playButton.textContent='ОШИБКА ЗАПУСКА';}
+      return;
+    }
+    const menu=document.getElementById('menu');
+    const picker=document.getElementById('mapSelectionScreen');
+    if(menu&&picker){
+      menu.style.display='none';
+      picker.classList.add('visible');
+      picker.setAttribute('aria-hidden','false');
+    }
+    return;
+  }
+  const goButton=event.target.closest('#mapSelectGo');
+  if(goButton){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const picker=document.getElementById('mapSelectionScreen');
+    if(picker){picker.classList.remove('visible');picker.setAttribute('aria-hidden','true');}
+    if(typeof window.rebornBeginMapLoading==='function')window.rebornBeginMapLoading();
+    else {
+      const menu=document.getElementById('menu');
+      if(menu)menu.style.display='grid';
+      goButton.textContent='ОШИБКА ЗАГРУЗКИ — ОБНОВИ СТРАНИЦУ';
+    }
+  }
+},true);
 const settingsModal=document.querySelector('#settingsModal');
 const settingDefaults={sensitivity:0.8,fov:76,graphics:1,masterVolume:100,musicVolume:35,effectsVolume:100,crosshairSize:14};
 const readSettings=()=>{try{return {...settingDefaults,...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {...settingDefaults}}};
@@ -280,8 +314,8 @@ function renderMapTiles(){
 }
 document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
 document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
-document.querySelector('#mapSelectGo').addEventListener('click',()=>{closeMapSelection();beginMapLoading();});
-play.addEventListener('click',openMapSelection);
+
+
 async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
@@ -304,6 +338,7 @@ async function beginMapLoading(){
     document.querySelector('.loading-card').append(retry);
   }
 }
+window.rebornBeginMapLoading=beginMapLoading;
 ;
 </script>
 </body></html>
