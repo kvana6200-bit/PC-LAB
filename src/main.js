@@ -764,8 +764,10 @@ function startMatch(){
   setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo();setWeapon(playerTeam==='blue'?2:1);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
-  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');controls.lock();
+  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
+  menu.style.display='none';hud.style.display='block';controls.lock();
 }
+window.rebornStartMatch=startMatch;
 function endRound(won){
   if(!matchActive||matchEnded)return;matchActive=false;
   if(won){if(playerTeam==='blue')roundsBlue++;else roundsRed++;}else{if(playerTeam==='blue')roundsRed++;else roundsBlue++;}
@@ -800,40 +802,6 @@ function confirmExitMatch(){
 $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
-const mapScreen=$('#mapSelectionScreen');
-const mapOptions=[...document.querySelectorAll('[data-select-map]')];
-let chosenMap=localStorage.getItem('rebornMap')||'sandstone';
-let chosenMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
-let chosenTeam=localStorage.getItem('rebornTeam')==='red'?'red':'blue';
-function refreshMapPicker(){
-  mapOptions.forEach(card=>card.classList.toggle('selected',card.dataset.selectMap===chosenMap));
-  $('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD'}[chosenMap]||'SANDSTONE YARD');
-  $('#mode1v1').classList.toggle('selected',chosenMode==='1v1');
-  $('#mode4v4').classList.toggle('selected',chosenMode==='4v4');
-  $('#teamCT').classList.toggle('selected',chosenTeam==='blue');
-  $('#teamT').classList.toggle('selected',chosenTeam==='red');
-}
-$('#start').addEventListener('click',()=>{
-  refreshMapPicker();mapScreen.classList.add('visible');mapScreen.setAttribute('aria-hidden','false');
-});
-$('#mapSelectBack').addEventListener('click',()=>{
-  mapScreen.classList.remove('visible');mapScreen.setAttribute('aria-hidden','true');menu.style.display='grid';
-});
-mapOptions.forEach(card=>card.addEventListener('click',()=>{
-  chosenMap=card.dataset.selectMap;refreshMapPicker();
-}));
-$('#mode1v1').addEventListener('click',()=>{chosenMode='1v1';refreshMapPicker();});
-$('#mode4v4').addEventListener('click',()=>{chosenMode='4v4';refreshMapPicker();});
-$('#teamCT').addEventListener('click',()=>{chosenTeam='blue';refreshMapPicker();});
-$('#teamT').addEventListener('click',()=>{chosenTeam='red';refreshMapPicker();});
-$('#mapSelectGo').addEventListener('click',()=>{
-  localStorage.setItem('rebornMap',chosenMap);
-  localStorage.setItem('rebornMode',chosenMode);
-  localStorage.setItem('rebornTeam',chosenTeam);
-  sessionStorage.setItem('rebornStartAfterMapPick','1');
-  location.reload();
-});
-refreshMapPicker();
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
 controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded){menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
@@ -1093,10 +1061,7 @@ function animate(now){
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));});
 hudUpdate();requestAnimationFrame(animate);
-if(sessionStorage.getItem('rebornStartAfterMapPick')==='1'){
-  sessionStorage.removeItem('rebornStartAfterMapPick');
-  setTimeout(()=>{mapScreen.classList.remove('visible');mapScreen.setAttribute('aria-hidden','true');startMatch();},180);
-}
+
 
 function purchaseItem(item){
   if(!buyMenuOpen||!matchActive||item.disabled||buySeconds<=0){
