@@ -333,16 +333,16 @@ if(selectedMap==='sandstone'){
 
 const GAME_DAMAGE = 20; // Единый базовый урон для всех игровых пушек и сторон.
 const weaponDefs = {
-  1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:34, reload:1650, spread:.0035 },
-  2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:42, reload:1250, spread:.002 },
-  3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:100, reload:0, spread:0 },
-  4: { name:'GLOCK-18', mag:20, reserve:120, delay:145, damage:25, reload:1350, spread:.004 },
-  5: { name:'DESERT EAGLE', mag:7, reserve:35, delay:360, damage:62, reload:1750, spread:.006 },
-  6: { name:'UMP-45', mag:25, reserve:100, delay:125, damage:29, reload:1550, spread:.0045 },
-  7: { name:'M4A1-S', mag:25, reserve:75, delay:100, damage:31, reload:1550, spread:.003 },
-  8: { name:'AWP', mag:5, reserve:30, delay:1050, damage:90, reload:2200, spread:.001 },
-  9: { name:'MP7', mag:30, reserve:120, delay:92, damage:27, reload:1450, spread:.004 },
-  10:{ name:'P90', mag:50, reserve:100, delay:78, damage:24, reload:1750, spread:.0045 }
+  1: { name:'AK-47', mag:30, reserve:90, delay:105, damage:GAME_DAMAGE, reload:1650, spread:.0035 },
+  2: { name:'USP-S', mag:12, reserve:36, delay:230, damage:GAME_DAMAGE, reload:1250, spread:.002 },
+  3: { name:'KNIFE', mag:0, reserve:0, delay:430, damage:GAME_DAMAGE, reload:0, spread:0 },
+  4: { name:'GLOCK-18', mag:20, reserve:120, delay:145, damage:GAME_DAMAGE, reload:1350, spread:.004 },
+  5: { name:'DESERT EAGLE', mag:7, reserve:35, delay:360, damage:GAME_DAMAGE, reload:1750, spread:.006 },
+  6: { name:'UMP-45', mag:25, reserve:100, delay:125, damage:GAME_DAMAGE, reload:1550, spread:.0045 },
+  7: { name:'M4A1-S', mag:25, reserve:75, delay:100, damage:GAME_DAMAGE, reload:1550, spread:.003 },
+  8: { name:'AWP', mag:5, reserve:30, delay:1050, damage:GAME_DAMAGE, reload:2200, spread:.001 },
+  9: { name:'MP7', mag:30, reserve:120, delay:92, damage:GAME_DAMAGE, reload:1450, spread:.004 },
+  10:{ name:'P90', mag:50, reserve:100, delay:78, damage:GAME_DAMAGE, reload:1750, spread:.0045 }
 };
 let weapon = 2, ammo = 12, reserve = 36, reloading = false, reloadToken = 0;
 let mouseFireHeld=false;
