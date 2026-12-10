@@ -284,46 +284,44 @@ propBox(akModel,.34,-.445,-.48,.19,.075,.22,darkSteel,0,.018);
 propBox(akModel,.34,-.445,-.48,.13,.025,.17,carbon,0,.01);
 gun.add(akModel);
 
-// USP-S visual redesign based on the user's reference: silver slide,
- // white suppressor with red collars, dark frame and black/red grip.
+// USP-S custom white / silver / red skin, matched to the user's turnaround reference.
 const uspModel=new THREE.Group();
-const pistolBlack=material(0x17191c,.5),pistolSlide=material(0xe4e5e3,.32),pistolEdge=material(0x9ca3a5,.3);
-const pistolGrip=material(0x17191c,.78),pistolRubber=material(0x090b0d,.94);
-const pistolRed=material(0xc51f2b,.4),pistolWhite=material(0xf4f3ee,.38),pistolGrey=material(0xb7bdbe,.5);
-const pistolDarkRed=material(0x8e111b,.5);
-// Main receiver and squared silver slide.
+const pistolBlack=material(0x17191c,.52),pistolSlide=material(0xd9dcda,.42),pistolEdge=material(0x858d90,.38);
+const pistolGrip=material(0x111315,.82),pistolRubber=material(0x080a0c,.96);
+const pistolRed=material(0xb90e20,.42),pistolWhite=material(0xf4f3ef,.34),pistolGrey=material(0xb8bec0,.48);
+const pistolDarkRed=material(0x780b16,.5);
+// Main silver slide with a dark lower frame; the red blocks follow the reference's panel layout.
 propBox(uspModel,.34,-.292,-.615,.218,.155,.65,pistolBlack,0,.018);
 propBox(uspModel,.34,-.205,-.625,.224,.092,.625,pistolSlide,0,.012);
-propBox(uspModel,.34,-.258,-.625,.23,.022,.59,pistolEdge,0,.006);
-// Distinctive red upper/rear accents and thin white side inlay.
-propBox(uspModel,.34,-.158,-.42,.105,.018,.16,pistolRed,0,.004);
+propBox(uspModel,.34,-.258,-.625,.231,.022,.59,pistolEdge,0,.006);
+propBox(uspModel,.34,-.158,-.43,.105,.018,.16,pistolRed,0,.004);
 propBox(uspModel,.34,-.158,-.70,.15,.014,.23,pistolGrey,0,.004);
 propBox(uspModel,.34,-.245,-.785,.226,.025,.085,pistolRed,0,.004);
 propBox(uspModel,.34,-.245,-.46,.226,.022,.075,pistolDarkRed,0,.004);
-// Slide grooves and small top sights.
+// Fine slide grooves and contrasting sights.
 for(let i=0;i<7;i++)propLine(uspModel,.34,-.205,-.83+i*.037,.229,.009,.014,pistolGrey);
 propBox(uspModel,.34,-.128,-.50,.075,.035,.10,pistolBlack,0,.006);
 propBox(uspModel,.34,-.125,-.86,.075,.035,.09,pistolBlack,0,.006);
-// Frame, trigger guard and trigger.
+// Compact black frame and open trigger guard.
 propBox(uspModel,.34,-.365,-.59,.188,.075,.48,pistolBlack,0,.012);
 propBox(uspModel,.34,-.345,-.385,.18,.12,.17,pistolBlack,0,.012);
 const guard=new THREE.Mesh(new THREE.TorusGeometry(.092,.012,6,16),pistolBlack);
 guard.position.set(.34,-.407,-.56);guard.rotation.x=Math.PI/2;uspModel.add(guard);
 propBox(uspModel,.34,-.398,-.56,.022,.11,.025,pistolEdge,0,.004);
-// Black grip with a strong red rear/bottom insert, matching the reference silhouette.
+// Angled black grip with the large red lower insert visible in the reference.
 propBox(uspModel,.34,-.49,-.405,.174,.34,.22,pistolBlack,.13,.012);
 propBox(uspModel,.34,-.49,-.421,.181,.235,.025,pistolRubber,.13,.006);
 propBox(uspModel,.34,-.535,-.405,.183,.105,.226,pistolRed,.13,.008);
 propBox(uspModel,.34,-.39,-.405,.18,.055,.22,pistolDarkRed,.13,.006);
 for(let i=0;i<5;i++)propLine(uspModel,.34,-.435-i*.038,-.448,.15,.009,.026,pistolEdge,.13);
-// Long smooth white suppressor with clearly separated red end collars.
+// Long smooth white suppressor with two bold red collars and a dark muzzle end.
 propBox(uspModel,.34,-.205,-.935,.145,.105,.16,pistolBlack,0,.01);
-propCylinder(uspModel,.34,-.205,-1.205,.071,.50,pistolWhite,16);
-propCylinder(uspModel,.34,-.205,-.965,.078,.045,pistolRed,16);
-propCylinder(uspModel,.34,-.205,-1.445,.078,.055,pistolRed,16);
-propCylinder(uspModel,.34,-.205,-1.49,.055,.025,pistolBlack,16);
-propCylinder(uspModel,.34,-.205,-1.505,.038,.012,pistolGrey,16);
-// Small red-and-white brand panel on the visible slide side.
+propCylinder(uspModel,.34,-.205,-1.205,.071,.50,pistolWhite,20);
+propCylinder(uspModel,.34,-.205,-.965,.078,.045,pistolRed,20);
+propCylinder(uspModel,.34,-.205,-1.445,.078,.055,pistolRed,20);
+propCylinder(uspModel,.34,-.205,-1.49,.055,.025,pistolBlack,20);
+propCylinder(uspModel,.34,-.205,-1.505,.038,.012,pistolGrey,20);
+// Small red-and-white identification panel on the visible side of the slide.
 propBox(uspModel,.34,-.145,-.655,.105,.012,.14,pistolRed,0,.003);
 propBox(uspModel,.34,-.136,-.655,.075,.008,.075,pistolWhite,0,.002);
 uspModel.visible=false;gun.add(uspModel);
