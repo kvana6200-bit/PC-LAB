@@ -1119,3 +1119,10 @@ canvas{width:100%!important;height:100%!important}
 .online-mode-row{display:flex;gap:8px;margin:18px 0}.online-mode-row button,.online-join button{flex:1;padding:12px;border:1px solid #355263;border-radius:6px;background:#14232e;color:#b8cbd4;font-weight:800;cursor:pointer}.online-mode-row button.active{background:#087e9d;border-color:#24c9e8;color:white}
 .online-actions{margin-top:14px}.online-join{display:flex;gap:8px;margin-top:12px}.online-join input{min-width:0;text-transform:uppercase}.online-join button{flex:0 0 100px}
 .online-room{margin-top:18px;padding:14px;background:#0a141c;border:1px solid #294250;border-radius:7px}.online-room p{color:#a7bac5}.online-room small{display:block;margin-top:10px;color:#53d8ef}.online-player{padding:7px 0;border-bottom:1px solid #233541;color:#d9e8ee;font-size:13px}
+
+
+/* Animated 3D operator in the main menu */
+#menu .menu-home-v3 .home-operator-stage{display:block!important;position:relative;isolation:isolate}
+#menu .home-operator-stage .operator-art-v3{display:none!important}
+#menu .home-operator-stage canvas.menu-character-canvas{position:absolute!important;inset:0!important;z-index:3!important;width:100%!important;height:100%!important;display:block!important}
+@media(max-width:760px){#menu .menu-home-v3 .home-operator-stage{display:none!important}}
