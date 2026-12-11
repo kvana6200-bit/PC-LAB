@@ -23,7 +23,7 @@ if(stage){
   }
   new ResizeObserver(resize).observe(stage);resize();
   let mixer=null,modelReady=false;
-  new GLTFLoader().load(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href,gltf=>{
+  new GLTFLoader().load(new URL('../assets/characters/menu/Menu_Anim.glb',import.meta.url).href,gltf=>{
     const model=cloneSkinnedModel(gltf.scene);
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
@@ -32,7 +32,7 @@ if(stage){
     model.position.set(-(bounds.min.x+bounds.max.x)*.5*scale,-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*.5*scale);
     scene.add(model);
     const clips=gltf.animations||[];
-    const intro=clips.find(clip=>/intro|entrance|spawn|appear|enter|walk[_ -]?in/i.test(clip.name));
+    const intro=clips.find(clip=>/intro|entrance|spawn|appear|enter|walk[_ -]?in/i.test(clip.name))||(clips.length===1?clips[0]:null);
     const idle=clips.find(clip=>/idle|stand/i.test(clip.name));
     if(intro||idle){
       mixer=new THREE.AnimationMixer(model);
