@@ -6,7 +6,8 @@ const disconnected = $("accountDisconnected"), form = $("accountForm"), message 
 const tokenKey = "fableStrikeSession";
 let mode = "login", currentUser = null, friendRefreshTimer = null, duelRefreshTimer = null;
 const friendsModal=$("friendsModal"), profileModal=$("playerProfileModal");
-const joinedDuels=new Set();
+const joinedDuels=(()=>{try{return new Set(JSON.parse(localStorage.getItem("fableJoinedDuels")||"[]"));}catch{return new Set();}})();
+function saveJoinedDuels(){try{localStorage.setItem("fableJoinedDuels",JSON.stringify([...joinedDuels]));}catch{}}
 
 function apiReady(){return Boolean(ACCOUNT_API&&/^https:\/\//i.test(ACCOUNT_API));}
 function showMessage(text,error=false){message.textContent=text;message.classList.toggle("error",error);}
@@ -74,9 +75,9 @@ async function loadDuels(){
   const data=await request("/api/duels",{method:"GET"}),items=data.duels||[];renderDuels(items);
   for(const duel of items){
    if(duel.status!=="accepted"||!duel.room_code||joinedDuels.has(duel.id)||!window.fableOnlineConnectDuel)continue;
-   joinedDuels.add(duel.id);
+   joinedDuels.add(duel.id);saveJoinedDuels();
    try{const joined=await request("/api/rooms/join",{method:"POST",body:JSON.stringify({code:duel.room_code})});window.fableOnlineConnectDuel(joined,duel.incoming);}
-   catch(error){joinedDuels.delete(duel.id);friendMessage("Дуэль принята, но подключиться к комнате не удалось: "+error.message,true);}
+   catch(error){joinedDuels.delete(duel.id);saveJoinedDuels();friendMessage("Дуэль принята, но подключиться к комнате не удалось: "+error.message,true);}
   }
  }catch(error){friendMessage(error.message,true);}
 }
@@ -129,7 +130,7 @@ document.addEventListener("click",async e=>{
  if(duelAccept||duelDecline||duelCancel){
   target.disabled=true;const action=duelAccept?"accept":duelDecline?"decline":"cancel",duelId=duelAccept||duelDecline||duelCancel;
   try{const result=await request("/api/duels/"+action,{method:"POST",body:JSON.stringify({duelId})});
-   if(action==="accept"&&result.wsPath&&window.fableOnlineConnectDuel){joinedDuels.add(duelId);window.fableOnlineConnectDuel(result,true);}
+   if(action==="accept"&&result.wsPath&&window.fableOnlineConnectDuel){joinedDuels.add(duelId);saveJoinedDuels();window.fableOnlineConnectDuel(result,true);}
    friendMessage(action==="accept"?"Дуэль принята. Подключаемся…":action==="decline"?"Вызов отклонён.":"Вызов отменён.");await loadDuels();
   }catch(error){friendMessage(error.message,true);target.disabled=false;}return;
  }
