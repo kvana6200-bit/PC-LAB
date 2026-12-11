@@ -273,7 +273,7 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612111315');
+    await import('./src/main.js?v=202612111330');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
@@ -337,6 +337,6 @@ window.rebornBeginMapLoading=beginMapLoading;
     <div id="onlineMessage" class="account-message" role="status" aria-live="polite"></div>
   </section>
 </div>
-<script type="module" src="./src/online.js?v=202612111315"></script>
+<script type="module" src="./src/online.js?v=202612111330"></script>
 
 </body></html>
