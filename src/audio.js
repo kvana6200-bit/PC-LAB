@@ -17,7 +17,6 @@ const sources = {
   menu_click: 'menu_click.mp3',
   weapon_buy: 'weapon_buy.mp3',
   headshot: 'headshot.mp3',
-  menu_music: 'menu_music.mp3',
   player_death: 'player_death.mp3'
 };
 
@@ -46,7 +45,7 @@ export function setLoop(name, enabled, volume = 0.4) {
     loops.set(name, audio);
   }
   const prefs=readAudioSettings();
-  const category=name==='menu_music'?'musicVolume':'effectsVolume';
+  const category='effectsVolume';
   audio.volume = Math.max(0, Math.min(1, volume * (prefs.masterVolume/100) * (prefs[category]/100)));
   if (enabled && audio.paused) audio.play().catch(() => {});
   if (!enabled && !audio.paused) {
