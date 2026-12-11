@@ -925,7 +925,7 @@ addEventListener('keydown',e=>{
   }
 });
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
-let money=800,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
+let money=800,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false,pauseMenuOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerMoveBlend=0,playerWalkPhase=0,playerStrafeLean=0;
 let playerAlive=true, spectatorMode=false, spectatorBot=null;
@@ -1246,17 +1246,19 @@ function endMatch(won){
 }
 function openExitConfirm(){
   if(!matchActive||matchEnded||exitConfirmOpen)return;
-  exitConfirmOpen=true;mouseFireHeld=false;move.forward=move.back=move.left=move.right=move.shift=move.crouch=false;
+  exitConfirmOpen=true;pauseMenuOpen=true;mouseFireHeld=false;touchFireHeld=false;
+  move.forward=move.back=move.left=move.right=move.shift=move.crouch=false;
   const dialog=$('#exitConfirm');dialog.classList.add('visible');dialog.setAttribute('aria-hidden','false');
   if(controls.isLocked)controls.unlock();
 }
 function closeExitConfirm(){
   if(!exitConfirmOpen)return;
-  exitConfirmOpen=false;const dialog=$('#exitConfirm');dialog.classList.remove('visible');dialog.setAttribute('aria-hidden','true');
+  exitConfirmOpen=false;pauseMenuOpen=false;
+  const dialog=$('#exitConfirm');dialog.classList.remove('visible');dialog.setAttribute('aria-hidden','true');
   if(matchActive&&!matchEnded&&playerAlive)enterGameplay();
 }
 function confirmExitMatch(){
-  exitConfirmOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
+  exitConfirmOpen=false;pauseMenuOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
   $('#exitConfirm').classList.remove('visible');$('#exitConfirm').setAttribute('aria-hidden','true');
   $('#buyMenu').classList.remove('open');$('#buyMenu').setAttribute('aria-hidden','true');
   controls.unlock();hud.style.display='none';menu.style.display='grid';
@@ -1266,6 +1268,10 @@ function confirmExitMatch(){
 }
 $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
+$('#pauseSettings').addEventListener('click',()=>{
+  const modal=$('#settingsModal');
+  modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
+});
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
 controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
@@ -1462,6 +1468,7 @@ let previous=performance.now(),hudClock=0;
 function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min((now-previous)/1000,.04);previous=now;
+  if(pauseMenuOpen){renderer.render(scene,camera);return;}
   updateOnlinePlayers(dt,now);
   onlineStateClock+=dt;
   if(onlineStateClock>=.08){
