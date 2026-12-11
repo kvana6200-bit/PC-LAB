@@ -1211,7 +1211,6 @@ function shoot(){
 }
 function startMatch(){
   botsFrozenForInspection=false;botFreezeButton.textContent='ЗАМОРОЗИТЬ БОТОВ · F6';botFreezeButton.style.background='#172631eF';botFreezeButton.style.color='#f0d39b';botFreezeButton.style.display='block';
-  setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
@@ -1243,7 +1242,7 @@ function endRound(won){
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
-  setTimeout(()=>{controls.unlock();menu.style.display='grid';setLoop('menu_music',true,.22);$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
+  setTimeout(()=>{controls.unlock();menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 function openExitConfirm(){
   if(!matchActive||matchEnded||exitConfirmOpen)return;
@@ -1273,7 +1272,7 @@ $('#pauseSettings').addEventListener('click',()=>{
   const modal=$('#settingsModal');
   modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
 });
-menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
+
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
 controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
