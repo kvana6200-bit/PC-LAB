@@ -37,15 +37,15 @@ function showGuest(){
  currentUser=null;stopFriendPresence();renderFriends([],[]);formView.hidden=false;profileView.hidden=true;
  $("accountName").textContent="ГОСТЬ";$("accountStatus").textContent="ВОЙТИ В АККАУНТ";$("accountAvatar").textContent="P";disconnected.hidden=apiReady();
 }
-function friendRow(user,actions=""){
+function friendRow(user,actions="",showProfile=true){
  const online=!!user.online;
- return '<div class="friend-row"><span class="friend-dot '+(online?'online':'')+'"></span><div class="friend-meta"><b>'+escapeText(user.username)+'</b><small>'+(online?'В СЕТИ':'НЕ В СЕТИ')+'</small></div><div class="friend-actions"><button class="friend-action" data-profile="'+escapeText(user.id)+'">ПРОФИЛЬ</button>'+actions+'</div></div>';
+ return '<div class="friend-row"><span class="friend-dot '+(online?'online':'')+'"></span><div class="friend-meta"><b>'+escapeText(user.username)+'</b><small>'+(online?'В СЕТИ':'НЕ В СЕТИ')+'</small></div><div class="friend-actions">'+(showProfile?'<button class="friend-action" data-profile="'+escapeText(user.id)+'">ПРОФИЛЬ</button>':'')+actions+'</div></div>';
 }
 function renderFriends(friends=[],requests=[]){
  $("friendsCount").textContent=String(friends.length);
  $("friendsSidebarList").innerHTML=friends.length?friends.slice(0,6).map(u=>'<button class="cs-friend friend-sidebar-open" data-profile="'+escapeText(u.id)+'"><i>'+escapeText((u.username||"?").slice(0,1).toUpperCase())+'</i><span>'+escapeText(u.username)+'<small>'+(u.online?'В СЕТИ':'НЕ В СЕТИ')+'</small></span></button>').join(""):'<div class="cs-friend"><i>+</i><span>НЕТ ДРУЗЕЙ<small>НАЙДИ ИГРОКОВ</small></span></div>';
  $("friendsFullList").innerHTML=friends.length?friends.map(u=>friendRow(u,'<button class="friend-action" data-friend-remove="'+escapeText(u.id)+'">УДАЛИТЬ</button>')).join(""):'<div class="friend-empty">Пока нет друзей.</div>';
- $("friendRequestsList").innerHTML=requests.length?requests.map(u=>friendRow({...u,online:false},'<button class="friend-action" data-friend-accept="'+escapeText(u.id)+'">ПРИНЯТЬ</button><button class="friend-action" data-friend-decline="'+escapeText(u.id)+'">ОТКЛОНИТЬ</button>')).join(""):'<div class="friend-empty">Новых заявок нет.</div>';
+ $("friendRequestsList").innerHTML=requests.length?requests.map(u=>friendRow({...u,online:false},'<button class="friend-action" data-friend-accept="'+escapeText(u.id)+'">ПРИНЯТЬ</button><button class="friend-action" data-friend-decline="'+escapeText(u.id)+'">ОТКЛОНИТЬ</button>',false)).join(""):'<div class="friend-empty">Новых заявок нет.</div>';
 }
 async function loadFriends(){
  if(!currentUser||!apiReady())return;
@@ -69,9 +69,9 @@ async function loadDuels(){
  try{
   const data=await request("/api/duels",{method:"GET"}),items=data.duels||[];renderDuels(items);
   for(const duel of items){
-   if(duel.status!=="accepted"||duel.incoming||!duel.room_code||joinedDuels.has(duel.id)||!window.fableOnlineConnectDuel)continue;
+   if(duel.status!=="accepted"||!duel.room_code||joinedDuels.has(duel.id)||!window.fableOnlineConnectDuel)continue;
    joinedDuels.add(duel.id);
-   try{const joined=await request("/api/rooms/join",{method:"POST",body:JSON.stringify({code:duel.room_code})});window.fableOnlineConnectDuel(joined,false);}
+   try{const joined=await request("/api/rooms/join",{method:"POST",body:JSON.stringify({code:duel.room_code})});window.fableOnlineConnectDuel(joined,duel.incoming);}
    catch(error){joinedDuels.delete(duel.id);friendMessage("Дуэль принята, но подключиться к комнате не удалось: "+error.message,true);}
   }
  }catch(error){friendMessage(error.message,true);}
@@ -103,7 +103,7 @@ $("friendSearchButton").addEventListener("click",async()=>{
  if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){friendMessage("Введи ник: 3–16 латинских букв, цифр или _.",true);return;}
  $("friendSearchResults").innerHTML='<div class="friend-empty">Поиск…</div>';
  try{const data=await request("/api/friends/search",{method:"POST",body:JSON.stringify({username})});
- $("friendSearchResults").innerHTML=data.user?friendRow(data.user,'<button class="friend-action" data-friend-add="'+escapeText(data.user.id)+'">ДОБАВИТЬ</button>'):'<div class="friend-empty">Игрок не найден или уже есть связь.</div>';friendMessage("");
+ $("friendSearchResults").innerHTML=data.user?friendRow(data.user,'<button class="friend-action" data-friend-add="'+escapeText(data.user.id)+'">ДОБАВИТЬ</button>',false):'<div class="friend-empty">Игрок не найден или уже есть связь.</div>';friendMessage("");
  }catch(error){friendMessage(error.message,true);}
 });
 document.addEventListener("click",async e=>{
@@ -125,7 +125,7 @@ document.addEventListener("click",async e=>{
  if(duelAccept||duelDecline||duelCancel){
   target.disabled=true;const action=duelAccept?"accept":duelDecline?"decline":"cancel",duelId=duelAccept||duelDecline||duelCancel;
   try{const result=await request("/api/duels/"+action,{method:"POST",body:JSON.stringify({duelId})});
-   if(action==="accept"&&result.wsPath&&window.fableOnlineConnectDuel)window.fableOnlineConnectDuel(result,true);
+   if(action==="accept"&&result.wsPath&&window.fableOnlineConnectDuel){joinedDuels.add(duelId);window.fableOnlineConnectDuel(result,true);}
    friendMessage(action==="accept"?"Дуэль принята. Подключаемся…":action==="decline"?"Вызов отклонён.":"Вызов отменён.");await loadDuels();
   }catch(error){friendMessage(error.message,true);target.disabled=false;}return;
  }
