@@ -1064,7 +1064,9 @@ function reload(){
   const def=weaponDefs[weapon];
   if(weapon===3||reloading||ammo>=def.mag||reserve<=0||!matchActive)return;
   reloading=true;const token=++reloadToken;window.fableOnlineSend?.({type:'action',action:'reload',weapon});notify('ПЕРЕЗАРЯДКА');
-  playSound(weapon===1||weapon===7||weapon===8||weapon===9||weapon===10||weapon===6?'reload_ak':'reload_usp',.75);
+  const reloadSounds={1:'reload_ak',4:'reload_glock',5:'reload_deagle',6:'reload_ump45',7:'reload_m4a1s',10:'reload_p90'};
+  const reloadSound=reloadSounds[weapon];
+  if(reloadSound)playSound(reloadSound,.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
     const count=Math.min(def.mag-ammo,reserve);ammo+=count;reserve-=count;saveActiveWeaponAmmo();reloading=false;hudUpdate();
@@ -1174,7 +1176,9 @@ function shoot(){
     knife.rotation.x=-.8;setTimeout(()=>knife.rotation.x=0,130);return;
   }
   if(ammo<=0){notify('НЕТ ПАТРОНОВ — НАЖМИ R');return;}
-  playSound([1,6,7,8,9,10].includes(weapon)?'gunshot_ak':'gunshot_usp',.72);
+  const shotSounds={1:'gunshot_ak',2:'gunshot_usp',4:'gunshot_glock',5:'gunshot_deagle',6:'gunshot_ump45',7:'gunshot_m4a1s',10:'gunshot_p90'};
+  const shotSound=shotSounds[weapon];
+  if(shotSound)playSound(shotSound,.72);
   ammo--;saveActiveWeaponAmmo();hudUpdate();
   const airbornePenalty=grounded?0:0.03;
   const spread=def.spread+shotBloom+airbornePenalty;
