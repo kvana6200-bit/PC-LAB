@@ -824,7 +824,6 @@ globalThis.makeBot = function makeBot(index, x, z) {
   }
   root.position.set(x,0,z); scene.add(root);
   const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, visualHitParts:[torso,chest,head,...legs,...feet,...arms], index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
-  if(bot.team==='blue')attachCtModel(bot);
   bots.push(bot); return bot;
 }
 // Bot factory is attached directly to globalThis above.
@@ -890,7 +889,7 @@ let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
   const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
-  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;
+  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;if(team==='blue')attachCtModel(bot);
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
