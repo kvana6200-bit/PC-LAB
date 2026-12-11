@@ -1210,6 +1210,7 @@ function shoot(){
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
 function startMatch(){
+  setLoop('menu_music',false);
   botsFrozenForInspection=false;botFreezeButton.textContent='ЗАМОРОЗИТЬ БОТОВ · F6';botFreezeButton.style.background='#172631eF';botFreezeButton.style.color='#f0d39b';botFreezeButton.style.display='block';
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
@@ -1242,7 +1243,7 @@ function endRound(won){
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
-  setTimeout(()=>{controls.unlock();menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
+  setTimeout(()=>{controls.unlock();setLoop('menu_music',true,.35);menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 function openExitConfirm(){
   if(!matchActive||matchEnded||exitConfirmOpen)return;
@@ -1261,7 +1262,7 @@ function confirmExitMatch(){
   exitConfirmOpen=false;pauseMenuOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
   $('#exitConfirm').classList.remove('visible');$('#exitConfirm').setAttribute('aria-hidden','true');
   $('#buyMenu').classList.remove('open');$('#buyMenu').setAttribute('aria-hidden','true');
-  controls.unlock();hud.style.display='none';menu.style.display='grid';
+  controls.unlock();setLoop('menu_music',true,.35);hud.style.display='none';menu.style.display='grid';
   $('#menuTitle').innerHTML='МАТЧ <em>ЗАВЕРШЁН</em>';
   $('#menuText').textContent='Ты покинул матч. Нажми «Играть», чтобы начать новый.';
   
@@ -1273,8 +1274,8 @@ $('#pauseSettings').addEventListener('click',()=>{
   modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
 });
 
-controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';}});
+controls.addEventListener('lock',()=>{setLoop('menu_music',false);menu.style.display='none';hud.style.display='block';});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();setLoop('menu_music',true,.35);menu.style.display='grid';hud.style.display='none';}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
