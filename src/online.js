@@ -29,9 +29,7 @@ async function connect(result,host=false){
   try{socket.send(JSON.stringify(payload));return true;}catch{return false;}
  };
  socket.addEventListener("open",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ УСТАНОВЛЕНО";say("Ты подключён к комнате "+room.code);});
- socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}if(data.type==="match_start"){localStorage.setItem("rebornMap",data.map);localStorage.setItem("rebornMode",data.mode);const self=data.players?.find(p=>p.id===window.fableOnlinePlayerId);if(self)localStorage.setItem("rebornTeam",self.team==="T"?"red":"blue");close();if(typeof window.rebornBeginMapLoading==="function")window.rebornBeginMapLoading();}
- if(data.type==="round_end")window.rebornOnlineRoundEnd?.(data);
- if(data.type==="round_start")window.rebornOnlineRoundStart?.(data);window.dispatchEvent(new CustomEvent("fable-online-message",{detail:data}));});
+ socket.addEventListener("message",event=>{let data;try{data=JSON.parse(event.data)}catch{return}if(data.room){room=data.room;renderPlayers(room.players);$("onlineRoomInfo").textContent=room.mode+" · "+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;}if(data.type==="match_start"){localStorage.setItem("rebornMap",data.map);localStorage.setItem("rebornMode",data.mode);const self=data.players?.find(p=>p.id===window.fableOnlinePlayerId);if(self)localStorage.setItem("rebornTeam",self.team==="T"?"red":"blue");close();if(typeof window.rebornBeginMapLoading==="function")window.rebornBeginMapLoading();}window.dispatchEvent(new CustomEvent("fable-online-message",{detail:data}));});
  socket.addEventListener("close",()=>{$("onlineConnection").textContent="СОЕДИНЕНИЕ ЗАКРЫТО";window.fableOnlineSend=null;});
  socket.addEventListener("error",()=>{$("onlineConnection").textContent="ОШИБКА СОЕДИНЕНИЯ";});
 }
