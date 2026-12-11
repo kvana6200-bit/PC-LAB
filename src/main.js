@@ -739,7 +739,8 @@ function attachCtModel(bot){
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
     const height=Math.max(.01,size.y);
-    const scale=1.78/height;
+    const targetCharacterHeight=1.9;
+    const scale=targetCharacterHeight/height;
     model.scale.setScalar(scale);
     model.position.set(
       -(bounds.min.x+bounds.max.x)*.5*scale,
