@@ -131,7 +131,7 @@ export class MatchRoom {
       await this.state.storage.put("room",room);this.broadcast({type:"round_start",round:room.match.round,score:room.match.score});return;
     }
     if(msg.type==="action"&&["fire","hit","reload","weapon"].includes(msg.action)){
-      if(msg.action==="hit"){const targetId=String(msg.targetId||""),damage=clampNum(msg.damage,1,100);if(!targetId||targetId===id||!this.sockets.has(targetId))return;this.broadcast({type:"action",playerId:id,action:"hit",targetId,damage,weapon:String(msg.weapon||"").slice(0,24),at:Date.now()});}
+      if(msg.action==="hit"){const targetId=String(msg.targetId||""),damage=clampNum(msg.damage,1,100),room=await this.state.storage.get("room");if(!targetId||targetId===id||!this.sockets.has(targetId)||!room?.match?.started||!room.match.alive?.[id]||!room.match.alive?.[targetId])return;this.broadcast({type:"action",playerId:id,action:"hit",targetId,damage,weapon:clampNum(msg.weapon,0,10),zone:msg.zone==="head"?"head":"body",at:Date.now()});}
       else this.broadcast({type:"action",playerId:id,action:msg.action,weapon:clampNum(msg.weapon,0,10),at:Date.now()},id);return;
     }
     if(msg.type==="ping"){const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));}
