@@ -1,6 +1,7 @@
 // Central sound manager for CS:GO REBORN.
 // Place the matching .mp3 files in the repository's /sounds folder.
 const sources = {
+  menu_music: 'menu_music.mp3',
   gunshot_ak: 'gunshot_ak.mp3',
   gunshot_usp: 'gunshot_usp.mp3',
   reload_ak: 'reload_ak.mp3',
@@ -45,7 +46,7 @@ export function setLoop(name, enabled, volume = 0.4) {
     loops.set(name, audio);
   }
   const prefs=readAudioSettings();
-  const category='effectsVolume';
+  const category=name==='menu_music'?'musicVolume':'effectsVolume';
   audio.volume = Math.max(0, Math.min(1, volume * (prefs.masterVolume/100) * (prefs[category]/100)));
   if (enabled && audio.paused) audio.play().catch(() => {});
   if (!enabled && !audio.paused) {
