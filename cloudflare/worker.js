@@ -49,7 +49,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{}}};
+      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{},deaths:{}}};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -101,8 +101,8 @@ export class MatchRoom {
     if(!winner||!loser)return;
     const now=Math.floor(Date.now()/1000),duelId=room.duelId;
     await this.env.DB.batch([
-      this.env.DB.prepare("UPDATE users SET wins=wins+1 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(winner.id,duelId),
-      this.env.DB.prepare("UPDATE users SET losses=losses+1 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(loser.id,duelId),
+      this.env.DB.prepare("UPDATE users SET wins=wins+1,kills=kills+?3,deaths=deaths+?4 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(winner.id,duelId,Number(room.match.kills?.[winner.id])||0,Number(room.match.deaths?.[winner.id])||0),
+      this.env.DB.prepare("UPDATE users SET losses=losses+1,kills=kills+?3,deaths=deaths+?4 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(loser.id,duelId,Number(room.match.kills?.[loser.id])||0,Number(room.match.deaths?.[loser.id])||0),
       this.env.DB.prepare("UPDATE duels SET status='completed',updated_at=?1 WHERE id=?2 AND status='accepted'").bind(now,duelId)
     ]);
     room.duelCompleted=true;
@@ -122,12 +122,12 @@ export class MatchRoom {
     }
     if(msg.type==="action"&&msg.action==="start"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
-      room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{}};
+      room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{},deaths:{}};
       await this.state.storage.put("room",room);this.broadcast({type:"match_start",map:room.map,mode:room.mode,round:1,score:room.match.score,players:room.players.map(p=>({id:p.id,team:p.team}))});return;
     }
     if(msg.type==="death"){
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||!match?.started||!match.alive?.[id])return;
-      match.alive[id]=false;const killerId=String(msg.killerId||"");
+      match.alive[id]=false;match.deaths[id]=(match.deaths?.[id]||0)+1;const killerId=String(msg.killerId||"");
       if(killerId&&killerId!==id&&room.players.some(p=>p.id===killerId))match.kills[killerId]=(match.kills[killerId]||0)+1;
       await this.state.storage.put("room",room);this.broadcast({type:"player_death",playerId:id,killerId:killerId||null,kills:match.kills});
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
@@ -268,7 +268,7 @@ export default {
         const friend=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1)").bind(auth.user.id,id).first();
         if(id!==auth.user.id&&!friend)return json({error:"Профили доступны только друзьям."},403,cors);
         const wins=Number(row.wins)||0,losses=Number(row.losses)||0;
-        return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0}},200,cors);
+        return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,ratio:losses?Number((wins/losses).toFixed(2)):(wins?Number(wins.toFixed(2)):0)}},200,cors);
       }
       if(path==="/api/duels"&&request.method==="GET"){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
@@ -280,6 +280,7 @@ export default {
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
         const body=await readJson(request),other=String(body.userId||"");
         if(!other||other===auth.user.id)return json({error:"Нельзя вызвать этот аккаунт."},400,cors);
+        await env.DB.prepare("UPDATE duels SET status='expired',updated_at=?1 WHERE status IN ('pending','accepted') AND expires_at<=?1").bind(Math.floor(Date.now()/1000)).run();
         const friendship=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1)").bind(auth.user.id,other).first();
         if(!friendship)return json({error:"Вызвать на дуэль можно только друга."},403,cors);
         const active=await env.DB.prepare("SELECT id FROM duels WHERE ((challenger_id=?1 AND challenged_id=?2) OR (challenger_id=?2 AND challenged_id=?1)) AND status IN ('pending','accepted') AND expires_at>?3 LIMIT 1").bind(auth.user.id,other,Math.floor(Date.now()/1000)).first();
