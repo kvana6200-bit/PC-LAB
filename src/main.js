@@ -739,13 +739,16 @@ function attachCtModel(bot){
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
     const height=Math.max(.01,size.y);
-    const targetCharacterHeight=1.9;
+    const targetCharacterHeight=1.94;
     const scale=targetCharacterHeight/height;
-    model.scale.setScalar(scale);
+    const scaleX=scale*1.07;
+    const scaleY=scale;
+    const scaleZ=scale*1.07;
+    model.scale.set(scaleX,scaleY,scaleZ);
     model.position.set(
-      -(bounds.min.x+bounds.max.x)*.5*scale,
-      -bounds.min.y*scale,
-      -(bounds.min.z+bounds.max.z)*.5*scale
+      -(bounds.min.x+bounds.max.x)*.5*scaleX,
+      -bounds.min.y*scaleY,
+      -(bounds.min.z+bounds.max.z)*.5*scaleZ
     );
     model.traverse(object=>{
       if(object.isMesh){
