@@ -98,12 +98,18 @@
     <p class="settings-note">Настройки сохраняются в этом браузере.</p>
   </section>
 </div>
-<div id="exitConfirm" class="exit-confirm" aria-hidden="true">
-  <section class="exit-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
-    <small>REBORN · ПОДТВЕРЖДЕНИЕ</small>
-    <h2 id="exitConfirmTitle">ПОКИНУТЬ МАТЧ?</h2>
-    <p>Ты действительно хочешь покинуть текущий матч? Текущий раунд будет завершён.</p>
-    <div class="exit-confirm-actions"><button id="exitContinue" type="button">ПРОДОЛЖИТЬ МАТЧ</button><button id="exitLeave" type="button">ПОКИНУТЬ МАТЧ</button></div>
+<div id="exitConfirm" class="exit-confirm cs2-pause-overlay" aria-hidden="true">
+  <section class="exit-confirm-panel cs2-pause-panel" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+    <div class="cs2-pause-brand"><b>REBORN</b><span>COMPETITIVE</span></div>
+    <small>МАТЧ · ПАУЗА</small>
+    <h2 id="exitConfirmTitle">МЕНЮ ИГРЫ</h2>
+    <p>Матч приостановлен. Выбери, что сделать дальше.</p>
+    <div class="cs2-pause-actions">
+      <button id="exitContinue" class="pause-primary" type="button"><span>▶</span> ПРОДОЛЖИТЬ ИГРУ</button>
+      <button id="pauseSettings" type="button"><span>⚙</span> НАСТРОЙКИ</button>
+      <button id="exitLeave" class="pause-danger" type="button"><span>↪</span> ПОКИНУТЬ МАТЧ</button>
+    </div>
+    <div class="cs2-pause-hint">Нажми ESC, чтобы вернуться в игру</div>
   </section>
 </div>
 <div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
