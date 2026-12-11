@@ -127,7 +127,7 @@ function getRemotePlayer(id){
   const pgrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.20,.12),darkMat);pgrip.position.set(0,-.13,.07);pgrip.rotation.x=-.16;pistol.add(pgrip);weaponModel.add(pistol);
   const knife=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.36),new THREE.MeshStandardMaterial({color:0xb8c3c9,metalness:.85,roughness:.25}));blade.position.z=-.18;knife.add(blade);
   const handle=new THREE.Mesh(new THREE.BoxGeometry(.075,.07,.17),darkMat);handle.position.z=.08;knife.add(handle);weaponModel.add(knife);
-  scene.add(root);remote={root,flash,weaponModel,rifle,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
+  root.scale.setScalar(1.06);scene.add(root);remote={root,flash,weaponModel,rifle,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
 }
 function setRemoteWeapon(remote,id){
   if(!remote?.weaponModel)return;
@@ -739,7 +739,7 @@ function attachCtModel(bot){
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
     const height=Math.max(.01,size.y);
-    const targetCharacterHeight=1.94;
+    const targetCharacterHeight=2.04;
     const scale=targetCharacterHeight/height;
     const scaleX=scale*1.07;
     const scaleY=scale;
