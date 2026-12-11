@@ -787,68 +787,6 @@ function attachCtModel(bot){
     }
   });
 }
-const tModelLoader=new GLTFLoader();
-const tModelPromise=tModelLoader.loadAsync(new URL('../assets/models/t_agent.glb',import.meta.url).href).catch(error=>{
-  console.warn('T character model could not be loaded:',error);
-  return null;
-});
-
-function attachTModel(bot){
-  tModelPromise.then(gltf=>{
-    if(!gltf||!bot.root.parent)return;
-    const model=cloneSkinnedModel(gltf.scene);
-    model.updateMatrixWorld(true);
-    const bounds=new THREE.Box3().setFromObject(model);
-    const size=bounds.getSize(new THREE.Vector3());
-    const height=Math.max(.01,size.y);
-    const targetCharacterHeight=2.04;
-    const scale=targetCharacterHeight/height;
-    const scaleX=scale*1.07;
-    const scaleY=scale;
-    const scaleZ=scale*1.07;
-    model.scale.set(scaleX,scaleY,scaleZ);
-    model.position.set(
-      -(bounds.min.x+bounds.max.x)*.5*scaleX,
-      -bounds.min.y*scaleY,
-      -(bounds.min.z+bounds.max.z)*.5*scaleZ
-    );
-    model.traverse(object=>{
-      if(object.isMesh){
-        object.castShadow=false;
-        object.receiveShadow=false;
-        if(object.material){object.material=Array.isArray(object.material)?object.material.map(m=>m.clone()):object.material.clone();}
-      }
-    });
-    bot.root.add(model);
-    bot.characterModel=model;
-    if(gltf.animations?.length){
-      bot.mixer=new THREE.AnimationMixer(model);
-      const clips=gltf.animations;
-      const findClip=names=>clips.find(clip=>names.some(name=>clip.name.toLowerCase().includes(name)));
-      const idle=findClip(['idle','stand'])||clips[0];
-      const walk=findClip(['walk']);
-      const run=findClip(['run'])||walk||idle;
-      bot.characterActions={
-        idle:idle?bot.mixer.clipAction(idle):null,
-        walk:walk?bot.mixer.clipAction(walk):null,
-        run:run?bot.mixer.clipAction(run):null
-      };
-      bot.currentCharacterAction=null;
-      setTCharacterAnimation(bot,'idle');
-    }
-    const hideHitMaterial=material=>{
-      const hidden=material.clone();
-      hidden.colorWrite=false;
-      hidden.depthWrite=false;
-      hidden.transparent=true;
-      hidden.opacity=0;
-      return hidden;
-    };
-    for(const part of bot.visualHitParts){
-      part.material=Array.isArray(part.material)?part.material.map(hideHitMaterial):hideHitMaterial(part.material);
-    }
-  });
-}
 function setCtCharacterAnimation(bot,name){
   if(!bot.characterActions)return;
   const next=bot.characterActions[name]||bot.characterActions.idle||bot.characterActions.walk;
@@ -955,7 +893,7 @@ let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
   const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
-  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;if(team==='blue')attachCtModel(bot);else attachTModel(bot);
+  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;if(team==='blue')attachCtModel(bot);
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
