@@ -121,16 +121,16 @@ window.addEventListener('fable-online-message',event=>{
   if(data.type==='state'&&data.playerId){
     const remote=getRemotePlayer(data.playerId);
     remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
-    remote.yaw=Number(data.yaw)||0;
+    remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;remote.weapon=Number(data.weapon)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
   }else if(data.type==='action'&&data.action==='hit'&&data.targetId===window.fableOnlinePlayerId){
-    damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)));
+    damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)),data.playerId);
   }else if(data.type==='action'&&data.playerId&&data.action==='fire'){
     const remote=getRemotePlayer(data.playerId);remote.flashUntil=performance.now()+110;remote.flash.visible=true;
-  }else if(data.type==='presence'&&data.online===false&&data.playerId){
+  }else if(data.type==='player_death'&&data.playerId){const remote=remotePlayers.get(data.playerId);if(remote){remote.alive=false;remote.root.visible=false;}if(data.killerId===window.fableOnlinePlayerId){kills++;hudUpdate();}}else if(data.type==='round_end'){window.rebornOnlineRoundEnd?.(data);}else if(data.type==='round_start'){window.rebornOnlineRoundStart?.(data);}else if(data.type==='presence'&&data.online===false&&data.playerId){
     const remote=remotePlayers.get(data.playerId);if(remote){scene.remove(remote.root);remotePlayers.delete(data.playerId);}
   }
 });
-let onlineStateClock=0;
+let onlineStateClock=0;let onlineTimeoutSent=false;
 function updateOnlinePlayers(dt,now){
   for(const remote of remotePlayers.values()){
     remote.root.position.lerp(remote.target,Math.min(1,dt*14));
@@ -792,10 +792,11 @@ function assignRoundSpawns(){
 }
 function freeSpawn(exclude=null){return chooseSpawn(Math.random()<.5?'blue':'red',exclude);}
 const selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
+const isOnlineMatch=!!window.fableOnlinePlayerId;
 const playerTeam=localStorage.getItem('rebornTeam')==='red'?'red':'blue';
 const enemyTeam=playerTeam==='blue'?'red':'blue';
-const allyBotCount=selectedMode==='1v1'?0:3;
-const enemyBotCount=selectedMode==='1v1'?1:4;
+const allyBotCount=isOnlineMatch?0:(selectedMode==='1v1'?0:3);
+const enemyBotCount=isOnlineMatch?0:(selectedMode==='1v1'?1:4);
 let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
@@ -983,7 +984,7 @@ function respawnPlayer(){
   const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=100;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
-function damagePlayer(amount){
+function damagePlayer(amount,killerId=null){
   if(!playerAlive||performance.now()<playerInvulnerableUntil||!matchActive)return;
   playSound('player_hit',.65);
   const absorbed=Math.min(armor,amount*.65);
@@ -995,6 +996,7 @@ function damagePlayer(amount){
     gun.visible=false;arms.visible=false;knife.visible=false;
     spectatorBot=bots.find(b=>b.alive&&b.team===playerTeam)||null;
     notify('ВЫ УБИТЫ — РЕЖИМ НАБЛЮДАТЕЛЯ');
+    window.fableOnlineSend?.({type:'death',killerId});
     hudUpdate();
   }
 }
@@ -1094,8 +1096,22 @@ function startMatch(){
   menu.style.display='none';hud.style.display='block';enterGameplay();
 }
 window.rebornStartMatch=startMatch;
+function onlineApplyRoundEnd(data){
+  if(!isOnlineMatch||!matchActive)return;
+  matchActive=false;onlineTimeoutSent=false;roundsBlue=Number(data.score?.CT)||0;roundsRed=Number(data.score?.T)||0;
+  hudUpdate();playSound('round_lose',.65);notify(data.winner?(data.winner===(playerTeam==='blue'?'CT':'T')?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ'):'НИЧЬЯ В РАУНДЕ');
+  if(window.fableOnlineIsHost)setTimeout(()=>window.fableOnlineSend?.({type:'next_round'}),2300);
+}
+function onlineApplyRoundStart(data){
+  if(!isOnlineMatch)return;
+  roundNumber=Number(data.round)||roundNumber+1;roundsBlue=Number(data.score?.CT)||0;roundsRed=Number(data.score?.T)||0;
+  health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;matchSeconds=100;playerAlive=true;spectatorMode=false;spectatorBot=null;onlineTimeoutSent=false;
+  resetRoundAmmo();setWeapon(weapon);gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;
+  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;matchEnded=false;hudUpdate();enterGameplay();notify('РАУНД '+roundNumber+' · ЗАКУПКА');
+}
+window.rebornOnlineRoundEnd=onlineApplyRoundEnd;window.rebornOnlineRoundStart=onlineApplyRoundStart;
 function endRound(won){
-  if(!matchActive||matchEnded)return;matchActive=false;
+  if(isOnlineMatch||!matchActive||matchEnded)return;matchActive=false;
   if(won){if(playerTeam==='blue')roundsBlue++;else roundsRed++;}else{if(playerTeam==='blue')roundsRed++;else roundsBlue++;}
   const roundReward=won?3250:1400;money+=roundReward;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify((won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ')+' · +$'+roundReward);
@@ -1320,7 +1336,7 @@ function animate(now){
   if(onlineStateClock>=.08){
     onlineStateClock=0;
     if(matchActive&&!matchEnded&&playerAlive){
-      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right});
+      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,weapon,health,armor,alive:playerAlive});
     }
   }
   if(matchActive&&roundFreezeSeconds>0){
@@ -1355,7 +1371,7 @@ function animate(now){
     if((mouseFireHeld||touchFireHeld)&&playerAlive)shoot();
     if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
     updateBots(dt,now);matchSeconds-=dt;
-    if(matchSeconds<=0)endRound(bots.filter(b=>b.alive&&b.team===playerTeam).length+(playerAlive?1:0)>bots.filter(b=>b.alive&&b.team===enemyTeam).length);
+    if(matchSeconds<=0){if(isOnlineMatch){if(window.fableOnlineIsHost&&!onlineTimeoutSent){onlineTimeoutSent=true;window.fableOnlineSend?.({type:'round_timeout'});}}else endRound(bots.filter(b=>b.alive&&b.team===playerTeam).length+(playerAlive?1:0)>bots.filter(b=>b.alive&&b.team===enemyTeam).length);}
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
