@@ -2,7 +2,7 @@ const json = (data, status=200, headers={}) => new Response(JSON.stringify(data)
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const ITERATIONS = 100000;
-const BUILD_VERSION = "2026-12-10-pbkdf2-100k-check";
+const BUILD_VERSION = "2026-12-11-friends-v1";
 
 function corsHeaders(request, env){
   const origin=request.headers.get("Origin")||"";
@@ -182,6 +182,67 @@ export default {
         const headers=new Headers(request.headers);
         headers.set("X-Player-Id",playerId);headers.set("X-Room-Ticket",ticket);
         return stub.fetch(new Request("https://room.internal/ws",{headers,method:"GET"}));
+      }
+
+      if(path==="/api/presence"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const now=Math.floor(Date.now()/1000);
+        await env.DB.prepare("UPDATE users SET last_seen=?1 WHERE id=?2").bind(now,auth.user.id).run();
+        return json({ok:true},200,cors);
+      }
+      if(path==="/api/friends"&&request.method==="GET"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const now=Math.floor(Date.now()/1000);
+        const friends=await env.DB.prepare("SELECT u.id,u.username,CASE WHEN u.last_seen>?1 THEN 1 ELSE 0 END AS online FROM friends f JOIN users u ON u.id=CASE WHEN f.user_a=?2 THEN f.user_b ELSE f.user_a END WHERE (f.user_a=?2 OR f.user_b=?2) ORDER BY u.username").bind(now-90,auth.user.id).all();
+        const requests=await env.DB.prepare("SELECT u.id,u.username FROM friend_requests r JOIN users u ON u.id=r.sender_id WHERE r.receiver_id=?1 AND r.status='pending' ORDER BY r.created_at DESC").bind(auth.user.id).all();
+        return json({friends:friends.results||[],requests:requests.results||[]},200,cors);
+      }
+      if(path==="/api/friends/search"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),username=String(body.username||"").trim();
+        if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return json({error:"Некорректный никнейм."},400,cors);
+        const user=await env.DB.prepare("SELECT id,username FROM users WHERE username_key=?1 AND id<>?2").bind(username.toLowerCase(),auth.user.id).first();
+        if(!user)return json({user:null},200,cors);
+        const relation=await env.DB.prepare("SELECT id FROM friends WHERE user_a=?1 AND user_b=?2 UNION SELECT id FROM friend_requests WHERE (sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1) LIMIT 1").bind(auth.user.id,user.id).first();
+        return json({user:relation?null:{id:user.id,username:user.username,online:false}},200,cors);
+      }
+      if(path==="/api/friends/add"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),other=String(body.userId||"");
+        if(!other||other===auth.user.id)return json({error:"Нельзя добавить этот аккаунт."},400,cors);
+        const exists=await env.DB.prepare("SELECT id FROM users WHERE id=?1").bind(other).first();if(!exists)return json({error:"Игрок не найден."},404,cors);
+        const [friend,requestRow]=await Promise.all([
+          env.DB.prepare("SELECT id FROM friends WHERE user_a=?1 AND user_b=?2").bind(auth.user.id,other).first(),
+          env.DB.prepare("SELECT id FROM friend_requests WHERE (sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1)").bind(auth.user.id,other).first()
+        ]);
+        if(friend||requestRow)return json({error:"Заявка или дружба уже существует."},409,cors);
+        await env.DB.prepare("INSERT INTO friend_requests (id,sender_id,receiver_id,status,created_at) VALUES (?1,?2,?3,'pending',?4)").bind(crypto.randomUUID(),auth.user.id,other,Math.floor(Date.now()/1000)).run();
+        return json({ok:true},201,cors);
+      }
+      if(path==="/api/friends/accept"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),other=String(body.userId||"");
+        const req=await env.DB.prepare("SELECT id FROM friend_requests WHERE sender_id=?1 AND receiver_id=?2 AND status='pending'").bind(other,auth.user.id).first();
+        if(!req)return json({error:"Заявка не найдена."},404,cors);
+        const [a,b]=[auth.user.id,other].sort();
+        await env.DB.batch([
+          env.DB.prepare("INSERT OR IGNORE INTO friends (id,user_a,user_b,created_at) VALUES (?1,?2,?3,?4)").bind(crypto.randomUUID(),a,b,Math.floor(Date.now()/1000)),
+          env.DB.prepare("DELETE FROM friend_requests WHERE id=?1").bind(req.id)
+        ]);
+        return json({ok:true},200,cors);
+      }
+      if(path==="/api/friends/decline"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),other=String(body.userId||"");
+        await env.DB.prepare("DELETE FROM friend_requests WHERE sender_id=?1 AND receiver_id=?2 AND status='pending'").bind(other,auth.user.id).run();
+        return json({ok:true},200,cors);
+      }
+      if(path==="/api/friends/remove"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),other=String(body.userId||"");
+        const [a,b]=[auth.user.id,other].sort();
+        await env.DB.prepare("DELETE FROM friends WHERE user_a=?1 AND user_b=?2").bind(a,b).run();
+        return json({ok:true},200,cors);
       }
       if(request.method==="POST"&&path==="/api/register"){
         const body=await readJson(request),username=String(body.username||"").trim(),password=String(body.password||"");
