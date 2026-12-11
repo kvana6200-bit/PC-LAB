@@ -49,7 +49,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,hostId:body.player.id,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{}}};
+      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{}}};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -95,6 +95,20 @@ export class MatchRoom {
     }
     return new Response("Not found",{status:404});
   }
+  async finishDuel(room,winnerTeam){
+    if(!room?.duelId||room.duelCompleted)return;
+    const winner=room.players.find(p=>p.team===winnerTeam),loser=room.players.find(p=>p.team!==winnerTeam);
+    if(!winner||!loser)return;
+    const now=Math.floor(Date.now()/1000),duelId=room.duelId;
+    await this.env.DB.batch([
+      this.env.DB.prepare("UPDATE users SET wins=wins+1 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(winner.id,duelId),
+      this.env.DB.prepare("UPDATE users SET losses=losses+1 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(loser.id,duelId),
+      this.env.DB.prepare("UPDATE duels SET status='completed',updated_at=?1 WHERE id=?2 AND status='accepted'").bind(now,duelId)
+    ]);
+    room.duelCompleted=true;
+    await this.state.storage.put("room",room);
+    this.broadcast({type:"duel_completed",duelId,winnerId:winner.id,loserId:loser.id});
+  }
   async onMessage(id,raw){
     let msg;try{msg=JSON.parse(raw);}catch{return;}
     if(!msg||typeof msg!=="object")return;
@@ -117,13 +131,13 @@ export class MatchRoom {
       if(killerId&&killerId!==id&&room.players.some(p=>p.id===killerId))match.kills[killerId]=(match.kills[killerId]||0)+1;
       await this.state.storage.put("room",room);this.broadcast({type:"player_death",playerId:id,killerId:killerId||null,kills:match.kills});
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
-      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
+      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);if(room.duelId&&(match.score.CT>=13||match.score.T>=13))await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
     }
     if(msg.type==="round_timeout"){
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||room.hostId!==id||!match?.started)return;
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
       const winner=alive.CT===alive.T?null:(alive.CT>alive.T?"CT":"T");if(winner)match.score[winner]=(match.score[winner]||0)+1;
-      match.started=false;await this.state.storage.put("room",room);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
+      match.started=false;await this.state.storage.put("room",room);if(room.duelId&&(match.score.CT>=13||match.score.T>=13))await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
     }
     if(msg.type==="next_round"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
@@ -258,6 +272,7 @@ export default {
       }
       if(path==="/api/duels"&&request.method==="GET"){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        await env.DB.prepare("UPDATE duels SET status='expired',updated_at=?1 WHERE status IN ('pending','accepted') AND expires_at<=?1").bind(Math.floor(Date.now()/1000)).run();
         const rows=await env.DB.prepare("SELECT d.id,d.challenger_id,d.challenged_id,d.status,d.room_code,d.created_at,d.updated_at,d.expires_at,u.username AS opponent FROM duels d JOIN users u ON u.id=CASE WHEN d.challenger_id=?1 THEN d.challenged_id ELSE d.challenger_id END WHERE d.challenger_id=?1 OR d.challenged_id=?1 ORDER BY d.created_at DESC LIMIT 50").bind(auth.user.id).all();
         return json({duels:(rows.results||[]).map(d=>({...d,incoming:d.challenged_id===auth.user.id}))},200,cors);
       }
@@ -283,7 +298,7 @@ export default {
         const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
         const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
         const player={id:auth.user.id,username:auth.user.username,team:"CT"};
-        const created=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:"1v1",map:"factory",player})});
+        const created=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:"1v1",map:"factory",player,duelId})});
         const roomData=await created.json();if(!created.ok)return json(roomData,created.status,cors);
         const ticket=randomToken();
         await stub.fetch("https://room.internal/ticket",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({playerId:auth.user.id,ticket})});
