@@ -203,7 +203,7 @@ export default {
         if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return json({error:"Некорректный никнейм."},400,cors);
         const user=await env.DB.prepare("SELECT id,username FROM users WHERE username_key=?1 AND id<>?2").bind(username.toLowerCase(),auth.user.id).first();
         if(!user)return json({user:null},200,cors);
-        const relation=await env.DB.prepare("SELECT id FROM friends WHERE user_a=?1 AND user_b=?2 UNION SELECT id FROM friend_requests WHERE (sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1) LIMIT 1").bind(auth.user.id,user.id).first();
+        const relation=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1) UNION SELECT id FROM friend_requests WHERE (sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1) LIMIT 1").bind(auth.user.id,user.id).first();
         return json({user:relation?null:{id:user.id,username:user.username,online:false}},200,cors);
       }
       if(path==="/api/friends/add"&&request.method==="POST"){
