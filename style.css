@@ -1159,3 +1159,46 @@ canvas{width:100%!important;height:100%!important}
 .player-profile-stats small{display:block;margin-top:4px;color:#8498a3;font-size:8px;letter-spacing:.7px}
 #playerProfileContent .account-submit{width:100%;border-color:#39b9d8;background:linear-gradient(110deg,#087d9d,#19a8c9);color:#f3fcff}
 @media(max-width:520px){.duel-row{align-items:flex-start;flex-direction:column}.duel-actions{justify-content:flex-start}.player-profile-stats{grid-template-columns:repeat(2,1fr)}}
+
+
+/* Main-menu environment depth pass: layered industrial backdrop, CS-style atmosphere. */
+#menu .home-operator-stage{background:#172a36;perspective:900px;isolation:isolate}
+#menu .factory-scene-v3{transform:scale(1.035);transform-origin:50% 58%;animation:menu-scene-drift 24s ease-in-out infinite alternate;will-change:transform}
+#menu .factory-scene-v3:before{
+  content:"";position:absolute;z-index:1;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,transparent 0 38%,#142b3a22 39%,#0b1a25aa 100%),
+    repeating-linear-gradient(90deg,transparent 0 11.8%,#142b3b88 12% 12.35%,transparent 12.6% 24%),
+    linear-gradient(105deg,transparent 0 36%,#dce8e733 37%,transparent 47% 100%);
+  mix-blend-mode:multiply;
+}
+#menu .factory-scene-v3:after{
+  content:"";position:absolute;z-index:2;inset:-12%;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 35%,transparent 0 34%,#08172222 72%,#06111bd9 100%),
+    linear-gradient(112deg,transparent 0 40%,#d9e8e51a 48%,transparent 56% 100%);
+  animation:menu-atmosphere 13s ease-in-out infinite alternate;
+}
+#menu .factory-glass{transform:perspective(700px) rotateY(-3deg);filter:contrast(1.08);box-shadow:0 12px 30px #07172277,inset 0 0 28px #dce8e522}
+#menu .factory-vessel{filter:drop-shadow(0 16px 13px #07131d88);transform:perspective(650px) rotateY(5deg)}
+#menu .vessel-b{transform:perspective(650px) rotateY(-7deg)}
+#menu .factory-pipe{filter:drop-shadow(7px 5px 5px #07131d88)}
+#menu .factory-catwalk{box-shadow:0 12px 24px #07131d88;transform:perspective(500px) rotateX(-3deg);transform-origin:50% 0}
+#menu .factory-ground{height:27%;background:
+  linear-gradient(180deg,#52636b 0%,#263c48 18%,#132733 100%),
+  repeating-linear-gradient(90deg,#182b36 0 18%,#304653 18.5% 19%,#1c303c 19.5% 38%);
+  clip-path:polygon(0 13%,100% 0,100% 100%,0 100%)}
+#menu .factory-haze{z-index:2;opacity:.72;background:
+  radial-gradient(ellipse at 48% 58%,#d4e0df20 0 8%,transparent 48%),
+  linear-gradient(90deg,#d6e0df28,transparent 35% 70%,#10243188),
+  linear-gradient(0deg,#142a37 0%,transparent 45%);
+  animation:menu-haze-shift 18s ease-in-out infinite alternate}
+#menu .home-operator-stage canvas.menu-operator-canvas{z-index:4!important}
+#menu .operator-status{z-index:6;backdrop-filter:blur(5px);box-shadow:0 5px 18px #06111b66}
+@keyframes menu-scene-drift{0%{transform:scale(1.035) translate3d(-.35%,.15%,0)}100%{transform:scale(1.075) translate3d(.45%,-.25%,0)}}
+@keyframes menu-atmosphere{0%{opacity:.55;transform:translateX(-1%)}100%{opacity:.9;transform:translateX(1%)}}
+@keyframes menu-haze-shift{0%{background-position:0 0,0 0,0 0}100%{background-position:2% 0,1.5% 0,0 0}}
+@media(prefers-reduced-motion:reduce){
+ #menu .factory-scene-v3,#menu .factory-scene-v3:after,#menu .factory-haze{animation:none!important}
+}
+@media(max-width:760px){#menu .factory-scene-v3{animation:none}}
