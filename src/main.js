@@ -114,17 +114,35 @@ function getRemotePlayer(id){
   legs.position.y=.22;legs.userData.playerId=id;root.add(legs);
   const flash=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc15a}));
   flash.position.set(0,1.15,-.62);flash.visible=false;root.add(flash);
-  scene.add(root);remote={root,flash,target:new THREE.Vector3(),yaw:0,flashUntil:0};remotePlayers.set(id,remote);return remote;
+  const weaponModel=new THREE.Group();weaponModel.position.set(.34,1.08,-.34);weaponModel.rotation.y=-.12;root.add(weaponModel);
+  const weaponMat=new THREE.MeshStandardMaterial({color:0x26323a,metalness:.55,roughness:.48});
+  const darkMat=new THREE.MeshStandardMaterial({color:0x111820,roughness:.8});
+  const barrel=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.62),weaponMat);barrel.position.z=-.27;weaponModel.add(barrel);
+  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.18,.15,.34),darkMat);receiver.position.z=.02;weaponModel.add(receiver);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(.10,.22,.13),weaponMat);grip.position.set(0,-.17,.10);grip.rotation.x=-.18;weaponModel.add(grip);
+  const pistol=new THREE.Group();const pslide=new THREE.Mesh(new THREE.BoxGeometry(.12,.10,.34),weaponMat);pslide.position.z=-.10;pistol.add(pslide);
+  const pgrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.20,.12),darkMat);pgrip.position.set(0,-.13,.07);pgrip.rotation.x=-.16;pistol.add(pgrip);weaponModel.add(pistol);
+  const knife=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.36),new THREE.MeshStandardMaterial({color:0xb8c3c9,metalness:.85,roughness:.25}));blade.position.z=-.18;knife.add(blade);
+  const handle=new THREE.Mesh(new THREE.BoxGeometry(.075,.07,.17),darkMat);handle.position.z=.08;knife.add(handle);weaponModel.add(knife);
+  scene.add(root);remote={root,flash,weaponModel,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
+}
+function setRemoteWeapon(remote,id){
+  if(!remote?.weaponModel)return;
+  remote.weapon=Number(id)||0;
+  remote.weaponModel.visible=remote.weapon!==3;
+  remote.pistol.visible=remote.weapon===2||remote.weapon===4;
+  remote.knife.visible=remote.weapon===3;
+  remote.weaponModel.scale.setScalar([8,1,2,3,4,5,6,7,9,10].includes(remote.weapon)?1:.82);
 }
 window.addEventListener('fable-online-message',event=>{
   const data=event.detail;if(!data)return;
   if(data.type==='state'&&data.playerId){
     const remote=getRemotePlayer(data.playerId);
     remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
-    remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;remote.weapon=Number(data.weapon)||0;remote.ammo=Number(data.ammo)||0;remote.reserve=Number(data.reserve)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
+    remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;setRemoteWeapon(remote,Number(data.weapon)||0);remote.ammo=Number(data.ammo)||0;remote.reserve=Number(data.reserve)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
   }else if(data.type==='action'&&data.action==='hit'&&data.targetId===window.fableOnlinePlayerId){
-    damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)),data.playerId);
-  }else if(data.type==='action'&&data.playerId&&data.action==='weapon'){const remote=getRemotePlayer(data.playerId);remote.weapon=Number(data.weapon)||0;}else if(data.type==='action'&&data.playerId&&data.action==='reload'){const remote=getRemotePlayer(data.playerId);remote.reloading=true;}else if(data.type==='action'&&data.playerId&&data.action==='fire'){
+    damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)),data.playerId);notify('УРОН: '+Math.max(1,Math.min(100,Number(data.damage)||0)));
+  }else if(data.type==='action'&&data.playerId&&data.action==='weapon'){const remote=getRemotePlayer(data.playerId);setRemoteWeapon(remote,Number(data.weapon)||0);}else if(data.type==='action'&&data.playerId&&data.action==='reload'){const remote=getRemotePlayer(data.playerId);remote.reloading=true;}else if(data.type==='action'&&data.playerId&&data.action==='fire'){
     const remote=getRemotePlayer(data.playerId);remote.flashUntil=performance.now()+110;remote.flash.visible=true;
   }else if(data.type==='player_death'&&data.playerId){const remote=remotePlayers.get(data.playerId);if(remote){remote.alive=false;remote.root.visible=false;}if(data.killerId===window.fableOnlinePlayerId){kills++;hudUpdate();}}else if(data.type==='round_end'){window.rebornOnlineRoundEnd?.(data);}else if(data.type==='round_start'){window.rebornOnlineRoundStart?.(data);}else if(data.type==='presence'&&data.online===false&&data.playerId){
     const remote=remotePlayers.get(data.playerId);if(remote){scene.remove(remote.root);remotePlayers.delete(data.playerId);}
@@ -1070,7 +1088,7 @@ function shoot(){
     if(remoteTarget&&remoteTarget!==window.fableOnlinePlayerId){
       const zone=hit.object===remotePlayers.get(remoteTarget)?.root.children[1]?'head':'body';
       const damage=weapon===8?100:Math.max(1,Math.round(GAME_DAMAGE*(zone==='head'?2:1)));
-      window.fableOnlineSend?.({type:'action',action:'hit',targetId:remoteTarget,damage,weapon});
+      window.fableOnlineSend?.({type:'action',action:'hit',targetId:remoteTarget,damage,weapon,zone});
       notify('ПОПАДАНИЕ ПО ИГРОКУ');
     }
     const bot=bots.find(b=>b.alive&&b.root.getObjectById(hit.object.id));
