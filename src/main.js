@@ -730,49 +730,6 @@ const ctModelPromise=ctModelLoader.loadAsync(new URL('../assets/models/ct_agent_
   console.warn('CT character model could not be loaded:',error);
   return null;
 });
-const menuCharacterScene=new THREE.Scene();
-menuCharacterScene.background=new THREE.Color(0x536d7d);
-const menuCharacterCamera=new THREE.PerspectiveCamera(32,1,.1,30);
-menuCharacterCamera.position.set(0,1.55,5.4);
-menuCharacterCamera.lookAt(0,.92,0);
-menuCharacterScene.add(new THREE.HemisphereLight(0xdcecff,0x263542,2.0));
-const menuKeyLight=new THREE.DirectionalLight(0xffe1bd,2.2);menuKeyLight.position.set(-3,5,4);menuCharacterScene.add(menuKeyLight);
-const menuFillLight=new THREE.DirectionalLight(0x79b9e8,1.1);menuFillLight.position.set(3,2,-3);menuCharacterScene.add(menuFillLight);
-let menuCharacterMixer=null,menuCharacterReady=false;
-const menuCharacterStage=document.querySelector('.home-operator-stage');
-function sizeMenuCharacterView(){
-  if(!menuCharacterStage||renderer.domElement.parentElement!==menuCharacterStage)return;
-  const w=Math.max(1,menuCharacterStage.clientWidth),h=Math.max(1,menuCharacterStage.clientHeight);
-  menuCharacterCamera.aspect=w/h;menuCharacterCamera.updateProjectionMatrix();renderer.setSize(w,h,false);
-}
-function showMenuCharacter(){
-  if(!menuCharacterStage)return;
-  if(renderer.domElement.parentElement!==menuCharacterStage)menuCharacterStage.appendChild(renderer.domElement);
-  renderer.domElement.classList.add('menu-character-canvas');
-  sizeMenuCharacterView();
-}
-function showGameView(){
-  if(renderer.domElement.parentElement!==document.body)document.body.appendChild(renderer.domElement);
-  renderer.domElement.classList.remove('menu-character-canvas');
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,Math.max(.75,Math.min(1.25,Number(savedGameSettings.graphics)||1))));
-}
-ctModelPromise.then(gltf=>{
-  if(!gltf)return;
-  const model=cloneSkinnedModel(gltf.scene);
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-  const scale=1.92/Math.max(.01,size.y);
-  model.scale.setScalar(scale);
-  model.position.set(-(bounds.min.x+bounds.max.x)*.5*scale,-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*.5*scale);
-  menuCharacterScene.add(model);
-  if(gltf.animations?.length){
-    menuCharacterMixer=new THREE.AnimationMixer(model);
-    const idle=gltf.animations.find(clip=>/idle|stand/i.test(clip.name))||gltf.animations[0];
-    menuCharacterMixer.clipAction(idle).play();
-  }
-  menuCharacterReady=true;
-  showMenuCharacter();
-}).catch(error=>console.warn('Menu character failed to load:',error));
 
 function attachCtModel(bot){
   ctModelPromise.then(gltf=>{
@@ -1226,7 +1183,7 @@ function startMatch(){
   kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
-  menu.style.display='none';hud.style.display='block';showGameView();enterGameplay();
+  menu.style.display='none';hud.style.display='block';enterGameplay();
 }
 window.rebornStartMatch=startMatch;
 function onlineApplyRoundEnd(data){
@@ -1271,7 +1228,7 @@ function confirmExitMatch(){
   exitConfirmOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
   $('#exitConfirm').classList.remove('visible');$('#exitConfirm').setAttribute('aria-hidden','true');
   $('#buyMenu').classList.remove('open');$('#buyMenu').setAttribute('aria-hidden','true');
-  controls.unlock();hud.style.display='none';menu.style.display='grid';showMenuCharacter();
+  controls.unlock();hud.style.display='none';menu.style.display='grid';
   $('#menuTitle').innerHTML='МАТЧ <em>ЗАВЕРШЁН</em>';
   $('#menuText').textContent='Ты покинул матч. Нажми «Играть», чтобы начать новый.';
   setLoop('menu_music',true,.22);
@@ -1280,7 +1237,7 @@ $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
 menu.addEventListener('pointerdown',()=>{if(!matchActive&&!matchEnded)setLoop('menu_music',true,.22);});
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';showMenuCharacter();setLoop('menu_music',true,.22);}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
@@ -1466,11 +1423,6 @@ let previous=performance.now(),hudClock=0;
 function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min((now-previous)/1000,.04);previous=now;
-  if(!matchActive&&menu.style.display!=='none'&&menuCharacterReady){
-    if(menuCharacterMixer)menuCharacterMixer.update(dt);
-    renderer.render(menuCharacterScene,menuCharacterCamera);
-    return;
-  }
   updateOnlinePlayers(dt,now);
   onlineStateClock+=dt;
   if(onlineStateClock>=.08){
