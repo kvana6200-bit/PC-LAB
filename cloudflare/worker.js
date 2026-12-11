@@ -104,7 +104,7 @@ export class MatchRoom {
       await this.state.storage.put("room",room);this.broadcast({type:"presence",playerId:id,online:false,room:safeRoom(room)});return;
     }
     if(msg.type==="state"){
-      this.broadcast({type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving,weapon:clampNum(msg.weapon,0,10),health:clampNum(msg.health,0,100),armor:clampNum(msg.armor,0,100),alive:msg.alive!==false},id);return;
+      this.broadcast({type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving,weapon:clampNum(msg.weapon,0,10),health:clampNum(msg.health,0,100),armor:clampNum(msg.armor,0,100),ammo:clampNum(msg.ammo,0,200),reserve:clampNum(msg.reserve,0,500),alive:msg.alive!==false},id);return;
     }
     if(msg.type==="action"&&msg.action==="start"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
