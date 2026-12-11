@@ -1,0 +1,149 @@
+/* FABLE STRIKE 2 — CS2-inspired lobby skin (original UI, not Valve Panorama) */
+:root{
+  --fs2-accent:#c5d98b;
+  --fs2-accent-2:#83c9c7;
+  --fs2-bg:#0c1216;
+  --fs2-panel:#141e23;
+  --fs2-panel-2:#1b292e;
+  --fs2-line:#35474b;
+  --fs2-muted:#8da1a3;
+}
+#menu.main-menu.cs-menu{
+  background:var(--fs2-bg)!important;
+  color:#e7eeeb!important;
+}
+#menu .cs-topbar{
+  background:linear-gradient(90deg,#0b1115,#172328 60%,#10191d)!important;
+  border-bottom:1px solid var(--fs2-line)!important;
+}
+#menu .cs-logo,#menu .cs-profile{color:#eaf0ed!important}
+#menu .cs-status-dot{background:var(--fs2-accent-2)!important;box-shadow:0 0 10px #83c9c780!important}
+#menu .cs-avatar{
+  border-color:#607579!important;background:#1c2b30!important;color:var(--fs2-accent)!important;
+}
+#menu .cs-menu-body.menu-v3>.cs-sidebar{
+  background:linear-gradient(180deg,#172328,#10191d)!important;
+  border-right:1px solid var(--fs2-line)!important;
+}
+#menu .cs-section-label{color:#91a5a7!important}
+#menu .cs-play-button{
+  border:1px solid #d5e4a0!important;
+  background:linear-gradient(105deg,#c5d98b,#9ebd72)!important;
+  color:#17201b!important;
+  box-shadow:0 7px 22px #0007, inset 0 1px #ffffff55!important;
+}
+#menu .cs-play-button:hover{filter:brightness(1.09)!important}
+#menu .cs-nav-item>span:first-child{color:var(--fs2-accent-2)!important}
+#menu .cs-nav-item,
+#menu .cs-sidebar .cs-nav-button{color:#aab9b8!important}
+#menu .cs-sidebar .cs-nav-button:hover,
+#menu .cs-sidebar .cs-nav-button:focus-visible{
+  color:#e9f2e9!important;border-color:#83c9c755!important;
+  background:linear-gradient(90deg,#83c9c71c,#83c9c704)!important;
+  box-shadow:inset 3px 0 var(--fs2-accent-2)!important;
+}
+#menu .cs-main{
+  background:radial-gradient(ellipse at 75% 34%,#83c9c71b,transparent 39%),
+    linear-gradient(115deg,#18252a 0%,#233237 55%,#111b20 100%)!important;
+}
+#menu .cs-main:before{
+  background:linear-gradient(90deg,#10191fe8 0%,#10191f88 48%,#10191f25 100%),
+    repeating-linear-gradient(0deg,transparent 0 39px,#ffffff07 40px),
+    repeating-linear-gradient(90deg,transparent 0 59px,#ffffff06 60px)!important;
+}
+#menu .home-news-heading,
+#menu .home-store-tabs{color:#dce7e2!important}
+#menu .home-news-heading>span,
+#menu .home-store-tabs>b{color:var(--fs2-accent)!important}
+#menu .home-news-heading i,
+#menu .home-store-tabs i{color:#819798!important}
+#menu .home-news-card{
+  border-color:#405256!important;
+  background:linear-gradient(145deg,#1c2b30,#111b20)!important;
+  box-shadow:0 10px 28px #0005!important;
+}
+#menu .home-news-copy small{color:#8eaaa8!important}
+#menu .home-news-copy h2,
+#menu .home-news-copy h3{color:#e8efeb!important}
+#menu .home-news-copy p{color:#aabbb8!important}
+#menu .home-news-image{filter:saturate(.78) contrast(1.04)}
+#menu .home-store{border-top-color:#405256!important}
+#menu .home-store-tabs{border-bottom-color:#405256!important}
+#menu .home-store-item{background:#142126!important;border-color:#35494d!important}
+#menu .home-store-item small{color:#8ca2a1!important}
+#menu .home-store-item b{color:#dfe9e3!important}
+#menu .home-store-item em{color:var(--fs2-accent)!important}
+#menu .store-crate{border-color:#52696b!important}
+#menu .operator-status{
+  border:1px solid #83c9c766!important;
+  background:#0b171bd9!important;color:#c5d98b!important;
+}
+#menu .operator-status i{background:#83c9c7!important;box-shadow:0 0 9px #83c9c7!important}
+#menu .cs-news-strip{border-top-color:#405256!important;color:#9eb0ae!important}
+#menu .cs-news-tag{background:var(--fs2-accent)!important;color:#152019!important}
+#menu .cs-news-strip b{color:#e5eeea!important}
+#menu .cs-footer{
+  background:#0a1115!important;border-top-color:#34464a!important;color:#73898a!important;
+}
+#mapSelectionScreen{
+  background:radial-gradient(ellipse at 65% 35%,#83c9c71b,transparent 42%),#0c1418!important;
+  color:#e8efeb!important;
+}
+#mapSelectionScreen .map-select-header,
+#mapSelectionScreen .map-select-sidebar,
+#mapSelectionScreen .map-select-footer{
+  background:#111c21!important;border-color:#35474b!important;
+}
+#mapSelectionScreen .map-select-kind,
+#mapSelectionScreen .map-select-toolbar span,
+#mapSelectionScreen .map-select-sidebar small{color:#8da4a3!important}
+#mapSelectionScreen .map-select-sidebar b.active{
+  color:var(--fs2-accent)!important;border-left-color:var(--fs2-accent)!important;
+}
+#mapSelectionScreen .map-tile{
+  background:#172429!important;border-color:#354a4e!important;color:#e5ece8!important;
+}
+#mapSelectionScreen .map-tile.selected,
+#mapSelectionScreen .map-tile:hover{
+  border-color:var(--fs2-accent-2)!important;box-shadow:0 0 0 1px #83c9c755!important;
+}
+#mapSelectionScreen .map-tile-name{color:#e9f0eb!important}
+#mapSelectionScreen .map-tile-name i,
+#mapSelectionScreen .map-tile em{color:var(--fs2-accent)!important}
+#mapSelectionScreen button,
+#settingsModal .settings-close,
+#settingsModal .settings-actions button{
+  transition:filter .16s ease,border-color .16s ease,background .16s ease,transform .16s ease;
+}
+#mapSelectionScreen #mapSelectGo,
+#settingsModal #saveSettings{
+  background:linear-gradient(105deg,#c5d98b,#9ebd72)!important;
+  border-color:#d5e4a0!important;color:#17201b!important;
+}
+#mapSelectionScreen .cs-mode-picker button.selected{
+  border-color:var(--fs2-accent-2)!important;
+  background:#83c9c71c!important;color:#d9f0e9!important;
+  box-shadow:inset 0 -2px var(--fs2-accent-2)!important;
+}
+#settingsModal .settings-panel,
+#accountModal .account-panel,
+#onlineModal .online-panel{
+  background:linear-gradient(145deg,#1b2a2f,#0e171c 75%)!important;
+  border-color:#52696b!important;border-top-color:var(--fs2-accent-2)!important;
+}
+#settingsModal .settings-head small,
+#settingsModal .settings-group label b{color:var(--fs2-accent)!important}
+#settingsModal input[type=range],
+#settingsModal input[type=checkbox]{accent-color:var(--fs2-accent-2)!important}
+#settingsModal select{background:#0d171b!important;border-color:#40575b!important}
+#settingsModal .settings-actions #saveSettings{
+  background:var(--fs2-accent)!important;border-color:#d5e4a0!important;color:#17201b!important;
+}
+#menu button:focus-visible,
+#mapSelectionScreen button:focus-visible{
+  outline:2px solid var(--fs2-accent-2)!important;outline-offset:3px!important;
+}
+@media(max-width:760px){
+  #menu .cs-topbar{background:#101a1f!important}
+  #menu .cs-play-button{background:linear-gradient(105deg,#c5d98b,#9ebd72)!important}
+}
