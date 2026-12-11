@@ -769,9 +769,16 @@ function attachCtModel(bot){
       bot.currentCharacterAction=null;
       setCtCharacterAnimation(bot,'idle');
     }
-    for(const part of [...bot.visualHitParts]){
-      part.material=Array.isArray(part.material)?part.material.map(m=>{const c=m.clone();c.colorWrite=false;c.depthWrite=false;return c;}):part.material.clone();
-      if(!Array.isArray(part.material)){part.material.colorWrite=false;part.material.depthWrite=false;}
+    const hideHitMaterial=material=>{
+      const hidden=material.clone();
+      hidden.colorWrite=false;
+      hidden.depthWrite=false;
+      hidden.transparent=true;
+      hidden.opacity=0;
+      return hidden;
+    };
+    for(const part of bot.visualHitParts){
+      part.material=Array.isArray(part.material)?part.material.map(hideHitMaterial):hideHitMaterial(part.material);
     }
   });
 }
