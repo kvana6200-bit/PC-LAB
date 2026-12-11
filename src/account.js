@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const modal = $("accountModal"), formView = $("accountFormView"), profileView = $("accountProfileView");
 const disconnected = $("accountDisconnected"), form = $("accountForm"), message = $("accountMessage");
 const tokenKey = "fableStrikeSession";
-let mode = "login", currentUser = null, friendRefreshTimer = null, duelRefreshTimer = null;
+let mode = "login", currentUser = null, friendRefreshTimer = null, duelRefreshTimer = null, duelsInitialized = false;
 const friendsModal=$("friendsModal"), profileModal=$("playerProfileModal");
 const joinedDuels=(()=>{try{return new Set(JSON.parse(localStorage.getItem("fableJoinedDuels")||"[]"));}catch{return new Set();}})();
 function saveJoinedDuels(){try{localStorage.setItem("fableJoinedDuels",JSON.stringify([...joinedDuels]));}catch{}}
@@ -73,6 +73,7 @@ async function loadDuels(){
  if(!currentUser||!apiReady())return;
  try{
   const data=await request("/api/duels",{method:"GET"}),items=data.duels||[];renderDuels(items);
+  if(!duelsInitialized){duelsInitialized=true;for(const duel of items){if(duel.status==="accepted"&&duel.room_code)joinedDuels.add(duel.id);}saveJoinedDuels();return;}
   for(const duel of items){
    if(duel.status!=="accepted"||!duel.room_code||joinedDuels.has(duel.id)||!window.fableOnlineConnectDuel)continue;
    joinedDuels.add(duel.id);saveJoinedDuels();
