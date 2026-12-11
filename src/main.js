@@ -115,21 +115,23 @@ function getRemotePlayer(id){
   const flash=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffc15a}));
   flash.position.set(0,1.15,-.62);flash.visible=false;root.add(flash);
   const weaponModel=new THREE.Group();weaponModel.position.set(.34,1.08,-.34);weaponModel.rotation.y=-.12;root.add(weaponModel);
+  const rifle=new THREE.Group();weaponModel.add(rifle);
   const weaponMat=new THREE.MeshStandardMaterial({color:0x26323a,metalness:.55,roughness:.48});
   const darkMat=new THREE.MeshStandardMaterial({color:0x111820,roughness:.8});
-  const barrel=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.62),weaponMat);barrel.position.z=-.27;weaponModel.add(barrel);
-  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.18,.15,.34),darkMat);receiver.position.z=.02;weaponModel.add(receiver);
-  const grip=new THREE.Mesh(new THREE.BoxGeometry(.10,.22,.13),weaponMat);grip.position.set(0,-.17,.10);grip.rotation.x=-.18;weaponModel.add(grip);
+  const barrel=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.62),weaponMat);barrel.position.z=-.27;rifle.add(barrel);
+  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.18,.15,.34),darkMat);receiver.position.z=.02;rifle.add(receiver);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(.10,.22,.13),weaponMat);grip.position.set(0,-.17,.10);grip.rotation.x=-.18;rifle.add(grip);
   const pistol=new THREE.Group();const pslide=new THREE.Mesh(new THREE.BoxGeometry(.12,.10,.34),weaponMat);pslide.position.z=-.10;pistol.add(pslide);
   const pgrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.20,.12),darkMat);pgrip.position.set(0,-.13,.07);pgrip.rotation.x=-.16;pistol.add(pgrip);weaponModel.add(pistol);
   const knife=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.36),new THREE.MeshStandardMaterial({color:0xb8c3c9,metalness:.85,roughness:.25}));blade.position.z=-.18;knife.add(blade);
   const handle=new THREE.Mesh(new THREE.BoxGeometry(.075,.07,.17),darkMat);handle.position.z=.08;knife.add(handle);weaponModel.add(knife);
-  scene.add(root);remote={root,flash,weaponModel,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
+  scene.add(root);remote={root,flash,weaponModel,rifle,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
 }
 function setRemoteWeapon(remote,id){
   if(!remote?.weaponModel)return;
   remote.weapon=Number(id)||0;
-  remote.weaponModel.visible=remote.weapon!==3;
+  remote.weaponModel.visible=true;
+  remote.rifle.visible=![2,3,4].includes(remote.weapon);
   remote.pistol.visible=remote.weapon===2||remote.weapon===4;
   remote.knife.visible=remote.weapon===3;
   remote.weaponModel.scale.setScalar([8,1,2,3,4,5,6,7,9,10].includes(remote.weapon)?1:.82);
