@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinnedModel } from 'three/addons/utils/SkeletonUtils.js';
 import { playSound, setLoop } from './audio.js';
 
 // COUNTER STRIKE: REBORN — single-player Deathmatch prototype
@@ -723,7 +725,65 @@ function spawnTracer(start,end,color=0xffd36a){
 }
 const bots = [];
 const botColors = [0x47616a,0x596c51,0x6a5142,0x45536f,0x75634a,0x4c6660];
-globalThis.makeBot = function makeBot(index, x, z) {
+globalThis.makeBot = const ctModelLoader=new GLTFLoader();
+const ctModelPromise=ctModelLoader.loadAsync(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href).catch(error=>{
+  console.warn('CT character model could not be loaded:',error);
+  return null;
+});
+function attachCtModel(bot){
+  ctModelPromise.then(gltf=>{
+    if(!gltf||!bot.root.parent)return;
+    const model=cloneSkinnedModel(gltf.scene);
+    model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model);
+    const size=bounds.getSize(new THREE.Vector3());
+    const height=Math.max(.01,size.y);
+    const scale=1.78/height;
+    model.scale.setScalar(scale);
+    model.position.set(
+      -(bounds.min.x+bounds.max.x)*.5*scale,
+      -bounds.min.y*scale,
+      -(bounds.min.z+bounds.max.z)*.5*scale
+    );
+    model.traverse(object=>{
+      if(object.isMesh){
+        object.castShadow=false;
+        object.receiveShadow=false;
+        if(object.material){object.material=Array.isArray(object.material)?object.material.map(m=>m.clone()):object.material.clone();}
+      }
+    });
+    bot.root.add(model);
+    bot.characterModel=model;
+    if(gltf.animations?.length){
+      bot.mixer=new THREE.AnimationMixer(model);
+      const clips=gltf.animations;
+      const findClip=names=>clips.find(clip=>names.some(name=>clip.name.toLowerCase().includes(name)));
+      const idle=findClip(['idle','stand'])||clips[0];
+      const walk=findClip(['walk']);
+      const run=findClip(['run'])||walk||idle;
+      bot.characterActions={
+        idle:idle?bot.mixer.clipAction(idle):null,
+        walk:walk?bot.mixer.clipAction(walk):null,
+        run:run?bot.mixer.clipAction(run):null
+      };
+      bot.currentCharacterAction=null;
+      setCtCharacterAnimation(bot,'idle');
+    }
+    for(const part of [...bot.visualHitParts]){
+      part.material=Array.isArray(part.material)?part.material.map(m=>{const c=m.clone();c.colorWrite=false;c.depthWrite=false;return c;}):part.material.clone();
+      if(!Array.isArray(part.material)){part.material.colorWrite=false;part.material.depthWrite=false;}
+    }
+  });
+}
+function setCtCharacterAnimation(bot,name){
+  if(!bot.characterActions)return;
+  const next=bot.characterActions[name]||bot.characterActions.idle||bot.characterActions.walk;
+  if(!next||next===bot.currentCharacterAction)return;
+  next.reset().fadeIn(.16).play();
+  if(bot.currentCharacterAction)bot.currentCharacterAction.fadeOut(.16);
+  bot.currentCharacterAction=next;
+}
+function makeBot(index, x, z) {
   const root = new THREE.Group();
   const uniform = material(botColors[index % botColors.length]);
   const skin = material(0xc59d79), boots = material(0x292d30), vest = material(0x343b3c);
@@ -755,7 +815,8 @@ globalThis.makeBot = function makeBot(index, x, z) {
     arm.position.set(side*.46,1.28,-.02); root.add(arm);arms.push(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
+  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, visualHitParts:[torso,chest,head,...legs,...feet,...arms], index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
+  if(bot.team==='blue')attachCtModel(bot);
   bots.push(bot); return bot;
 }
 // Bot factory is attached directly to globalThis above.
@@ -1247,6 +1308,7 @@ function updateBots(dt,now){
     bot.phase+=dt*7;
     const combatRange=40;
     const movingBot=dist>combatRange;
+    if(bot.mixer){bot.mixer.update(dt);setCtCharacterAnimation(bot,movingBot?'run':'idle');}
     const stride=movingBot?Math.sin(bot.phase)*.52:0;
     bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
     bot.feet[0].rotation.x=-stride*.42;bot.feet[1].rotation.x=stride*.42;
