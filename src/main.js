@@ -725,7 +725,7 @@ function spawnTracer(start,end,color=0xffd36a){
 }
 const bots = [];
 const botColors = [0x47616a,0x596c51,0x6a5142,0x45536f,0x75634a,0x4c6660];
-globalThis.makeBot = const ctModelLoader=new GLTFLoader();
+const ctModelLoader=new GLTFLoader();
 const ctModelPromise=ctModelLoader.loadAsync(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href).catch(error=>{
   console.warn('CT character model could not be loaded:',error);
   return null;
@@ -834,7 +834,7 @@ function setCtCharacterAnimation(bot,name){
   if(bot.currentCharacterAction)bot.currentCharacterAction.fadeOut(.16);
   bot.currentCharacterAction=next;
 }
-function makeBot(index, x, z) {
+globalThis.makeBot = function makeBot(index, x, z) {
   const root = new THREE.Group();
   const uniform = material(botColors[index % botColors.length]);
   const skin = material(0xc59d79), boots = material(0x292d30), vest = material(0x343b3c);
