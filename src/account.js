@@ -58,7 +58,11 @@ function renderDuels(items=[]){
  const outgoing=items.filter(d=>!d.incoming&&d.status==="pending");
  const active=items.filter(d=>d.status==="accepted");
  const history=items.filter(d=>["declined","cancelled","completed","expired"].includes(d.status));
- const row=d=>'<div class="duel-row"><div><b>'+escapeText(d.opponent)+'</b><small>'+formatDate(d.created_at)+' · '+statusLabel(d.status)+'</small></div><div class="duel-actions">'+(d.status==="pending"&&d.incoming?'<button class="friend-action" data-duel-accept="'+escapeText(d.id)+'">ПРИНЯТЬ</button><button class="friend-action" data-duel-decline="'+escapeText(d.id)+'">ОТКЛОНИТЬ</button>':d.status==="pending"?'<button class="friend-action" data-duel-cancel="'+escapeText(d.id)+'">ОТМЕНИТЬ</button>':d.status==="accepted"?'<span class="duel-active">КОМНАТА '+escapeText(d.room_code||"")+'</span>':'')+'</div></div>';
+ const row=d=>{
+  const myKills=Number(d.incoming?d.challenged_kills:d.challenger_kills)||0;
+  const detail=d.status==="completed"?(d.result==="WIN"?"ПОБЕДА":"ПОРАЖЕНИЕ")+" · "+myKills+" ФРАГОВ":statusLabel(d.status);
+  return '<div class="duel-row"><div><b>'+escapeText(d.opponent)+'</b><small>'+formatDate(d.created_at)+' · '+detail+'</small></div><div class="duel-actions">'+(d.status==="pending"&&d.incoming?'<button class="friend-action" data-duel-accept="'+escapeText(d.id)+'">ПРИНЯТЬ</button><button class="friend-action" data-duel-decline="'+escapeText(d.id)+'">ОТКЛОНИТЬ</button>':d.status==="pending"?'<button class="friend-action" data-duel-cancel="'+escapeText(d.id)+'">ОТМЕНИТЬ</button>':d.status==="accepted"?'<span class="duel-active">КОМНАТА '+escapeText(d.room_code||"")+'</span>':'')+'</div></div>';
+ };
  $("duelIncoming").innerHTML=incoming.length?incoming.map(row).join(""):'<div class="friend-empty">Входящих вызовов нет.</div>';
  $("duelOutgoing").innerHTML=outgoing.length?outgoing.map(row).join(""):'<div class="friend-empty">Исходящих вызовов нет.</div>';
  $("duelActive").innerHTML=active.length?active.map(row).join(""):'<div class="friend-empty">Активных дуэлей нет.</div>';
