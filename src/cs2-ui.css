@@ -147,3 +147,24 @@
   #menu .cs-topbar{background:#101a1f!important}
   #menu .cs-play-button{background:linear-gradient(105deg,#c5d98b,#9ebd72)!important}
 }
+
+/* CS2-inspired in-game ESC pause menu */
+.cs2-pause-overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:flex-start;padding:clamp(22px,6vw,90px);background:linear-gradient(90deg,rgba(5,10,14,.91) 0%,rgba(7,13,17,.74) 42%,rgba(7,13,17,.20) 100%),rgba(4,8,11,.22);backdrop-filter:blur(3px)}
+.cs2-pause-overlay.visible{display:flex}
+.cs2-pause-panel{width:min(440px,calc(100vw - 36px));padding:34px 32px 24px;border:1px solid #53656a;border-left:3px solid #c5d98b;border-radius:2px;background:linear-gradient(145deg,rgba(22,33,38,.98),rgba(8,15,19,.98));box-shadow:0 24px 80px #000b;text-align:left;color:#e8efeb}
+.cs2-pause-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px;letter-spacing:2px;font-size:13px}
+.cs2-pause-brand b{color:#f1f4ef;font-size:20px}.cs2-pause-brand span{color:#c5d98b;font-weight:800}
+.cs2-pause-panel>small{color:#9aaca9;font-size:10px;letter-spacing:3px;font-weight:800}
+.cs2-pause-panel h2{margin:10px 0 8px;font-size:clamp(27px,4vw,38px);letter-spacing:1px;color:#f1f4ef}
+.cs2-pause-panel p{margin:0 0 24px;color:#aab9b6;font-size:13px;line-height:1.55}
+.cs2-pause-actions{display:grid;gap:9px}
+.cs2-pause-actions button{display:flex;align-items:center;gap:13px;min-height:51px;padding:0 17px;border:1px solid #43565a;background:linear-gradient(90deg,#26383d,#18252a);color:#e8efeb;text-align:left;font-size:12px;font-weight:900;letter-spacing:1.2px;cursor:pointer;transition:.16s}
+.cs2-pause-actions button span{width:20px;color:#a9c5a1;text-align:center;font-size:16px}
+.cs2-pause-actions button:hover{border-color:#c5d98b;background:linear-gradient(90deg,#35483e,#1d2c2d);transform:translateX(3px)}
+.cs2-pause-actions .pause-primary{background:linear-gradient(100deg,#c5d98b,#9ebd72);border-color:#d5e4a0;color:#17201b}
+.cs2-pause-actions .pause-primary span{color:#17201b}
+.cs2-pause-actions .pause-primary:hover{filter:brightness(1.08)}
+.cs2-pause-actions .pause-danger{border-color:#674b43;color:#e7c2b5}
+.cs2-pause-actions .pause-danger span{color:#df9c83}
+.cs2-pause-hint{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff18;color:#7f9291;font-size:10px;letter-spacing:1px}
+@media(max-width:600px){.cs2-pause-overlay{padding:18px}.cs2-pause-panel{padding:26px 22px 20px}}
