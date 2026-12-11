@@ -27,7 +27,7 @@ if(stage){
     const model=cloneSkinnedModel(gltf.scene);
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
-    const scale=1.92/Math.max(.01,size.y);
+    const scale=2.02/Math.max(.01,size.y);
     model.scale.setScalar(scale);
     model.position.set(-(bounds.min.x+bounds.max.x)*.5*scale,-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*.5*scale);
     scene.add(model);
