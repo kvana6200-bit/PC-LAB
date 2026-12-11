@@ -100,10 +100,14 @@ export class MatchRoom {
     const winner=room.players.find(p=>p.team===winnerTeam),loser=room.players.find(p=>p.team!==winnerTeam);
     if(!winner||!loser)return;
     const now=Math.floor(Date.now()/1000),duelId=room.duelId;
+    const duel=await this.env.DB.prepare("SELECT challenger_id,challenged_id FROM duels WHERE id=?1 AND status='accepted'").bind(duelId).first();
+    if(!duel)return;
+    const challenger=room.players.find(p=>p.id===duel.challenger_id),challenged=room.players.find(p=>p.id===duel.challenged_id);
+    if(!challenger||!challenged)return;
     await this.env.DB.batch([
       this.env.DB.prepare("UPDATE users SET wins=wins+1,kills=kills+?3,deaths=deaths+?4 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(winner.id,duelId,Number(room.match.kills?.[winner.id])||0,Number(room.match.deaths?.[winner.id])||0),
       this.env.DB.prepare("UPDATE users SET losses=losses+1,kills=kills+?3,deaths=deaths+?4 WHERE id=?1 AND EXISTS (SELECT 1 FROM duels WHERE id=?2 AND status='accepted')").bind(loser.id,duelId,Number(room.match.kills?.[loser.id])||0,Number(room.match.deaths?.[loser.id])||0),
-      this.env.DB.prepare("UPDATE duels SET status='completed',updated_at=?1 WHERE id=?2 AND status='accepted'").bind(now,duelId)
+      this.env.DB.prepare("UPDATE duels SET status='completed',winner_id=?2,loser_id=?3,challenger_kills=?4,challenged_kills=?5,challenger_deaths=?6,challenged_deaths=?7,updated_at=?1 WHERE id=?8 AND status='accepted'").bind(now,winner.id,loser.id,Number(room.match.kills?.[challenger.id])||0,Number(room.match.kills?.[challenged.id])||0,Number(room.match.deaths?.[challenger.id])||0,Number(room.match.deaths?.[challenged.id])||0,duelId)
     ]);
     room.duelCompleted=true;
     await this.state.storage.put("room",room);
@@ -273,8 +277,8 @@ export default {
       if(path==="/api/duels"&&request.method==="GET"){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
         await env.DB.prepare("UPDATE duels SET status='expired',updated_at=?1 WHERE status IN ('pending','accepted') AND expires_at<=?1").bind(Math.floor(Date.now()/1000)).run();
-        const rows=await env.DB.prepare("SELECT d.id,d.challenger_id,d.challenged_id,d.status,d.room_code,d.created_at,d.updated_at,d.expires_at,u.username AS opponent FROM duels d JOIN users u ON u.id=CASE WHEN d.challenger_id=?1 THEN d.challenged_id ELSE d.challenger_id END WHERE d.challenger_id=?1 OR d.challenged_id=?1 ORDER BY d.created_at DESC LIMIT 50").bind(auth.user.id).all();
-        return json({duels:(rows.results||[]).map(d=>({...d,incoming:d.challenged_id===auth.user.id}))},200,cors);
+        const rows=await env.DB.prepare("SELECT d.id,d.challenger_id,d.challenged_id,d.status,d.room_code,d.winner_id,d.loser_id,d.challenger_kills,d.challenged_kills,d.challenger_deaths,d.challenged_deaths,d.created_at,d.updated_at,d.expires_at,u.username AS opponent FROM duels d JOIN users u ON u.id=CASE WHEN d.challenger_id=?1 THEN d.challenged_id ELSE d.challenger_id END WHERE d.challenger_id=?1 OR d.challenged_id=?1 ORDER BY d.created_at DESC LIMIT 50").bind(auth.user.id).all();
+        return json({duels:(rows.results||[]).map(d=>({...d,incoming:d.challenged_id===auth.user.id,result:d.status==="completed"?(d.winner_id===auth.user.id?"WIN":"LOSS"):null}))},200,cors);
       }
       if(path==="/api/duels/create"&&request.method==="POST"){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
