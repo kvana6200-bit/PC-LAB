@@ -31,8 +31,20 @@ if(stage){
     model.scale.setScalar(scale);
     model.position.set(-(bounds.min.x+bounds.max.x)*.5*scale,-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*.5*scale);
     scene.add(model);
-    const idle=gltf.animations.find(clip=>/idle|stand/i.test(clip.name))||gltf.animations[0];
-    if(idle){mixer=new THREE.AnimationMixer(model);mixer.clipAction(idle).play();}
+    const clips=gltf.animations||[];
+    const intro=clips.find(clip=>/intro|entrance|spawn|appear|enter|walk[_ -]?in/i.test(clip.name));
+    const idle=clips.find(clip=>/idle|stand/i.test(clip.name));
+    if(intro||idle){
+      mixer=new THREE.AnimationMixer(model);
+      if(intro){
+        const action=mixer.clipAction(intro);
+        action.setLoop(THREE.LoopOnce,1);
+        action.clampWhenFinished=true;
+        action.reset().play();
+      }else{
+        mixer.clipAction(idle).play();
+      }
+    }
     modelReady=true;
   },undefined,error=>console.error('Menu character GLB failed:',error));
   const clock=new THREE.Clock();
