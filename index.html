@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 .online-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.online-room-actions button{min-height:48px;padding:12px 14px;border:1px solid #425565;border-radius:8px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:1px;cursor:pointer;transition:.18s}.online-start{background:linear-gradient(135deg,#d9a64c,#f0c979);color:#18232b;border-color:#f0c979!important;box-shadow:0 5px 18px #d9a64c30}.online-start:hover{filter:brightness(1.1);transform:translateY(-1px)}.online-leave{background:linear-gradient(135deg,#263744,#17232d);color:#d9e3e9;border-color:#526979!important}.online-leave:hover{background:#344a59;border-color:#d9a64c!important}.online-room-actions button[hidden]{display:none}@media(max-width:480px){.online-room-actions{grid-template-columns:1fr}.online-room-actions button{min-height:46px}}
-</style>
+.friends-open{width:100%;margin-top:12px;padding:10px;background:#1a2a35;border:1px solid #536674;color:#d9e3e9;border-radius:5px;font-weight:800;cursor:pointer}.friends-panel{max-height:88vh;overflow:auto}.friends-panel h3{margin:18px 0 8px;color:#d7ad60;font-size:12px;letter-spacing:1.5px}.friends-search{display:flex;gap:8px}.friends-search input{flex:1;min-width:0}.friends-search button,.friend-action{background:#263b49;border:1px solid #526979;color:#e8eef2;padding:9px 12px;border-radius:4px;font-weight:700;cursor:pointer}.friends-section{display:grid;gap:7px;min-height:28px}.friend-row{display:flex;align-items:center;gap:10px;padding:9px;background:#17242d;border:1px solid #304451;border-radius:5px}.friend-row .friend-meta{flex:1;min-width:0}.friend-row b{display:block;color:#e6edf2}.friend-row small{color:#91a1ac}.friend-row .friend-actions{display:flex;gap:5px;flex-wrap:wrap}.friend-dot{width:8px;height:8px;border-radius:50%;background:#687782}.friend-dot.online{background:#50c78a;box-shadow:0 0 8px #50c78a88}.friend-empty{color:#91a1ac;padding:10px;font-size:12px}.cs-friend{cursor:default}@media(max-width:520px){.friends-panel{width:calc(100vw - 20px);padding:22px 16px}.friend-row{align-items:flex-start;flex-wrap:wrap}.friend-row .friend-actions{width:100%}}\n</style>
 </head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
@@ -60,11 +60,9 @@
       <div class="cs-news-strip"><span class="cs-news-tag">РЕЖИМ</span><b>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</b><span>ДО 13 ПОБЕД</span><i></i><span>НАЖМИ «ИГРАТЬ», ЧТОБЫ ВЫБРАТЬ КАРТУ</span></div>
     </main>
     <aside class="cs-right">
-      <div class="cs-friends-title">ДРУЗЬЯ <b>04</b></div>
-      <div class="cs-friend"><i>R</i><span>RAVEN<small>В СЕТИ</small></span></div>
-      <div class="cs-friend"><i>V</i><span>VORTEX<small>В МЕНЮ</small></span></div>
-      <div class="cs-friend"><i>M</i><span>MASON<small>НЕ В СЕТИ</small></span></div>
-      <div class="cs-friend"><i>K</i><span>KILO<small>В СЕТИ</small></span></div>
+      <div class="cs-friends-title">ДРУЗЬЯ <b id="friendsCount">0</b></div>
+      <div id="friendsSidebarList"><div class="cs-friend"><i>+</i><span>ВОЙДИ В АККАУНТ<small>ЧТОБЫ УВИДЕТЬ ДРУЗЕЙ</small></span></div></div>
+      <button id="friendsOpen" class="friends-open" type="button">УПРАВЛЕНИЕ ДРУЗЬЯМИ</button>
     </aside>
   </div>
   <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
@@ -328,8 +326,20 @@ window.rebornBeginMapLoading=beginMapLoading;
   </section>
 </div>
 <script type="module" src="./src/menu-character.js?v=202612111405"></script>
-<script type="module" src="./src/account.js?v=202612102015"></script>
+<script type="module" src="./src/account.js?v=202612111610"></script>
 
+
+<div id="friendsModal" class="account-modal" aria-hidden="true">
+ <section class="account-panel friends-panel" role="dialog" aria-modal="true" aria-labelledby="friendsHeading">
+  <button id="friendsClose" class="account-close" type="button" aria-label="Закрыть">×</button>
+  <div class="account-kicker">FABLE STRIKE 2 · SOCIAL</div><h2 id="friendsHeading">ДРУЗЬЯ</h2>
+  <div class="friends-search"><input id="friendSearchInput" maxlength="16" placeholder="Найти игрока по нику"><button id="friendSearchButton" type="button">НАЙТИ</button></div>
+  <div id="friendSearchResults" class="friends-section"></div>
+  <h3>ЗАЯВКИ</h3><div id="friendRequestsList" class="friends-section"><small>Загрузка…</small></div>
+  <h3>МОИ ДРУЗЬЯ</h3><div id="friendsFullList" class="friends-section"><small>Загрузка…</small></div>
+  <div id="friendsMessage" class="account-message" role="status" aria-live="polite"></div>
+ </section>
+</div>
 <div id="onlineModal" class="online-modal" aria-hidden="true">
   <section class="online-panel" role="dialog" aria-modal="true" aria-labelledby="onlineHeading">
     <button id="onlineClose" class="account-close" type="button" aria-label="Закрыть">×</button>
