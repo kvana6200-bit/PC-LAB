@@ -897,38 +897,7 @@ for(let i=0;i<allyBotCount+enemyBotCount;i++){
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
-let botsFrozenForInspection=false;
-const botFreezeButton=document.createElement('button');
-botFreezeButton.type='button';
-botFreezeButton.id='botFreezeButton';
-botFreezeButton.textContent='ЗАМОРОЗИТЬ БОТОВ · F6';
-Object.assign(botFreezeButton.style,{
-  position:'fixed',top:'14px',right:'14px',zIndex:'250',
-  padding:'11px 15px',border:'1px solid #d5a34d',
-  borderRadius:'4px',background:'#172631eF',color:'#f0d39b',
-  font:'900 10px Arial,sans-serif',letterSpacing:'1px',
-  cursor:'pointer',display:'none',boxShadow:'0 4px 18px #0008'
-});
-hud.appendChild(botFreezeButton);
-function toggleBotInspectionFreeze(){
-  if(!matchActive||matchEnded)return;
-  botsFrozenForInspection=!botsFrozenForInspection;
-  botFreezeButton.textContent=botsFrozenForInspection?'БОТЫ ЗАМОРОЖЕНЫ · F6':'ЗАМОРОЗИТЬ БОТОВ · F6';
-  botFreezeButton.style.background=botsFrozenForInspection?'#8a6530':'#172631eF';
-  botFreezeButton.style.color=botsFrozenForInspection?'#fff':'#f0d39b';
-  notify(botsFrozenForInspection?'БОТЫ ОСТАНОВЛЕНЫ — ОСМОТРИ МОДЕЛИ':'БОТЫ СНОВА ДВИГАЮТСЯ');
-}
-botFreezeButton.addEventListener('click',()=>{
-  controls.unlock();
-  toggleBotInspectionFreeze();
-});
-addEventListener('keydown',e=>{
-  if(e.code==='F6'&&!e.repeat&&matchActive&&!matchEnded){
-    e.preventDefault();
-    toggleBotInspectionFreeze();
-  }
-});
-let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
+let health=100, armor=0, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
 let money=800,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false,pauseMenuOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
 let playerMoveBlend=0,playerWalkPhase=0,playerStrafeLean=0;
@@ -1044,17 +1013,21 @@ function syncWeaponModels(){
 function setWeapon(n){
   n=Number(n);
   if(!weaponDefs[n])return;
-  if(n!==3&&!ownedWeapons.has(n)&&!ammoPools[n]){notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');return;}
-  if(n!==3&&!ownedWeapons.has(n)){ownedWeapons.add(n);persistOwnedWeapons();}
+  // Switching slots never removes a purchased weapon or grants ownership.
+  if(n!==3&&!ownedWeapons.has(n)){
+    notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');
+    return;
+  }
   if(weapon!==n&&matchActive)playSound(n===2?'draw_usp':'weapon_switch',.45);
   saveActiveWeaponAmmo();
   weapon=n;reloading=false;reloadToken++;if(n!==8)setAwpScope(false);
   if(n!==3){
-    if(!ammoPools[n]){
-      const def=weaponDefs[n];
-      ammoPools[n]={ammo:def.mag,reserve:def.reserve};
-    }
-    ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;
+    const def=weaponDefs[n];
+    if(!ammoPools[n])ammoPools[n]={ammo:def.mag,reserve:def.reserve};
+    ammo=ammoPools[n].ammo;
+    reserve=ammoPools[n].reserve;
+  }else{
+    ammo=0;reserve=0;
   }
   syncWeaponModels();
   window.fableOnlineSend?.({type:'action',action:'weapon',weapon:n});
@@ -1107,7 +1080,7 @@ function findBotPath(sx,sz,tx,tz){
 }
 function respawnPlayer(){
   const occupied=bots.filter(b=>b.alive&&b.team===playerTeam).map(b=>({x:b.root.position.x,z:b.root.position.z}));
-  const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=100;
+  const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=0;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount,killerId=null){
@@ -1218,8 +1191,7 @@ function shoot(){
 }
 function startMatch(){
   setLoop('menu_music',false);
-  botsFrozenForInspection=false;botFreezeButton.textContent='ЗАМОРОЗИТЬ БОТОВ · F6';botFreezeButton.style.background='#172631eF';botFreezeButton.style.color='#f0d39b';botFreezeButton.style.display='block';
-  kills=0;deaths=0;health=100;armor=100;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
   menu.style.display='none';hud.style.display='block';enterGameplay();
@@ -1235,7 +1207,7 @@ function onlineApplyRoundEnd(data){
 function onlineApplyRoundStart(data){
   if(!isOnlineMatch)return;
   roundNumber=Number(data.round)||roundNumber+1;roundsBlue=Number(data.score?.CT)||0;roundsRed=Number(data.score?.T)||0;
-  health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;matchSeconds=100;playerAlive=true;spectatorMode=false;spectatorBot=null;onlineTimeoutSent=false;
+  health=100;armor=0;buySeconds=15;roundFreezeSeconds=6;matchSeconds=100;playerAlive=true;spectatorMode=false;spectatorBot=null;onlineTimeoutSent=false;
   resetRoundAmmo();setWeapon(weapon);gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;matchEnded=false;hudUpdate();enterGameplay();notify('РАУНД '+roundNumber+' · ЗАКУПКА');
 }
@@ -1246,7 +1218,7 @@ function endRound(won){
   const roundReward=won?3250:1400;money+=roundReward;
   hudUpdate();playSound(won?'round_win':'round_lose',.8);notify((won?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ')+' · +$'+roundReward);
   if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
-  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=100;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();enterGameplay();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
+  roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=0;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();enterGameplay();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
   if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
@@ -1316,14 +1288,6 @@ addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;if(e.button==
 addEventListener('blur',()=>{mouseFireHeld=false;});
 document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
-  if(botsFrozenForInspection){
-    for(const bot of bots){
-      if(!bot.alive)continue;
-      if(bot.mixer)bot.mixer.update(dt);
-      setCtCharacterAnimation(bot,'idle');
-    }
-    return;
-  }
   if(roundFreezeSeconds>0)return;
   const living=bots.filter(b=>b.alive);
   // Solid body separation: resolve overlap several times before AI movement.
