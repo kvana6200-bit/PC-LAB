@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS duels (
+  id TEXT PRIMARY KEY,
+  challenger_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  challenged_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined','cancelled','completed','expired')),
+  room_code TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  CHECK(challenger_id <> challenged_id)
+);
+CREATE INDEX IF NOT EXISTS duels_challenger_created_idx ON duels(challenger_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS duels_challenged_created_idx ON duels(challenged_id,created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS duels_one_active_pair_idx
+ON duels(CASE WHEN challenger_id < challenged_id THEN challenger_id ELSE challenged_id END,
+         CASE WHEN challenger_id < challenged_id THEN challenged_id ELSE challenger_id END)
+WHERE status IN ('pending','accepted');
