@@ -49,7 +49,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,hostId:body.player.id,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[]};
+      const room={code:body.code,hostId:body.player.id,mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",createdAt:Date.now(),players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{}}};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -58,6 +58,7 @@ export class MatchRoom {
       const body=await request.json(),room=await this.state.storage.get("room");
       if(!room)return json({error:"Комната не найдена."},404);
       if(room.players.some(p=>p.id===body.player.id))return json({room:safeRoom(room)},200);
+      if(room.match?.started)return json({error:"Матч уже начался."},409);
       const max=room.mode==="4v4"?8:2;
       if(room.players.length>=max)return json({error:"Комната заполнена."},409);
       const teamCounts={CT:room.players.filter(p=>p.team==="CT").length,T:room.players.filter(p=>p.team==="T").length};
@@ -94,36 +95,46 @@ export class MatchRoom {
     }
     return new Response("Not found",{status:404});
   }
-  onMessage(id,raw){
+  async onMessage(id,raw){
     let msg;try{msg=JSON.parse(raw);}catch{return;}
     if(!msg||typeof msg!=="object")return;
     if(msg.type==="leave"){
-      this.sockets.delete(id);
-      const room=this.state.storage.get("room");
-      Promise.resolve(room).then(async current=>{
-        if(!current)return;
-        current.players=current.players.filter(p=>p.id!==id);
-        await this.state.storage.put("room",current);
-        this.broadcast({type:"presence",playerId:id,online:false,room:safeRoom(current)});
-      });
-      return;
-    }else if(msg.type==="state"){
-      const clean={type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving};
-      this.broadcast(clean,id);
-    }else if(msg.type==="action"&&msg.action==="start"){
-      this.state.storage.get("room").then(room=>{if(!room||room.hostId!==id)return;const map=["factory","urban","sandstone"].includes(msg.map)?msg.map:room.map;this.broadcast({type:"action",playerId:id,action:"start",map});});
-    }else if(msg.type==="action"&&["fire","hit","reload"].includes(msg.action)){
-      if(msg.action==="hit"){
-        const targetId=String(msg.targetId||"");
-        const damage=clampNum(msg.damage,1,100);
-        if(!targetId||targetId===id||!this.sockets.has(targetId))return;
-        this.broadcast({type:"action",playerId:id,action:"hit",targetId,damage,weapon:String(msg.weapon||"").slice(0,24),at:Date.now()});
-      }else{
-        this.broadcast({type:"action",playerId:id,action:msg.action,at:Date.now()},id);
-      }
-    }else if(msg.type==="ping"){
-      const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));
+      this.sockets.delete(id);const room=await this.state.storage.get("room");if(!room)return;
+      room.players=room.players.filter(p=>p.id!==id);if(room.match?.alive)delete room.match.alive[id];
+      await this.state.storage.put("room",room);this.broadcast({type:"presence",playerId:id,online:false,room:safeRoom(room)});return;
     }
+    if(msg.type==="state"){
+      this.broadcast({type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving,weapon:clampNum(msg.weapon,0,10),health:clampNum(msg.health,0,100),armor:clampNum(msg.armor,0,100),alive:msg.alive!==false},id);return;
+    }
+    if(msg.type==="action"&&msg.action==="start"){
+      const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
+      room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{}};
+      await this.state.storage.put("room",room);this.broadcast({type:"match_start",map:room.map,mode:room.mode,round:1,score:room.match.score,players:room.players.map(p=>({id:p.id,team:p.team}))});return;
+    }
+    if(msg.type==="death"){
+      const room=await this.state.storage.get("room"),match=room?.match;if(!room||!match?.started||!match.alive?.[id])return;
+      match.alive[id]=false;const killerId=String(msg.killerId||"");
+      if(killerId&&killerId!==id&&room.players.some(p=>p.id===killerId))match.kills[killerId]=(match.kills[killerId]||0)+1;
+      await this.state.storage.put("room",room);this.broadcast({type:"player_death",playerId:id,killerId:killerId||null,kills:match.kills});
+      const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
+      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
+    }
+    if(msg.type==="round_timeout"){
+      const room=await this.state.storage.get("room"),match=room?.match;if(!room||room.hostId!==id||!match?.started)return;
+      const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
+      const winner=alive.CT===alive.T?null:(alive.CT>alive.T?"CT":"T");if(winner)match.score[winner]=(match.score[winner]||0)+1;
+      match.started=false;await this.state.storage.put("room",room);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
+    }
+    if(msg.type==="next_round"){
+      const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
+      room.match.round=(room.match.round||1)+1;room.match.started=true;room.match.alive=Object.fromEntries(room.players.map(p=>[p.id,true]));
+      await this.state.storage.put("room",room);this.broadcast({type:"round_start",round:room.match.round,score:room.match.score});return;
+    }
+    if(msg.type==="action"&&["fire","hit","reload","weapon"].includes(msg.action)){
+      if(msg.action==="hit"){const targetId=String(msg.targetId||""),damage=clampNum(msg.damage,1,100);if(!targetId||targetId===id||!this.sockets.has(targetId))return;this.broadcast({type:"action",playerId:id,action:"hit",targetId,damage,weapon:String(msg.weapon||"").slice(0,24),at:Date.now()});}
+      else this.broadcast({type:"action",playerId:id,action:msg.action,weapon:clampNum(msg.weapon,0,10),at:Date.now()},id);return;
+    }
+    if(msg.type==="ping"){const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));}
   }
   onClose(id){this.sockets.delete(id);this.broadcast({type:"presence",playerId:id,online:false});}
   broadcast(data,exceptId=null){
