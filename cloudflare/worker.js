@@ -2,7 +2,7 @@ const json = (data, status=200, headers={}) => new Response(JSON.stringify(data)
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const ITERATIONS = 100000;
-const BUILD_VERSION = "2026-12-11-friends-v1";
+const BUILD_VERSION = "2026-12-11-duels-profile-v1";
 
 function corsHeaders(request, env){
   const origin=request.headers.get("Origin")||"";
@@ -242,6 +242,68 @@ export default {
         const body=await readJson(request),other=String(body.userId||"");
         const [a,b]=[auth.user.id,other].sort();
         await env.DB.prepare("DELETE FROM friends WHERE user_a=?1 AND user_b=?2").bind(a,b).run();
+        return json({ok:true},200,cors);
+      }
+
+      if(path==="/api/profile"&&request.method==="GET"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const id=String(url.searchParams.get("userId")||"");
+        if(!id)return json({error:"Не указан игрок."},400,cors);
+        const row=await env.DB.prepare("SELECT id,username,created_at,wins,losses,kills,deaths,last_seen FROM users WHERE id=?1").bind(id).first();
+        if(!row)return json({error:"Игрок не найден."},404,cors);
+        const friend=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1)").bind(auth.user.id,id).first();
+        if(id!==auth.user.id&&!friend)return json({error:"Профили доступны только друзьям."},403,cors);
+        const wins=Number(row.wins)||0,losses=Number(row.losses)||0;
+        return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0}},200,cors);
+      }
+      if(path==="/api/duels"&&request.method==="GET"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const rows=await env.DB.prepare("SELECT d.id,d.challenger_id,d.challenged_id,d.status,d.room_code,d.created_at,d.updated_at,d.expires_at,u.username AS opponent FROM duels d JOIN users u ON u.id=CASE WHEN d.challenger_id=?1 THEN d.challenged_id ELSE d.challenger_id END WHERE d.challenger_id=?1 OR d.challenged_id=?1 ORDER BY d.created_at DESC LIMIT 50").bind(auth.user.id).all();
+        return json({duels:(rows.results||[]).map(d=>({...d,incoming:d.challenged_id===auth.user.id}))},200,cors);
+      }
+      if(path==="/api/duels/create"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),other=String(body.userId||"");
+        if(!other||other===auth.user.id)return json({error:"Нельзя вызвать этот аккаунт."},400,cors);
+        const friendship=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1)").bind(auth.user.id,other).first();
+        if(!friendship)return json({error:"Вызвать на дуэль можно только друга."},403,cors);
+        const active=await env.DB.prepare("SELECT id FROM duels WHERE ((challenger_id=?1 AND challenged_id=?2) OR (challenger_id=?2 AND challenged_id=?1)) AND status IN ('pending','accepted') AND expires_at>?3 LIMIT 1").bind(auth.user.id,other,Math.floor(Date.now()/1000)).first();
+        if(active)return json({error:"У вас уже есть активное приглашение или дуэль."},409,cors);
+        const target=await env.DB.prepare("SELECT id FROM users WHERE id=?1").bind(other).first();if(!target)return json({error:"Игрок не найден."},404,cors);
+        const now=Math.floor(Date.now()/1000),id=crypto.randomUUID();
+        try{await env.DB.prepare("INSERT INTO duels (id,challenger_id,challenged_id,status,created_at,updated_at,expires_at) VALUES (?1,?2,?3,'pending',?4,?4,?5)").bind(id,auth.user.id,other,now,now+86400).run();}
+        catch{return json({error:"У вас уже есть активное приглашение или дуэль."},409,cors);}
+        return json({ok:true,id},201,cors);
+      }
+      if(path==="/api/duels/accept"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),duelId=String(body.duelId||"");
+        const duel=await env.DB.prepare("SELECT * FROM duels WHERE id=?1 AND challenged_id=?2 AND status='pending' AND expires_at>?3").bind(duelId,auth.user.id,Math.floor(Date.now()/1000)).first();
+        if(!duel)return json({error:"Приглашение не найдено или уже истекло."},404,cors);
+        const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+        const stub=env.ROOMS.get(env.ROOMS.idFromName(code));
+        const player={id:auth.user.id,username:auth.user.username,team:"CT"};
+        const created=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:"1v1",map:"factory",player})});
+        const roomData=await created.json();if(!created.ok)return json(roomData,created.status,cors);
+        const ticket=randomToken();
+        await stub.fetch("https://room.internal/ticket",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({playerId:auth.user.id,ticket})});
+        const now=Math.floor(Date.now()/1000);
+        const updated=await env.DB.prepare("UPDATE duels SET status='accepted',room_code=?1,updated_at=?2 WHERE id=?3 AND challenged_id=?4 AND status='pending'").bind(code,now,duelId,auth.user.id).run();
+        if(!updated.meta?.changes)return json({error:"Приглашение уже обработано."},409,cors);
+        return json({ok:true,room:roomData.room,wsPath:"/api/rooms/"+code+"/ws",wsTicket:ticket,playerId:auth.user.id},200,cors);
+      }
+      if(path==="/api/duels/decline"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),duelId=String(body.duelId||"");
+        const result=await env.DB.prepare("UPDATE duels SET status='declined',updated_at=?1 WHERE id=?2 AND challenged_id=?3 AND status='pending'").bind(Math.floor(Date.now()/1000),duelId,auth.user.id).run();
+        if(!result.meta?.changes)return json({error:"Приглашение не найдено."},404,cors);
+        return json({ok:true},200,cors);
+      }
+      if(path==="/api/duels/cancel"&&request.method==="POST"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const body=await readJson(request),duelId=String(body.duelId||"");
+        const result=await env.DB.prepare("UPDATE duels SET status='cancelled',updated_at=?1 WHERE id=?2 AND challenger_id=?3 AND status='pending'").bind(Math.floor(Date.now()/1000),duelId,auth.user.id).run();
+        if(!result.meta?.changes)return json({error:"Приглашение не найдено."},404,cors);
         return json({ok:true},200,cors);
       }
       if(request.method==="POST"&&path==="/api/register"){
