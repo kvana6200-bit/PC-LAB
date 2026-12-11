@@ -1130,3 +1130,32 @@ canvas{width:100%!important;height:100%!important}
 
 /* Standalone menu character renderer (loads before the match engine) */
 #menu .home-operator-stage canvas.menu-operator-canvas{position:absolute!important;inset:0!important;z-index:3!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none}
+
+
+/* Player profile cards and duel center */
+.friend-sidebar-open{width:100%;display:flex;align-items:center;text-align:left;gap:8px;border:0;background:transparent;color:inherit;padding:0;cursor:pointer}
+.friend-sidebar-open:hover{background:#ffffff0b}
+.friend-row .friend-actions{margin-left:auto}
+.friends-panel{width:min(650px,100%)}
+.friends-panel h3{margin:18px 0 8px;color:#75cce4;font-size:10px;letter-spacing:1.5px}
+.duels-heading{display:flex;align-items:center;justify-content:space-between;margin-top:24px;border-top:1px solid #ffffff18;padding-top:8px}
+.duels-heading h3{margin:10px 0}
+.duels-heading span{font-size:9px;color:#65cce7;letter-spacing:1px}
+.duel-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;background:#101b24;border:1px solid #29404e;border-radius:5px}
+.duel-row>div:first-child{min-width:0}
+.duel-row b{display:block;color:#e8f2f6;font-size:12px}
+.duel-row small{display:block;margin-top:4px;color:#8298a4;font-size:9px}
+.duel-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.duel-active{color:#64d5ed;font-size:9px;font-weight:800;white-space:nowrap}
+.player-profile-panel{width:min(470px,100%)}
+.player-profile-head{display:flex;align-items:center;gap:14px;padding:15px;background:#0d1821;border:1px solid #ffffff18}
+.player-profile-avatar{width:58px;height:58px;display:grid;place-items:center;background:linear-gradient(145deg,#12617c,#183746);border:1px solid #43b9d6;color:#e8fbff;font-size:25px;font-weight:900}
+.player-profile-head h3{margin:0 0 8px;font-size:18px;letter-spacing:1px}
+.player-profile-head small{display:flex;align-items:center;gap:7px;color:#9eb0ba;font-size:10px}
+.player-profile-date{margin:13px 0;color:#8499a5;font-size:9px;letter-spacing:1px}
+.player-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 16px}
+.player-profile-stats div{padding:12px 4px;text-align:center;background:#0b141c;border:1px solid #ffffff12}
+.player-profile-stats b{display:block;color:#67d3ec;font-size:20px}
+.player-profile-stats small{display:block;margin-top:4px;color:#8498a3;font-size:8px;letter-spacing:.7px}
+#playerProfileContent .account-submit{width:100%;border-color:#39b9d8;background:linear-gradient(110deg,#087d9d,#19a8c9);color:#f3fcff}
+@media(max-width:520px){.duel-row{align-items:flex-start;flex-direction:column}.duel-actions{justify-content:flex-start}.player-profile-stats{grid-template-columns:repeat(2,1fr)}}
