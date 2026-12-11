@@ -168,3 +168,6 @@
 .cs2-pause-actions .pause-danger span{color:#df9c83}
 .cs2-pause-hint{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff18;color:#7f9291;font-size:10px;letter-spacing:1px}
 @media(max-width:600px){.cs2-pause-overlay{padding:18px}.cs2-pause-panel{padding:26px 22px 20px}}
+
+/* Settings must appear above the ESC pause layer. */
+#settingsModal{z-index:110!important}
