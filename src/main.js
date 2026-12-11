@@ -1264,7 +1264,7 @@ function confirmExitMatch(){
   controls.unlock();hud.style.display='none';menu.style.display='grid';
   $('#menuTitle').innerHTML='МАТЧ <em>ЗАВЕРШЁН</em>';
   $('#menuText').textContent='Ты покинул матч. Нажми «Играть», чтобы начать новый.';
-  setLoop('menu_music',true,.22);
+  
 }
 $('#exitContinue').addEventListener('click',closeExitConfirm);
 $('#exitLeave').addEventListener('click',confirmExitMatch);
@@ -1274,7 +1274,7 @@ $('#pauseSettings').addEventListener('click',()=>{
 });
 
 controls.addEventListener('lock',()=>{menu.style.display='none';hud.style.display='block';});
-controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';setLoop('menu_music',true,.22);}});
+controls.addEventListener('unlock',()=>{setLoop('footsteps',false);if(buyMenuOpen||exitConfirmOpen)return;if(!matchEnded&&!matchActive){leaveGameplayTouchUI();menu.style.display='grid';hud.style.display='none';}});
 addEventListener('keydown',e=>{
   if(e.code==='KeyW')move.forward=true;if(e.code==='KeyS')move.back=true;
   if(e.code==='KeyA')move.left=true;if(e.code==='KeyD')move.right=true;
