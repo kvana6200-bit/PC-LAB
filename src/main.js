@@ -121,10 +121,10 @@ window.addEventListener('fable-online-message',event=>{
   if(data.type==='state'&&data.playerId){
     const remote=getRemotePlayer(data.playerId);
     remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
-    remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;remote.weapon=Number(data.weapon)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
+    remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;remote.weapon=Number(data.weapon)||0;remote.ammo=Number(data.ammo)||0;remote.reserve=Number(data.reserve)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
   }else if(data.type==='action'&&data.action==='hit'&&data.targetId===window.fableOnlinePlayerId){
     damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)),data.playerId);
-  }else if(data.type==='action'&&data.playerId&&data.action==='fire'){
+  }else if(data.type==='action'&&data.playerId&&data.action==='weapon'){const remote=getRemotePlayer(data.playerId);remote.weapon=Number(data.weapon)||0;}else if(data.type==='action'&&data.playerId&&data.action==='reload'){const remote=getRemotePlayer(data.playerId);remote.reloading=true;}else if(data.type==='action'&&data.playerId&&data.action==='fire'){
     const remote=getRemotePlayer(data.playerId);remote.flashUntil=performance.now()+110;remote.flash.visible=true;
   }else if(data.type==='player_death'&&data.playerId){const remote=remotePlayers.get(data.playerId);if(remote){remote.alive=false;remote.root.visible=false;}if(data.killerId===window.fableOnlinePlayerId){kills++;hudUpdate();}}else if(data.type==='round_end'){window.rebornOnlineRoundEnd?.(data);}else if(data.type==='round_start'){window.rebornOnlineRoundStart?.(data);}else if(data.type==='presence'&&data.online===false&&data.playerId){
     const remote=remotePlayers.get(data.playerId);if(remote){scene.remove(remote.root);remotePlayers.delete(data.playerId);}
@@ -934,12 +934,13 @@ function setWeapon(n){
     ammo=ammoPools[n].ammo;reserve=ammoPools[n].reserve;
   }
   syncWeaponModels();
+  window.fableOnlineSend?.({type:'action',action:'weapon',weapon:n});
   hudUpdate();
 }
 function reload(){
   const def=weaponDefs[weapon];
   if(weapon===3||reloading||ammo>=def.mag||reserve<=0||!matchActive)return;
-  reloading=true;const token=++reloadToken;notify('ПЕРЕЗАРЯДКА');
+  reloading=true;const token=++reloadToken;window.fableOnlineSend?.({type:'action',action:'reload',weapon});notify('ПЕРЕЗАРЯДКА');
   playSound(weapon===1||weapon===7||weapon===8||weapon===9||weapon===10||weapon===6?'reload_ak':'reload_usp',.75);
   setTimeout(()=>{
     if(token!==reloadToken)return;
@@ -1100,6 +1101,7 @@ function onlineApplyRoundEnd(data){
   if(!isOnlineMatch||!matchActive)return;
   matchActive=false;onlineTimeoutSent=false;roundsBlue=Number(data.score?.CT)||0;roundsRed=Number(data.score?.T)||0;
   hudUpdate();playSound('round_lose',.65);notify(data.winner?(data.winner===(playerTeam==='blue'?'CT':'T')?'РАУНД ЗА ВАМИ':'РАУНД ЗА ПРОТИВНИКОМ'):'НИЧЬЯ В РАУНДЕ');
+  if(roundsBlue>=13||roundsRed>=13){endMatch(playerTeam==='blue'?roundsBlue>roundsRed:roundsRed>roundsBlue);return;}
   if(window.fableOnlineIsHost)setTimeout(()=>window.fableOnlineSend?.({type:'next_round'}),2300);
 }
 function onlineApplyRoundStart(data){
@@ -1336,7 +1338,7 @@ function animate(now){
   if(onlineStateClock>=.08){
     onlineStateClock=0;
     if(matchActive&&!matchEnded&&playerAlive){
-      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,weapon,health,armor,alive:playerAlive});
+      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,weapon,health,armor,ammo,reserve,alive:playerAlive});
     }
   }
   if(matchActive&&roundFreezeSeconds>0){
