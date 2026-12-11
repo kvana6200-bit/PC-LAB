@@ -893,6 +893,37 @@ for(let i=0;i<allyBotCount+enemyBotCount;i++){
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
+let botsFrozenForInspection=false;
+const botFreezeButton=document.createElement('button');
+botFreezeButton.type='button';
+botFreezeButton.id='botFreezeButton';
+botFreezeButton.textContent='ЗАМОРОЗИТЬ БОТОВ · F6';
+Object.assign(botFreezeButton.style,{
+  position:'fixed',top:'14px',right:'14px',zIndex:'250',
+  padding:'11px 15px',border:'1px solid #d5a34d',
+  borderRadius:'4px',background:'#172631eF',color:'#f0d39b',
+  font:'900 10px Arial,sans-serif',letterSpacing:'1px',
+  cursor:'pointer',display:'none',boxShadow:'0 4px 18px #0008'
+});
+hud.appendChild(botFreezeButton);
+function toggleBotInspectionFreeze(){
+  if(!matchActive||matchEnded)return;
+  botsFrozenForInspection=!botsFrozenForInspection;
+  botFreezeButton.textContent=botsFrozenForInspection?'БОТЫ ЗАМОРОЖЕНЫ · F6':'ЗАМОРОЗИТЬ БОТОВ · F6';
+  botFreezeButton.style.background=botsFrozenForInspection?'#8a6530':'#172631eF';
+  botFreezeButton.style.color=botsFrozenForInspection?'#fff':'#f0d39b';
+  notify(botsFrozenForInspection?'БОТЫ ОСТАНОВЛЕНЫ — ОСМОТРИ МОДЕЛИ':'БОТЫ СНОВА ДВИГАЮТСЯ');
+}
+botFreezeButton.addEventListener('click',()=>{
+  controls.unlock();
+  toggleBotInspectionFreeze();
+});
+addEventListener('keydown',e=>{
+  if(e.code==='F6'&&!e.repeat&&matchActive&&!matchEnded){
+    e.preventDefault();
+    toggleBotInspectionFreeze();
+  }
+});
 let health=100, armor=100, kills=0, deaths=0, matchSeconds=100, matchActive=false, matchEnded=false, roundNumber=1, roundsBlue=0, roundsRed=0;
 let money=800,buySeconds=15,roundFreezeSeconds=6,buyMenuOpen=false,hasHelmet=false,exitConfirmOpen=false;
 let velocityY=0, grounded=true, lastShot=0, playerInvulnerableUntil=0;
@@ -1270,6 +1301,14 @@ addEventListener('mouseup',e=>{if(e.button===0)mouseFireHeld=false;if(e.button==
 addEventListener('blur',()=>{mouseFireHeld=false;});
 document.addEventListener('pointerlockchange',()=>{if(!controls.isLocked)mouseFireHeld=false;});
 function updateBots(dt,now){
+  if(botsFrozenForInspection){
+    for(const bot of bots){
+      if(!bot.alive)continue;
+      if(bot.mixer)bot.mixer.update(dt);
+      setCtCharacterAnimation(bot,'idle');
+    }
+    return;
+  }
   if(roundFreezeSeconds>0)return;
   const living=bots.filter(b=>b.alive);
   // Solid body separation: resolve overlap several times before AI movement.
