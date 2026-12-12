@@ -2,7 +2,7 @@ const json = (data, status=200, headers={}) => new Response(JSON.stringify(data)
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const ITERATIONS = 100000;
-const BUILD_VERSION = "2026-12-12-competitive-v1";
+const BUILD_VERSION = "2026-12-12-competitive-v2";
 const CALIBRATION_MATCHES=10;
 const ELO_K=32;
 function rankLevel(elo){const n=Number(elo)||0;return n>=2200?10:n>=1900?9:n>=1700?8:n>=1500?7:n>=1300?6:n>=1100?5:n>=900?4:n>=700?3:n>=500?2:1;}
