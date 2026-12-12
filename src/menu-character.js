@@ -46,6 +46,7 @@ if(stage){
       }
     }
     modelReady=true;
+    stage.classList.add('operator-model-ready');
   },undefined,error=>console.error('Menu character GLB failed:',error));
   const clock=new THREE.Clock();
   function render(){
