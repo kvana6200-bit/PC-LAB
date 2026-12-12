@@ -1164,7 +1164,7 @@ function setWeapon(n){
   n=Number(n);
   if(!weaponDefs[n])return;
   // Switching slots never removes a purchased weapon or grants ownership.
-  if(n!==3&&!ownedWeapons.has(n)){
+  if(!aimLabActive&&n!==3&&!ownedWeapons.has(n)){
     notify('СНАЧАЛА КУПИ ОРУЖИЕ В МАГАЗИНЕ · B');
     return;
   }
