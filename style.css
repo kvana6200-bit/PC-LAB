@@ -1235,3 +1235,11 @@ canvas{width:100%!important;height:100%!important}
 #loadingScreen[data-map="aimlab"] .loading-card-wide{border-top-color:#49d7bd!important}
 #loadingScreen[data-map="aimlab"] #loadingMapName,#loadingScreen[data-map="aimlab"] .loading-details>small{color:#62e5cb}
 #loadingScreen[data-map="aimlab"] .loading-track i{background:#49d7bd}
+
+
+/* December 12 news artwork */
+.news-image-custom{background:linear-gradient(135deg,#62aab1 0%,#28515d 38%,#14232d 72%,#0b141b 100%);position:relative;overflow:hidden}
+.news-image-custom:after{content:"";position:absolute;inset:18% 9%;border:1px solid #9ce5df66;background:repeating-linear-gradient(90deg,transparent 0 14%,#8bd9d522 14.5% 15%,transparent 15.5% 29%),linear-gradient(135deg,#d0e7dc22,transparent 55%);transform:skewY(-7deg)}
+.news-image-custom span,.news-image-custom b{position:relative;z-index:1}
+.news-image-tournament{background:linear-gradient(135deg,#20545b,#18333e 52%,#101820)}
+.news-image-factory{background:linear-gradient(135deg,#6e593e,#303b3c 48%,#111a20)}
