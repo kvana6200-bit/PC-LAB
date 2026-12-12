@@ -265,7 +265,7 @@ function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.t
 function chooseMode(mode){if(window.rebornGameLoaded)return;if(mode!=='1v1'&&mode!=='4v4')return;selectedMode=mode;localStorage.setItem('rebornMode',mode);renderMode();}
 modeButtons.one.addEventListener('click',()=>chooseMode('1v1'));
 modeButtons.four.addEventListener('click',()=>chooseMode('4v4'));
-let selectedMap=['urban','factory'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
+let selectedMap=['urban','factory','custom'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
 function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory','custom'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
 renderTeam();
 renderMode();
