@@ -5,7 +5,7 @@ let mode="1v1",competitive=false,socket=null,room=null,isHost=false,queueTimer=n
 function token(){return localStorage.getItem("fableStrikeSession")||"";}
 function say(text,error=false){message.textContent=text;message.classList.toggle("error",error);}
 function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");say(token()?"":"Сначала войди в аккаунт.",!token());}
-function syncCompetitiveUI(){const groupJoin=document.querySelector(".online-join");if(groupJoin)groupJoin.hidden=competitive;const roomCodeLabel=$("onlineRoomCode")?.parentElement;if(roomCodeLabel)roomCodeLabel.hidden=!!room?.competitive;}
+function syncCompetitiveUI(){const groupJoin=document.querySelector(".online-join");if(groupJoin)groupJoin.hidden=competitive;const mapLabel=document.querySelector('label[for="onlineMap"]');const mapSelect=$("onlineMap");if(mapLabel)mapLabel.hidden=competitive;if(mapSelect)mapSelect.hidden=competitive;const roomCodeLabel=$("onlineRoomCode")?.parentElement;if(roomCodeLabel)roomCodeLabel.hidden=!!room?.competitive;}
 function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
 function leaveRoom(){
  if(socket&&socket.readyState===WebSocket.OPEN){try{socket.send(JSON.stringify({type:"leave"}));}catch{}}
