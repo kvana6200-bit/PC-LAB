@@ -180,6 +180,26 @@
 </div>
 <script type="module">
 /* Early, capture-phase menu controls: these must work even if later UI setup throws. */
+/* Reliable capture-phase routing for the three online menu entries. */
+document.addEventListener('click',event=>{
+  const target=event.target.closest('#onlineOpen,#competitiveOpen,#duelsOpen');
+  if(!target)return;
+  event.preventDefault();
+  const openModal=(id,cls)=>{const el=document.getElementById(id);if(el){el.classList.add(cls);el.setAttribute('aria-hidden','false');}};
+  if(target.id==='onlineOpen'){
+    openModal('onlineModal','open');
+  }else if(target.id==='competitiveOpen'){
+    openModal('onlineModal','open');
+    document.querySelectorAll('[data-online-mode],[data-online-competitive]').forEach(b=>b.classList.toggle('active',b.id==='onlineCompetitive'));
+    const comp=document.getElementById('onlineCompetitive');
+    if(comp)comp.click();
+  }else if(target.id==='duelsOpen'){
+    const friends=document.getElementById('friendsOpen');
+    if(friends)friends.click();
+    openModal('friendsModal','visible');
+  }
+},true);
+
 document.addEventListener('click',event=>{
   const playButton=event.target.closest('#start');
   if(playButton){
@@ -371,6 +391,6 @@ window.rebornBeginMapLoading=beginMapLoading;
   </section>
 </div>
 <div id="leaderboardModal" class="account-modal" aria-hidden="true"><section class="account-panel leaderboard-panel" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle"><button id="leaderboardClose" class="account-close" type="button" aria-label="Закрыть">×</button><div class="account-kicker">FABLE STRIKE 2 · COMPETITIVE</div><h2 id="leaderboardTitle">ТАБЛИЦА ЛИДЕРОВ</h2><p class="account-subtitle">Рейтинг игроков по соревновательному ELO.</p><div id="leaderboardRows" class="leaderboard-rows"><div class="friend-empty">Загрузка рейтинга…</div></div></section></div>
-<script type="module" src="./src/online.js?v=202612121315"></script>
+<script type="module" src="./src/online.js?v=202612121330"></script>
 
 </body></html>
