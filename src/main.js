@@ -904,7 +904,7 @@ function attachRemoteTeamModel(remote,team){
     if(gltf.animations?.length){
       remote.mixer=new THREE.AnimationMixer(model);
       const clips=gltf.animations,find=names=>clips.find(c=>names.some(n=>c.name.toLowerCase().includes(n)));
-      const idle=find(["idle","stand")||clips[0],walk=find(["walk"]),run=find(["run"])||walk||idle;
+      const idle=find(["idle","stand"])||clips[0],walk=find(["walk"]),run=find(["run"])||walk||idle;
       remote.characterActions={idle:idle?remote.mixer.clipAction(idle):null,walk:walk?remote.mixer.clipAction(walk):null,run:run?remote.mixer.clipAction(run):null};
     }
   }).catch(error=>console.warn("Remote player model load failed:",error));
