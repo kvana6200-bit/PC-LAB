@@ -138,7 +138,7 @@
       </svg>
       <div class="loading-legend"><span><i class="legend-ct"></i> CT START</span><span><i class="legend-t"></i> T START</span><span><i class="legend-site"></i> PLANT SITES</span></div>
     </div>
-    <aside class="loading-details"><small>СЦЕНАРИЙ</small><h3>ЗАКЛАДКА УСТРОЙСТВА</h3><p>Команда атаки устанавливает устройство на одном из двух плентов. Защитники должны удержать площадки и предотвратить установку.</p><div class="loading-detail-line"><span>КАРТА</span><b id="loadingMapType">INDUSTRIAL</b></div><div class="loading-detail-line"><span>СОСТАВ</span><b id="loadingTeamSize">4 VS 4</b></div><div class="loading-detail-line"><span>ПЛЕНТЫ</span><b>A / B</b></div><div class="loading-tip">ⓘ Изучай проходы и выбирай маршрут. На карте отмечены две площадки.</div></aside>
+    <aside class="loading-details"><small id="loadingScenario">СЦЕНАРИЙ</small><h3 id="loadingScenarioTitle">ЗАКЛАДКА УСТРОЙСТВА</h3><p id="loadingDescription">Команда атаки устанавливает устройство на одном из двух плентов. Защитники должны удержать площадки и предотвратить установку.</p><div class="loading-detail-line"><span>КАРТА</span><b id="loadingMapType">INDUSTRIAL</b></div><div class="loading-detail-line"><span>СОСТАВ</span><b id="loadingTeamSize">4 VS 4</b></div><div class="loading-detail-line"><span>ПЛЕНТЫ</span><b>A / B</b></div><div class="loading-tip" id="loadingTip">ⓘ Изучай проходы и выбирай маршрут. На карте отмечены две площадки.</div></aside>
   </div>
   <div class="loading-progress"><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>ЗАГРУЗКА ИГРОВОГО МИРА</small></div>
 </div>
@@ -305,7 +305,25 @@ async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMap==='aimlab'?'AIM LAB':selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';
+  const loadingProfiles={
+    factory:{name:'IRONWORKS',type:'INDUSTRIAL',scenario:'ТАКТИЧЕСКИЙ БОЙ',title:'ПРОМЫШЛЕННЫЙ КОМПЛЕКС',description:'Бои среди цехов, контейнеров и узких проходов. Контролируй центральную зону и следи за флангами.',tip:'ⓘ Используй укрытия оборудования и проверяй длинные коридоры перед выходом.',overview:'INDUSTRIAL SITE'},
+    urban:{name:'URBAN MAZE',type:'URBAN COMBAT',scenario:'ГОРОДСКАЯ ОПЕРАЦИЯ',title:'УЛИЦЫ И ПЕРЕУЛКИ',description:'Плотная городская застройка с короткими линиями обзора. Проверяй углы и не оставляй открытыми боковые проходы.',tip:'ⓘ В узких переулках важны командная поддержка и контроль углов.',overview:'URBAN TACTICAL MAP'},
+    sandstone:{name:'SANDSTONE YARD',type:'DESERT',scenario:'ПУСТЫННАЯ АРЕНА',title:'КАМЕННЫЕ ДВОРЫ',description:'Открытые пространства чередуются с каменными укрытиями. Выбирай безопасный маршрут и не задерживайся на открытых участках.',tip:'ⓘ Каменные укрытия помогают пересекать открытые зоны.',overview:'DESERT OUTPOST'},
+    custom:{name:'МОЯ КАРТА',type:'CUSTOM GLB',scenario:'ПОЛЬЗОВАТЕЛЬСКАЯ АРЕНА',title:'ЗАГРУЗКА ТВОЕЙ КАРТЫ',description:'Подготавливаем пользовательскую 3D-карту и связанные текстуры. Время загрузки зависит от размера GLB-файла.',tip:'ⓘ Если карта не загрузится, проверь доступность файла и его текстур.',overview:'CUSTOM MAP DATA'},
+    aimlab:{name:'AIM LAB',type:'TARGET RANGE',scenario:'ТРЕНИРОВОЧНАЯ СЕССИЯ',title:'ПОЛИГОН ДЛЯ МЕТКОСТИ',description:'Отдельная тренировочная арена с движущимися светящимися мишенями. Выбирай модуль и проверяй точность попаданий.',tip:'ⓘ Тренировка не влияет на соревновательный рейтинг и статистику матчей.',overview:'AIM TRAINING RANGE'}
+  };
+  const profile=loadingProfiles[selectedMap]||loadingProfiles.sandstone;
+  loading.dataset.map=selectedMap;
+  document.querySelector('#loadingMapName').textContent=profile.name;
+  document.querySelector('#loadingMapType').textContent=profile.type;
+  document.querySelector('#loadingTeamSize').textContent=selectedMap==='aimlab'?'ТРЕНИРОВКА':selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');
+  document.querySelector('#loadingScenario').textContent=profile.scenario;
+  document.querySelector('#loadingScenarioTitle').textContent=profile.title;
+  document.querySelector('#loadingDescription').textContent=profile.description;
+  document.querySelector('#loadingTip').textContent=profile.tip;
+  document.querySelector('.loading-map-top span').textContent=profile.overview;
+  loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
