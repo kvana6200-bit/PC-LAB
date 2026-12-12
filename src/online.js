@@ -42,7 +42,7 @@ async function pollMatchSearch(){
   if(data.status==="found"){stopQueueTimers();$("matchSearch").hidden=true;$("matchReady").hidden=true;say("Матч найден. Подключаемся…");await connect(data,false);return;}
   if(data.status==="ready"){if($("matchReady").hidden)showReady(data.expiresAt);$("matchSearchText").textContent="МАТЧ НАЙДЕН";$("matchSearchCount").textContent="Подтверди готовность";$("matchReadyTimer").textContent=String(Math.max(0,Math.ceil((data.expiresAt-Date.now())/1000))).padStart(2,"0");}
   else if(data.status==="searching"){$("matchSearch").hidden=false;$("matchReady").hidden=true;$("matchSearchText").textContent="ИЩЕМ ИГРОКОВ…";$("matchSearchCount").textContent="Игроков в очереди: "+(data.players||1);}
-  else{$("matchSearchText").textContent="ПОИСК ОСТАНОВЛЕН";}
+  else{stopQueueTimers();$("matchReady").hidden=true;$("matchSearch").hidden=false;$("matchSearchText").textContent="ПОИСК ОСТАНОВЛЕН";$("matchSearchCount").textContent="Нажми «НАЙТИ МАТЧ», чтобы начать заново.";}
  }catch(e){say(e.message,true);stopQueueTimers();}
 }
 async function confirmMatch(accepted){
