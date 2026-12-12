@@ -1346,11 +1346,11 @@ async function startMatch(){
     catch(error){console.error(error);notify('ОШИБКА КАРТЫ: '+error.message);throw error;}
   }
   setLoop('menu_music',false);
-  aimLabActive=selectedMap==='aimlab';aimLabShots=0;aimLabHits=0;aimLabLastShot=0;aimLabBlaster=0;
-  kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=aimLabActive?0:15;roundFreezeSeconds=aimLabActive?0:6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=!aimLabActive&&weapon!==3;arms.visible=!aimLabActive;knife.visible=!aimLabActive&&weapon===3;matchSeconds=aimLabActive?3600:100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  aimLabActive=selectedMap==='aimlab';aimLabShots=0;aimLabHits=0;aimLabLastShot=0;aimLabWeaponIndex=0;
+  kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=aimLabActive?0:15;roundFreezeSeconds=aimLabActive?0:6;hasHelmet=false;resetRoundAmmo(true);setWeapon(aimLabActive?1:2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=!aimLabActive&&weapon!==3;arms.visible=!aimLabActive;knife.visible=!aimLabActive&&weapon===3;matchSeconds=aimLabActive?3600:100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
   const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);
-  if(aimLabActive){createAimLabPanel();makeAimLabEmitter();for(const t of aimLabTargets)resetAimLabTarget(t);notify('AIM LAB · ПОПАДАЙ ПО СВЕТЯЩИМСЯ СФЕРАМ');}else{clearAimLabPanel();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');}
+  if(aimLabActive){createAimLabPanel();for(const t of aimLabTargets)resetAimLabTarget(t);notify('AIM LAB · ПОПАДАЙ ПО СВЕТЯЩИМСЯ СФЕРАМ');}else{clearAimLabPanel();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');}
   menu.style.display='none';hud.style.display='block';enterGameplay();
 }
 window.rebornStartMatch=startMatch;
