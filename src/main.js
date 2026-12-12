@@ -1247,7 +1247,7 @@ function shoot(){
 async function startMatch(){
   if(selectedMap==='custom'){
     try{notify('ЗАГРУЗКА ПОЛЬЗОВАТЕЛЬСКОЙ КАРТЫ…');await loadCustomMap();}
-    catch(error){console.error(error);notify('ОШИБКА КАРТЫ: '+error.message);return;}
+    catch(error){console.error(error);notify('ОШИБКА КАРТЫ: '+error.message);throw error;}
   }
   setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
