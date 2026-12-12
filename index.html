@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 .online-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.online-room-actions button{min-height:48px;padding:12px 14px;border:1px solid #425565;border-radius:8px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:1px;cursor:pointer;transition:.18s}.online-start{background:linear-gradient(135deg,#d9a64c,#f0c979);color:#18232b;border-color:#f0c979!important;box-shadow:0 5px 18px #d9a64c30}.online-start:hover{filter:brightness(1.1);transform:translateY(-1px)}.online-leave{background:linear-gradient(135deg,#263744,#17232d);color:#d9e3e9;border-color:#526979!important}.online-leave:hover{background:#344a59;border-color:#d9a64c!important}.online-room-actions button[hidden]{display:none}@media(max-width:480px){.online-room-actions{grid-template-columns:1fr}.online-room-actions button{min-height:46px}}
-.friends-open{width:100%;margin-top:12px;padding:10px;background:#1a2a35;border:1px solid #536674;color:#d9e3e9;border-radius:5px;font-weight:800;cursor:pointer}.friends-panel{max-height:88vh;overflow:auto}.friends-panel h3{margin:18px 0 8px;color:#d7ad60;font-size:12px;letter-spacing:1.5px}.friends-search{display:flex;gap:8px}.friends-search input{flex:1;min-width:0}.friends-search button,.friend-action{background:#263b49;border:1px solid #526979;color:#e8eef2;padding:9px 12px;border-radius:4px;font-weight:700;cursor:pointer}.friends-section{display:grid;gap:7px;min-height:28px}.friend-row{display:flex;align-items:center;gap:10px;padding:9px;background:#17242d;border:1px solid #304451;border-radius:5px}.friend-row .friend-meta{flex:1;min-width:0}.friend-row b{display:block;color:#e6edf2}.friend-row small{color:#91a1ac}.friend-row .friend-actions{display:flex;gap:5px;flex-wrap:wrap}.friend-dot{width:8px;height:8px;border-radius:50%;background:#687782}.friend-dot.online{background:#50c78a;box-shadow:0 0 8px #50c78a88}.friend-empty{color:#91a1ac;padding:10px;font-size:12px}.cs-friend{cursor:default}@media(max-width:520px){.friends-panel{width:calc(100vw - 20px);padding:22px 16px}.friend-row{align-items:flex-start;flex-wrap:wrap}.friend-row .friend-actions{width:100%}}\n</style>
+.friends-open{width:100%;margin-top:12px;padding:10px;background:#1a2a35;border:1px solid #536674;color:#d9e3e9;border-radius:5px;font-weight:800;cursor:pointer}.friends-panel{max-height:88vh;overflow:auto}.friends-panel h3{margin:18px 0 8px;color:#d7ad60;font-size:12px;letter-spacing:1.5px}.friends-search{display:flex;gap:8px}.friends-search input{flex:1;min-width:0}.friends-search button,.friend-action{background:#263b49;border:1px solid #526979;color:#e8eef2;padding:9px 12px;border-radius:4px;font-weight:700;cursor:pointer}.friends-section{display:grid;gap:7px;min-height:28px}.friend-row{display:flex;align-items:center;gap:10px;padding:9px;background:#17242d;border:1px solid #304451;border-radius:5px}.friend-row .friend-meta{flex:1;min-width:0}.friend-row b{display:block;color:#e6edf2}.friend-row small{color:#91a1ac}.friend-row .friend-actions{display:flex;gap:5px;flex-wrap:wrap}.friend-dot{width:8px;height:8px;border-radius:50%;background:#687782}.friend-dot.online{background:#50c78a;box-shadow:0 0 8px #50c78a88}.friend-empty{color:#91a1ac;padding:10px;font-size:12px}.cs-friend{cursor:default}@media(max-width:520px){.friends-panel{width:calc(100vw - 20px);padding:22px 16px}.friend-row{align-items:flex-start;flex-wrap:wrap}.friend-row .friend-actions{width:100%}}\n${css}</style>
 </head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
@@ -20,6 +20,7 @@
     <aside class="cs-sidebar">
       <div class="cs-section-label">REBORN</div>
       <button id="onlineOpen" type="button" class="cs-nav-item cs-nav-button"><span>◎</span><span>СЕТЕВАЯ ИГРА</span></button>
+      <button id="leaderboardOpen" type="button" class="cs-nav-item cs-nav-button"><span>★</span><span>РЕЙТИНГ</span></button>
       <button id="start" type="button" class="cs-play-button" aria-label="Играть"><span class="cs-play-symbol">▶</span><span>ИГРАТЬ</span></button>
       <button class="cs-nav-item" type="button"><span>▦</span><span>ИНВЕНТАРЬ</span></button>
       <button class="cs-nav-item" type="button"><span>◈</span><span>НАГРАДЫ</span></button>
@@ -319,7 +320,7 @@ window.rebornBeginMapLoading=beginMapLoading;
     </div>
     <div id="accountProfileView" hidden>
       <div class="account-profile-card"><div class="account-avatar-large" id="accountAvatarLarge">P</div><div><b id="accountProfileName">PLAYER</b><small>АККАУНТ FABLE STRIKE 2</small></div></div>
-      <div class="account-stats"><div><b id="accountWins">0</b><span>ПОБЕДЫ</span></div><div><b id="accountKills">0</b><span>УБИЙСТВА</span></div><div><b id="accountLosses">0</b><span>ПОРАЖЕНИЯ</span></div></div>
+      <div class="account-stats"><div><b id="accountWins">0</b><span>ПОБЕДЫ</span></div><div><b id="accountKills">0</b><span>УБИЙСТВА</span></div><div><b id="accountLosses">0</b><span>ПОРАЖЕНИЯ</span></div></div><div id="competitiveProfileStats" class="competitive-profile-stats"></div>
       <button id="accountLogout" class="account-logout" type="button">ВЫЙТИ ИЗ АККАУНТА</button>
     </div>
     <div class="account-footnote">Не используй пароль от других важных аккаунтов.</div>
@@ -359,7 +360,7 @@ window.rebornBeginMapLoading=beginMapLoading;
     <div class="account-kicker">FABLE STRIKE 2 · ONLINE</div>
     <h2 id="onlineHeading">СЕТЕВАЯ ИГРА</h2>
     <p class="account-subtitle">Создай комнату или подключись к другу по коду.</p>
-    <div class="online-mode-row"><button type="button" data-online-mode="1v1" class="active">1 НА 1</button><button type="button" data-online-mode="4v4">4 НА 4</button></div>
+    <div class="online-mode-row"><button type="button" data-online-mode="1v1" class="active">ДУЭЛЬ 1 НА 1</button><button type="button" data-online-mode="4v4">КОМНАТА 4 НА 4</button><button type="button" id="onlineCompetitive" data-online-competitive="true">СОРЕВНОВАТЕЛЬНЫЙ 4 НА 4</button></div>
     <label for="onlineMap">КАРТА</label><select id="onlineMap"><option value="factory">IRONWORKS</option><option value="urban">URBAN MAZE</option><option value="sandstone">SANDSTONE YARD</option></select>
     <div class="online-actions"><button id="onlineCreate" class="account-submit" type="button">СОЗДАТЬ КОМНАТУ</button></div>
     <div class="online-join"><input id="onlineCode" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off"><button id="onlineJoin" type="button">ВОЙТИ</button></div>
@@ -367,6 +368,7 @@ window.rebornBeginMapLoading=beginMapLoading;
     <div id="onlineMessage" class="account-message" role="status" aria-live="polite"></div>
   </section>
 </div>
-<script type="module" src="./src/online.js?v=202612111949"></script>
+<div id="leaderboardModal" class="account-modal" aria-hidden="true"><section class="account-panel leaderboard-panel" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle"><button id="leaderboardClose" class="account-close" type="button" aria-label="Закрыть">×</button><div class="account-kicker">FABLE STRIKE 2 · COMPETITIVE</div><h2 id="leaderboardTitle">ТАБЛИЦА ЛИДЕРОВ</h2><p class="account-subtitle">Рейтинг игроков по соревновательному ELO.</p><div id="leaderboardRows" class="leaderboard-rows"><div class="friend-empty">Загрузка рейтинга…</div></div></section></div>
+<script type="module" src="./src/online.js?v=202612121300"></script>
 
 </body></html>
