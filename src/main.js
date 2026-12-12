@@ -400,6 +400,7 @@ if(selectedMap==='sandstone'){
 const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
 let customMapFloorMeshes=[];
+let customMapMainFloor=null;
 const customMapGroundRay=new THREE.Raycaster();
 function customMapGroundY(x,z){
   if(selectedMap!=='custom'||!customMapFloorMeshes.length)return 0;
@@ -409,8 +410,9 @@ function customMapGroundY(x,z){
   for(const hit of hits){
     if(!hit.face)continue;
     const normal=hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
-    if(normal.y>.55)return hit.point.y;
+    if(Math.abs(normal.y)>.55)return hit.point.y;
   }
+  if(customMapMainFloor){const b=customMapMainFloor.box;if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z)return b.max.y;}
   return 0;
 }
 function playerSpawnY(x,z){return customMapGroundY(x,z)+1.7;}
@@ -446,8 +448,10 @@ async function loadCustomMap(){
         const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
         if(size.x<8||size.z<8)throw new Error('Карта слишком маленькая: проверь масштаб в Blender');
         mapRoot.position.set(-center.x,-bounds.min.y,-center.z);mapRoot.updateMatrixWorld(true);
-        customMapFloorMeshes=[];
-        model.traverse(object=>{if(object.isMesh&&!object.isSkinnedMesh){object.updateWorldMatrix(true,false);customMapFloorMeshes.push(object);}});
+        customMapFloorMeshes=[];customMapMainFloor=null;
+        const floorCandidates=[];
+        model.traverse(object=>{if(object.isMesh&&!object.isSkinnedMesh){object.updateWorldMatrix(true,false);customMapFloorMeshes.push(object);const b=new THREE.Box3().setFromObject(object),d=b.getSize(new THREE.Vector3()),area=d.x*d.z;if(d.y<=1.25&&area>=25)floorCandidates.push({object,box:b,area});}});
+        floorCandidates.sort((a,b)=>b.area-a.area);customMapMainFloor=floorCandidates[0]||null;
         // Автоматическая коллизия для стен и крупных объектов; пол остаётся проходимым.
         model.traverse(object=>{
           if(!object.isMesh||object.isSkinnedMesh||object.userData.noCollision||object.name.startsWith('NO_COLLISION'))return;
@@ -455,10 +459,7 @@ async function loadCustomMap(){
           if(dim.y<1.15||dim.x>size.x*.78||dim.z>size.z*.78)return;
           solids.push({minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z,mesh:object});
         });
-        const minX=-size.x/2,maxX=size.x/2,minZ=-size.z/2,maxZ=size.z/2;
-        const xGap=Math.max(3,size.x*.14),zGap=Math.max(2.5,size.z*.06);
-        ctSpawnPoints=[[minX+xGap,minZ+zGap],[minX+xGap,minZ-zGap],[minX+xGap+2,minZ+zGap],[minX+xGap+2,minZ-zGap]];
-        tSpawnPoints=[[maxX-xGap,maxZ-zGap],[maxX-xGap,maxZ+zGap],[maxX-xGap-2,maxZ-zGap],[maxX-xGap-2,maxZ+zGap]];
+        if(customMapMainFloor){const b=customMapMainFloor.box,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,hx=Math.max(1,Math.min(4,(b.max.x-b.min.x)*.18)),hz=Math.max(1,Math.min(4,(b.max.z-b.min.z)*.18));ctSpawnPoints=[[cx-hx,cz-hz],[cx-hx,cz+hz],[cx-hx+1.5,cz-hz],[cx-hx+1.5,cz+hz]];tSpawnPoints=[[cx+hx,cz+hz],[cx+hx,cz-hz],[cx+hx-1.5,cz+hz],[cx+hx-1.5,cz-hz]];}else{const minX=-size.x/2,maxX=size.x/2,minZ=-size.z/2,maxZ=size.z/2;ctSpawnPoints=[[minX+4,minZ+4],[minX+4,maxZ-4],[minX+6,minZ+4],[minX+6,maxZ-4]];tSpawnPoints=[[maxX-4,maxZ-4],[maxX-4,minZ+4],[maxX-6,maxZ-4],[maxX-6,minZ+4]];}
         scene.background=new THREE.Color(0x9aa8ad);scene.fog=new THREE.Fog(0x9aa8ad,Math.max(55,size.x*.8),Math.max(110,size.x*2));
         resolve();
       }catch(error){customMapPromise=null;reject(error);}
