@@ -15,13 +15,12 @@
 #aimLabPanel button{padding:10px 8px;border:1px solid #426575;border-radius:5px;background:#152b36;color:#cfe7ee;font-weight:900;cursor:pointer}#aimLabPanel button b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:4px;background:#243f4b;color:#8ceeff}
 #aimLabPanel button.active{border-color:#5ce5ff;background:#126076;color:#fff;box-shadow:0 0 14px #2bc9e455}#aimLabPanel .aimlab-hint{display:block;margin-top:11px;color:#8faab5;font-size:9px;line-height:1.5}
 @media(max-width:600px){#aimLabPanel{top:8px;right:8px;width:min(290px,calc(100vw - 16px));padding:10px}#aimLabPanel .aimlab-title{font-size:15px}#aimLabPanel .aimlab-tools{gap:5px}#aimLabPanel button{padding:8px 5px;font-size:9px}}
-#mapSelectionScreen .map-select-sidebar-bottom.aimlab-mode>*{display:none!important}#mapSelectionScreen .map-select-sidebar-bottom.aimlab-mode::after{content:'ОТДЕЛЬНАЯ ТРЕНИРОВКА · БЕЗ РЕЙТИНГА';display:block;color:#78dff0;font-size:11px;line-height:1.6;font-weight:900;max-width:145px}
+#mapSelectionScreen .map-select-sidebar-bottom.aimlab-mode>*{display:none!important}
 </style></head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
   <header class="cs-topbar">
     <div class="cs-logo"><img class="reborn-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"></div>
-    <div class="cs-top-status"><span class="cs-status-dot"></span> ОФЛАЙН · ТРЕНИРОВКА</div>
     <button id="accountOpen" class="cs-profile account-profile-button" type="button" aria-label="Открыть аккаунт"><span class="cs-avatar" id="accountAvatar">P</span><span><b id="accountName">ГОСТЬ</b><small id="accountStatus">ВОЙТИ В АККАУНТ</small></span></button>
   </header>
   <div class="cs-menu-body menu-v3">
@@ -46,7 +45,7 @@
         </article>
         <article class="home-news-card home-news-secondary">
           <div class="home-news-image news-image-factory"><span>FACTORY UPDATE</span><b>НОВЫЙ РЕЖИМ</b></div>
-          <div class="home-news-copy"><small>СОБЫТИЕ · REBORN</small><h3>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</h3><p>Выбирай карту, сторону и отправляйся на локальный сервер.</p></div>
+          <div class="home-news-copy"><small>СОБЫТИЕ · REBORN</small><h3>СОРЕВНОВАТЕЛЬНЫЙ МАТЧ</h3><p>Выбирай карту и сторону, чтобы начать матч.</p></div>
         </article>
         <section class="home-store">
           <div class="home-store-tabs"><b>КУПОНЫ</b><span>МАГАЗИН</span><span>КЛЮЧИ</span><span>РЫНОК</span><i>ВИТРИНА</i></div>
@@ -76,12 +75,12 @@
       <button id="friendsOpen" class="friends-open" type="button">УПРАВЛЕНИЕ ДРУЗЬЯМИ</button>
     </aside>
   </div>
-  <footer class="cs-footer"><span>© REBORN PROJECT</span><span>ОДИНОЧНАЯ ИГРА · СЕТЕВОЙ РЕЖИМ НЕ ТРЕБУЕТСЯ</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
+  <footer class="cs-footer"><span>© REBORN PROJECT</span><span>НАЖМИ ИГРАТЬ, ЧТОБЫ НАЧАТЬ</span></footer>
 </div>
 <div id="mapSelectionScreen" class="map-selection-screen" aria-hidden="true">
-  <header class="map-select-header"><div class="map-select-brand"><img src="./assets/logo/Logo_menu.png" alt="REBORN"><span>PLAY <small>ВЫБОР КАРТЫ</small></span></div><div class="map-select-kind">OFFLINE MATCHMAKING <b>●</b></div><button id="mapSelectBack" type="button">← НАЗАД</button></header>
-  <div class="map-select-toolbar"><div><span>Выбери арену для локального матча</span></div><div class="map-select-filters"><span>КАРТЫ</span><b>ВСЕ ДОСТУПНЫЕ</b></div></div>
-  <div class="map-select-content"><aside class="map-select-sidebar"><small>ПОДБОР КАРТ</small><b class="active">ВСЕ КАРТЫ</b><b>ИЗБРАННОЕ</b><b>НОВЫЕ</b><div class="map-select-sidebar-bottom">РЕЖИМ<div class="cs-mode-picker"><button id="mode1v1" type="button">1 НА 1</button><button id="mode4v4" type="button">4 НА 4</button></div><p>СТОРОНА</p><div class="cs-mode-picker"><button id="teamCT" type="button">КТ</button><button id="teamT" type="button">Т</button></div><strong>ЛОКАЛЬНЫЙ МАТЧ</strong></div></aside>
+  <header class="map-select-header"><div class="map-select-brand"><img src="./assets/logo/Logo_menu.png" alt="REBORN"><span>PLAY <small>ВЫБОР КАРТЫ</small></span></div><div class="map-select-kind">ВЫБОР РЕЖИМА</div><button id="mapSelectBack" type="button">← НАЗАД</button></header>
+  <div class="map-select-toolbar"><div><span>Выбери арену</span></div><div class="map-select-filters"><span>КАРТЫ</span><b>ВСЕ ДОСТУПНЫЕ</b></div></div>
+  <div class="map-select-content"><aside class="map-select-sidebar"><small>ПОДБОР КАРТ</small><b class="active">ВСЕ КАРТЫ</b><b>ИЗБРАННОЕ</b><b>НОВЫЕ</b><div class="map-select-sidebar-bottom">РЕЖИМ<div class="cs-mode-picker"><button id="mode1v1" type="button">1 НА 1</button><button id="mode4v4" type="button">4 НА 4</button></div><p>СТОРОНА</p><div class="cs-mode-picker"><button id="teamCT" type="button">КТ</button><button id="teamT" type="button">Т</button></div><strong>РЕЖИМ ИГРЫ</strong></div></aside>
     <main class="map-select-grid-large">
       <button class="map-tile selected" data-select-map="factory"><span class="map-tile-art art-factory"></span><span class="map-tile-name">IRONWORKS <i>NEW</i></span><small>ЗАВОД · INDUSTRIAL</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="urban"><span class="map-tile-art art-urban"></span><span class="map-tile-name">URBAN MAZE</span><small>ГОРОД · CLOSE QUARTERS</small><em>ДОСТУПНА</em></button>
@@ -90,7 +89,7 @@
       <button class="map-tile" data-select-map="aimlab"><span class="map-tile-art art-urban"></span><span class="map-tile-name">AIM LAB <i>NEW</i></span><small>ТРЕНИРОВКА · TARGET RANGE</small><em>АРКАДНЫЕ МИШЕНИ</em></button>
     </main>
   </div>
-  <footer class="map-select-footer"><span>REBORN · ЛОКАЛЬНЫЙ СЕРВЕР</span><span id="mapSelectChosen">ВЫБРАНО: IRONWORKS</span><button id="mapSelectGo" type="button">GO <b>→</b></button></footer>
+  <footer class="map-select-footer"><span>REBORN</span><span id="mapSelectChosen">ВЫБРАНО: IRONWORKS</span><button id="mapSelectGo" type="button">GO <b>→</b></button></footer>
 </div><div id="settingsModal" class="settings-modal" aria-hidden="true">
   <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="settings-head"><div><small>REBORN · ПАРАМЕТРЫ</small><h2 id="settingsHeading">НАСТРОЙКИ</h2></div><button id="closeSettings" class="settings-close" aria-label="Закрыть">×</button></div>
@@ -125,7 +124,7 @@
 </div>
 <div id="loadingScreen" class="loading-screen" aria-live="polite" aria-hidden="true">
   <div class="loading-card loading-card-wide">
-  <div class="loading-head"><img class="loading-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"><div><div class="loading-kicker">REBORN · MATCHMAKING</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2></div><span class="loading-online"><i></i> OFFLINE SERVER</span></div>
+  <div class="loading-head"><img class="loading-logo" src="./assets/logo/Logo_menu.png" alt="REBORN"><div><div class="loading-kicker">REBORN</div><h2 id="loadingTitle">ПОДГОТОВКА МАТЧА</h2></div></div>
   <div class="loading-content">
     <div class="loading-map-panel"><div class="loading-map-top"><b id="loadingMapName">SANDSTONE YARD</b><span>TACTICAL OVERVIEW</span></div>
       <svg class="loading-map-svg" viewBox="0 0 640 390" role="img" aria-label="Схема выбранной карты">
@@ -141,7 +140,7 @@
     </div>
     <aside class="loading-details"><small>СЦЕНАРИЙ</small><h3>ЗАКЛАДКА УСТРОЙСТВА</h3><p>Команда атаки устанавливает устройство на одном из двух плентов. Защитники должны удержать площадки и предотвратить установку.</p><div class="loading-detail-line"><span>КАРТА</span><b id="loadingMapType">INDUSTRIAL</b></div><div class="loading-detail-line"><span>СОСТАВ</span><b id="loadingTeamSize">4 VS 4</b></div><div class="loading-detail-line"><span>ПЛЕНТЫ</span><b>A / B</b></div><div class="loading-tip">ⓘ Изучай проходы и выбирай маршрут. На карте отмечены две площадки.</div></aside>
   </div>
-  <div class="loading-progress"><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>ЗАГРУЗКА ЛОКАЛЬНОГО МАТЧА</small></div>
+  <div class="loading-progress"><p id="loadingText">Подготавливаем игровой мир…</p><div class="loading-track"><i></i></div><small>ЗАГРУЗКА ИГРОВОГО МИРА</small></div>
 </div>
 </div>
 <div id="hud">
@@ -296,7 +295,7 @@ function closeMapSelection(){mapSelection.classList.remove('visible');mapSelecti
 const mapSelection=document.querySelector('#mapSelectionScreen');
 function renderMapTiles(){
   document.querySelectorAll('[data-select-map]').forEach(tile=>tile.classList.toggle('selected',tile.dataset.selectMap===selectedMap));
-  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА',aimlab:'AIM LAB · БЕЗ РЕЙТИНГА'}[selectedMap]);const aim=selectedMap==='aimlab';document.querySelector('.map-select-sidebar-bottom').classList.toggle('aimlab-mode',aim);document.querySelector('.map-select-kind').innerHTML=aim?'AIM LAB · OFFLINE TRAINING <b>●</b>':'OFFLINE MATCHMAKING <b>●</b>';document.querySelector('.map-select-toolbar>div>span').textContent=aim?'Стрельба по движущимся мишеням · отдельная тренировка':'Выбери арену для локального матча';
+  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА',aimlab:'AIM LAB · БЕЗ РЕЙТИНГА'}[selectedMap]);const aim=selectedMap==='aimlab';document.querySelector('.map-select-sidebar-bottom').classList.toggle('aimlab-mode',aim);document.querySelector('.map-select-kind').innerHTML=aim?'AIM LAB':'ВЫБОР РЕЖИМА';document.querySelector('.map-select-toolbar>div>span').textContent=aim?'Стрельба по движущимся мишеням':'Выбери арену';
 }
 document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
 document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
@@ -306,7 +305,7 @@ async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMap==='aimlab'?'SOLO · БЕЗ РЕЙТИНГА':selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMap==='aimlab'?'AIM LAB':selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
