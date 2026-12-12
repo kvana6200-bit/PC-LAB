@@ -2,7 +2,11 @@ const json = (data, status=200, headers={}) => new Response(JSON.stringify(data)
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const ITERATIONS = 100000;
-const BUILD_VERSION = "2026-12-11-duels-profile-v1";
+const BUILD_VERSION = "2026-12-12-competitive-v1";
+const CALIBRATION_MATCHES=10;
+const ELO_K=32;
+function rankLevel(elo){const n=Number(elo)||0;return n>=2200?10:n>=1900?9:n>=1700?8:n>=1500?7:n>=1300?6:n>=1100?5:n>=900?4:n>=700?3:n>=500?2:1;}
+function rankProgress(elo){const n=Math.max(0,Number(elo)||0),level=rankLevel(n),bounds=[0,500,700,900,1100,1300,1500,1700,1900,2200,Infinity],low=bounds[level-1],high=bounds[level];return {progress:high===Infinity?100:Math.max(0,Math.min(100,Math.round((n-low)/(high-low)*100))),nextElo:high===Infinity?null:high};}
 
 function corsHeaders(request, env){
   const origin=request.headers.get("Origin")||"";
@@ -49,7 +53,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{},deaths:{}}};
+      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,competitive:!!body.competitive&&body.mode==="4v4",createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{},deaths:{}}};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -126,8 +130,9 @@ export class MatchRoom {
     }
     if(msg.type==="action"&&msg.action==="start"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
-      room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{},deaths:{}};
-      await this.state.storage.put("room",room);this.broadcast({type:"match_start",map:room.map,mode:room.mode,round:1,score:room.match.score,players:room.players.map(p=>({id:p.id,team:p.team}))});return;
+      if(room.competitive&&(room.players.length!==8||room.players.filter(p=>p.team==="CT").length!==4||room.players.filter(p=>p.team==="T").length!==4)){this.sockets.get(id)?.send(JSON.stringify({type:"match_error",error:"Для соревновательного матча нужны 8 игроков: 4 КТ и 4 Т."}));return;}
+      room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{},deaths:{},finalized:false};
+      await this.state.storage.put("room",room);this.broadcast({type:"match_start",map:room.map,mode:room.mode,competitive:room.competitive,round:1,score:room.match.score,players:room.players.map(p=>({id:p.id,team:p.team}))});return;
     }
     if(msg.type==="death"){
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||!match?.started||!match.alive?.[id])return;
@@ -135,7 +140,7 @@ export class MatchRoom {
       if(killerId&&killerId!==id&&room.players.some(p=>p.id===killerId))match.kills[killerId]=(match.kills[killerId]||0)+1;
       await this.state.storage.put("room",room);this.broadcast({type:"player_death",playerId:id,killerId:killerId||null,kills:match.kills});
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
-      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);if(room.duelId&&(match.score.CT>=13||match.score.T>=13))await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
+      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){if(room.duelId)await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");if(room.competitive)await this.finishCompetitive(room,match.score.CT>match.score.T?"CT":"T");}this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
     }
     if(msg.type==="round_timeout"){
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||room.hostId!==id||!match?.started)return;
@@ -154,6 +159,27 @@ export class MatchRoom {
     }
     if(msg.type==="ping"){const ws=this.sockets.get(id);if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"pong",at:msg.at}));}
   }
+  async finishCompetitive(room,winnerTeam){
+    const match=room?.match;if(!room?.competitive||!match||match.finalized||(match.score.CT<13&&match.score.T<13))return;
+    const teams={CT:room.players.filter(p=>p.team==="CT"),T:room.players.filter(p=>p.team==="T")};
+    if(teams.CT.length!==4||teams.T.length!==4)return;
+    match.finalized=true;await this.state.storage.put("room",room);
+    const now=Math.floor(Date.now()/1000),matchId=crypto.randomUUID(),winner=teams[winnerTeam],loser=teams[winnerTeam==="CT"?"T":"CT"];
+    const all=await this.env.DB.prepare("SELECT id,competitive_elo FROM users WHERE id IN (?,?,?,?,?,?,?,?)").bind(...room.players.map(p=>p.id)).all();
+    const rows=new Map((all.results||[]).map(r=>[r.id,r]));
+    if(room.players.some(p=>!rows.has(p.id)))return;
+    const avg=team=>team.reduce((sum,p)=>sum+(Number(rows.get(p.id).competitive_elo)||1000),0)/4;
+    const winAvg=avg(winner),loseAvg=avg(loser),expected=1/(1+Math.pow(10,(loseAvg-winAvg)/400));
+    const delta=Math.max(8,Math.round(ELO_K*(1-expected))),statements=[];
+    for(const p of room.players){
+      const won=p.team===winnerTeam,change=won?delta:-delta;
+      const enemyAvg=Math.round(p.team==="CT"?avg(teams.T):avg(teams.CT));
+      statements.push(this.env.DB.prepare("UPDATE users SET competitive_elo=MAX(0,competitive_elo+?1),competitive_matches=competitive_matches+1,competitive_wins=competitive_wins+?2,competitive_losses=competitive_losses+?3,calibration_matches=MIN(?4,calibration_matches+1) WHERE id=?5").bind(change,won?1:0,won?0:1,CALIBRATION_MATCHES,p.id));
+      statements.push(this.env.DB.prepare("INSERT INTO competitive_match_history (id,user_id,opponent_elo,result,elo_delta,map,score_for,score_against,created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)").bind(matchId,p.id,enemyAvg,won?"win":"loss",change,room.map,won?match.score[winnerTeam]:match.score[winnerTeam==="CT"?"T":"CT"],won?match.score[winnerTeam==="CT"?"T":"CT"]:match.score[winnerTeam],now));
+    }
+    await this.env.DB.batch(statements);
+    this.broadcast({type:"competitive_completed",matchId,winner:winnerTeam,score:match.score,eloDelta:delta});
+  }
   onClose(id){this.sockets.delete(id);this.broadcast({type:"presence",playerId:id,online:false});}
   broadcast(data,exceptId=null){
     const raw=JSON.stringify(data);
@@ -161,7 +187,7 @@ export class MatchRoom {
   }
 }
 function clampNum(value,min,max){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):0;}
-function safeRoom(room){return {code:room.code,mode:room.mode,map:room.map,hostId:room.hostId,players:room.players.map(p=>({id:p.id,username:p.username,team:p.team})),maxPlayers:room.mode==="4v4"?8:2};}
+function safeRoom(room){return {code:room.code,mode:room.mode,competitive:!!room.competitive,map:room.map,hostId:room.hostId,players:room.players.map(p=>({id:p.id,username:p.username,team:p.team})),maxPlayers:room.mode==="4v4"?8:2};}
 
 export default {
   async fetch(request,env){
@@ -183,7 +209,7 @@ export default {
         if(!creating&&code.length!==6)return json({error:"Код комнаты должен содержать 6 символов."},400,cors);
         const id=env.ROOMS.idFromName(code),stub=env.ROOMS.get(id);
         const player={id:auth.user.id,username:auth.user.username,team:body.team==="T"?"T":"CT"};
-        const payload=path.endsWith("/create")?{code,mode:body.mode,map:body.map,player}:{code,player};
+        const payload=path.endsWith("/create")?{code,mode:body.mode,competitive:body.competitive===true,map:body.map,player}:{code,player};
         const response=await stub.fetch("https://room.internal/"+(path.endsWith("/create")?"create":"join"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
         const data=await response.json();
         if(!response.ok)return json(data,response.status,cors);
@@ -267,12 +293,22 @@ export default {
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
         const id=String(url.searchParams.get("userId")||"");
         if(!id)return json({error:"Не указан игрок."},400,cors);
-        const row=await env.DB.prepare("SELECT id,username,created_at,wins,losses,kills,deaths,last_seen FROM users WHERE id=?1").bind(id).first();
+        const row=await env.DB.prepare("SELECT id,username,created_at,wins,losses,kills,deaths,last_seen,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE id=?1").bind(id).first();
         if(!row)return json({error:"Игрок не найден."},404,cors);
         const friend=await env.DB.prepare("SELECT id FROM friends WHERE (user_a=?1 AND user_b=?2) OR (user_a=?2 AND user_b=?1)").bind(auth.user.id,id).first();
         if(id!==auth.user.id&&!friend)return json({error:"Профили доступны только друзьям."},403,cors);
         const wins=Number(row.wins)||0,losses=Number(row.losses)||0;
-        return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,ratio:losses?Number((wins/losses).toFixed(2)):(wins?Number(wins.toFixed(2)):0)}},200,cors);
+        const elo=Number(row.competitive_elo)||1000,calibration=Number(row.calibration_matches)||0;
+        return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,ratio:losses?Number((wins/losses).toFixed(2)):(wins?Number(wins.toFixed(2)):0),competitive:{elo,level:rankLevel(elo),...rankProgress(elo),matches:Number(row.competitive_matches)||0,wins:Number(row.competitive_wins)||0,losses:Number(row.competitive_losses)||0,calibrationMatches:calibration,calibrated:calibration>=CALIBRATION_MATCHES}}},200,cors);
+      }
+      if(path==="/api/competitive/leaderboard"&&request.method==="GET"){
+        const rows=await env.DB.prepare("SELECT id,username,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE competitive_matches>0 ORDER BY competitive_elo DESC,competitive_wins DESC,username ASC LIMIT 100").all();
+        return json({players:(rows.results||[]).map((r,i)=>({place:i+1,id:r.id,username:r.username,elo:Number(r.competitive_elo)||1000,level:rankLevel(r.competitive_elo),matches:Number(r.competitive_matches)||0,wins:Number(r.competitive_wins)||0,losses:Number(r.competitive_losses)||0,calibrated:Number(r.calibration_matches)>=CALIBRATION_MATCHES}))},200,cors);
+      }
+      if(path==="/api/competitive/history"&&request.method==="GET"){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
+        const rows=await env.DB.prepare("SELECT id,opponent_elo,result,elo_delta,map,score_for,score_against,created_at FROM competitive_match_history WHERE user_id=?1 ORDER BY created_at DESC LIMIT 20").bind(auth.user.id).all();
+        return json({history:rows.results||[]},200,cors);
       }
       if(path==="/api/duels"&&request.method==="GET"){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт."},401,cors);
