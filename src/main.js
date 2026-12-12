@@ -410,7 +410,7 @@ function customMapGroundY(x,z){
   for(const hit of hits){
     if(!hit.face)continue;
     const normal=hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
-    if(normal.y>.55&&(floorY===null||hit.point.y<floorY))floorY=hit.point.y;
+    if(normal.y>.55&&(floorY===null||hit.point.y>floorY))floorY=hit.point.y;
   }
   return floorY===null?0:floorY;
 }
@@ -458,8 +458,8 @@ async function loadCustomMap(){
           if(dim.y<1.15||dim.x>size.x*.78||dim.z>size.z*.78)return;
           solids.push({minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z,mesh:object});
         });
-        ctSpawnPoints=[[-4,-2],[-4,2],[-2,-2],[-2,2]];
-        tSpawnPoints=[[4,2],[4,-2],[2,2],[2,-2]];
+        ctSpawnPoints=[[-25,-6],[-25,0],[-25,6],[-20,-3]];
+        tSpawnPoints=[[25,6],[25,0],[25,-6],[20,3]];
         scene.background=new THREE.Color(0x9aa8ad);scene.fog=new THREE.Fog(0x9aa8ad,Math.max(55,size.x*.8),Math.max(110,size.x*2));
         resolve();
       }catch(error){customMapPromise=null;reject(error);}
