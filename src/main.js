@@ -402,7 +402,26 @@ let customMapPromise=null;
 async function loadCustomMap(){
   if(customMapPromise)return customMapPromise;
   customMapPromise=new Promise((resolve,reject)=>{
-    const loader=new GLTFLoader();
+    // Внешние изображения GLB ищем в папке textures репозитория.
+    // Встроенные data:/blob: ресурсы и неизвестные URL не трогаем.
+    const textureFiles=new Set([
+      'reflectivity_30b_color_png_be76b671_0.png',
+      'reflectivity_40b_color_png_68b3a889_4.png',
+      'reflectivity_50_color_png_35b56f8b_5.png',
+      'white_dev1_vmat_g_tambientocclusion_9782fd5c_orm_845046202_3(1).png',
+      'white_dev1_vmat_g_tambientocclusion_9782fd5c_orm_845046202_3.png',
+      'white_dev1_vmat_g_tnormal_9b6baee2_png_f7b4f348_1.png',
+      'white_png_7966ed17_2.png'
+    ]);
+    const manager=new THREE.LoadingManager();
+    manager.setURLModifier(url=>{
+      if(/^(data:|blob:|https?:)/i.test(url))return url;
+      let filename=url.split(/[?#]/)[0].split('/').pop()||'';
+      try{filename=decodeURIComponent(filename);}catch{}
+      if(!textureFiles.has(filename))return url;
+      return 'https://raw.githubusercontent.com/kvana6200-bit/fablestrike2/main/assets/maps/my_map/textures/'+encodeURIComponent(filename).replace(/%2F/gi,'/');
+    });
+    const loader=new GLTFLoader(manager);
     loader.load(CUSTOM_MAP_URL,gltf=>{
       try{
         mapRoot.clear();solids.length=0;mapRoot.scale.setScalar(1);mapRoot.position.set(0,0,0);
