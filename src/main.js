@@ -14,7 +14,7 @@ const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 15
 camera.position.set(0, 1.7, 18);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touchControlsActive ? 1 : 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
@@ -729,7 +729,12 @@ const teamModelLoaders={
   blue:new GLTFLoader(),
   red:new GLTFLoader()
 };
-const teamModelPromises={
+// На планшетах используем встроенных облегчённых персонажей: большие GLB-модели
+// могут не отрисоваться или исчерпать память мобильного GPU.
+const teamModelPromises=touchControlsActive?{
+  blue:Promise.resolve(null),
+  red:Promise.resolve(null)
+}:{
   blue:teamModelLoaders.blue.loadAsync(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href).catch(error=>{
     console.warn('CT character model could not be loaded:',error);
     return null;
@@ -1537,7 +1542,7 @@ function animate(now){
   }
   renderer.render(scene,camera);
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(renderer.domElement.parentElement===menuCharacterStage)sizeMenuCharacterView();else{renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(renderer.domElement.parentElement===menuCharacterStage)sizeMenuCharacterView();else{renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchControlsActive?1:1.25));}});
 hudUpdate();requestAnimationFrame(animate);
 
 
