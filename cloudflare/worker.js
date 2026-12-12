@@ -23,7 +23,7 @@ async function passwordHash(password,saltHex){
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromHex(saltHex),iterations:ITERATIONS,hash:"SHA-256"},key,256);
   return toHex(bits);
 }
-function safeUser(row){return {id:row.id,username:row.username,createdAt:row.created_at,wins:row.wins||0,losses:row.losses||0,kills:row.kills||0,deaths:row.deaths||0};}
+function safeUser(row){const elo=Number(row.competitive_elo)||1000,calibration=Number(row.calibration_matches)||0;return {id:row.id,username:row.username,createdAt:row.created_at,wins:row.wins||0,losses:row.losses||0,kills:row.kills||0,deaths:row.deaths||0,competitive:{elo,level:rankLevel(elo),...rankProgress(elo),matches:Number(row.competitive_matches)||0,wins:Number(row.competitive_wins)||0,losses:Number(row.competitive_losses)||0,calibrationMatches:calibration,calibrated:calibration>=CALIBRATION_MATCHES}};}
 async function readJson(request){
   const length=Number(request.headers.get("Content-Length")||0);
   if(length>4096) throw new Error("Слишком большой запрос");
@@ -41,7 +41,7 @@ async function authenticatedUser(request,env){
   if(!auth.startsWith("Bearer ")) return null;
   const token=auth.slice(7);if(token.length<30||token.length>100)return null;
   const hash=await sha256(token),now=Math.floor(Date.now()/1000);
-  const row=await env.DB.prepare("SELECT users.id,users.username,users.created_at,users.wins,users.losses,users.kills,users.deaths FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=?1 AND sessions.expires_at>?2").bind(hash,now).first();
+  const row=await env.DB.prepare("SELECT users.id,users.username,users.created_at,users.wins,users.losses,users.kills,users.deaths,users.competitive_elo,users.competitive_matches,users.competitive_wins,users.competitive_losses,users.calibration_matches FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=?1 AND sessions.expires_at>?2").bind(hash,now).first();
   return row?{user:row,tokenHash:hash}:null;
 }
 
@@ -370,14 +370,14 @@ export default {
         if(exists)return json({error:"Этот никнейм уже занят."},409,cors);
         const id=crypto.randomUUID(),salt=toHex(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt),now=Math.floor(Date.now()/1000);
         await env.DB.prepare("INSERT INTO users (id,username,username_key,password_salt,password_hash,created_at) VALUES (?1,?2,?3,?4,?5,?6)").bind(id,username,username.toLowerCase(),salt,hash,now).run();
-        const user=await env.DB.prepare("SELECT id,username,created_at,wins,losses,kills,deaths FROM users WHERE id=?1").bind(id).first();
+        const user=await env.DB.prepare("SELECT id,username,created_at,wins,losses,kills,deaths,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE id=?1").bind(id).first();
         const token=await issueSession(env,user);
         return json({token,user:safeUser(user)},201,cors);
       }
       if(request.method==="POST"&&path==="/api/login"){
         const body=await readJson(request),username=String(body.username||"").trim(),password=String(body.password||"");
         if(!/^[A-Za-z0-9_]{3,16}$/.test(username)||password.length<1||password.length>128)return json({error:"Неверный никнейм или пароль."},400,cors);
-        const row=await env.DB.prepare("SELECT id,username,username_key,password_salt,password_hash,created_at,wins,losses,kills,deaths FROM users WHERE username_key=?1").bind(username.toLowerCase()).first();
+        const row=await env.DB.prepare("SELECT id,username,username_key,password_salt,password_hash,created_at,wins,losses,kills,deaths,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE username_key=?1").bind(username.toLowerCase()).first();
         if(!row)return json({error:"Неверный никнейм или пароль."},401,cors);
         const candidate=await passwordHash(password,row.password_salt);
         const a=fromHex(candidate),b=fromHex(row.password_hash);let diff=a.length^b.length;for(let i=0;i<Math.min(a.length,b.length);i++)diff|=a[i]^b[i];
