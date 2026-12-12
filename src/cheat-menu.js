@@ -1,4 +1,5 @@
 const defaults={box:true,health:true,names:true,distance:false,skeleton:false,watermark:true};
+window.fableCheatESPEnabled=true;
 let settings=defaults;
 try{settings={...defaults,...JSON.parse(localStorage.getItem('fableCheatSettings')||'{}')}}catch{}
 const style=document.createElement('style');
