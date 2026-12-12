@@ -8,7 +8,14 @@
 <style>
 .online-room-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.online-room-actions button{min-height:48px;padding:12px 14px;border:1px solid #425565;border-radius:8px;font:800 12px/1.2 Arial,sans-serif;letter-spacing:1px;cursor:pointer;transition:.18s}.online-start{background:linear-gradient(135deg,#d9a64c,#f0c979);color:#18232b;border-color:#f0c979!important;box-shadow:0 5px 18px #d9a64c30}.online-start:hover{filter:brightness(1.1);transform:translateY(-1px)}.online-leave{background:linear-gradient(135deg,#263744,#17232d);color:#d9e3e9;border-color:#526979!important}.online-leave:hover{background:#344a59;border-color:#d9a64c!important}.online-room-actions button[hidden]{display:none}@media(max-width:480px){.online-room-actions{grid-template-columns:1fr}.online-room-actions button{min-height:46px}}
 .friends-open{width:100%;margin-top:12px;padding:10px;background:#1a2a35;border:1px solid #536674;color:#d9e3e9;border-radius:5px;font-weight:800;cursor:pointer}.friends-panel{max-height:88vh;overflow:auto}.friends-panel h3{margin:18px 0 8px;color:#d7ad60;font-size:12px;letter-spacing:1.5px}.friends-search{display:flex;gap:8px}.friends-search input{flex:1;min-width:0}.friends-search button,.friend-action{background:#263b49;border:1px solid #526979;color:#e8eef2;padding:9px 12px;border-radius:4px;font-weight:700;cursor:pointer}.friends-section{display:grid;gap:7px;min-height:28px}.friend-row{display:flex;align-items:center;gap:10px;padding:9px;background:#17242d;border:1px solid #304451;border-radius:5px}.friend-row .friend-meta{flex:1;min-width:0}.friend-row b{display:block;color:#e6edf2}.friend-row small{color:#91a1ac}.friend-row .friend-actions{display:flex;gap:5px;flex-wrap:wrap}.friend-dot{width:8px;height:8px;border-radius:50%;background:#687782}.friend-dot.online{background:#50c78a;box-shadow:0 0 8px #50c78a88}.friend-empty{color:#91a1ac;padding:10px;font-size:12px}.cs-friend{cursor:default}@media(max-width:520px){.friends-panel{width:calc(100vw - 20px);padding:22px 16px}.friend-row{align-items:flex-start;flex-wrap:wrap}.friend-row .friend-actions{width:100%}}\n.competitive-profile-stats{margin:12px 0;padding:13px;background:#14232d;border:1px solid #536979;border-radius:6px;color:#e8eef2}.competitive-profile-stats b{color:#e7bd72}.competitive-profile-stats small{display:block;color:#9eb0bb;margin-top:4px}.leaderboard-panel{max-height:86vh;overflow:auto}.leaderboard-rows{display:grid;gap:7px}.leaderboard-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:10px;background:#17242d;border:1px solid #304451;border-radius:5px}.leaderboard-row .place{color:#d9b36d;font-weight:900}.leaderboard-row b{display:block;color:#edf2f5}.leaderboard-row small{color:#91a1ac}.leaderboard-row strong{color:#e7bd72}.competitive-history{margin-top:10px;padding:12px;background:#111e27;border:1px solid #304451;border-radius:6px}.competitive-history>small{display:block;color:#d9b36d;font-weight:800;margin-bottom:8px}.competitive-history-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #293b47;color:#dce5eb;font-size:12px}.competitive-history-row small{display:block;color:#91a1ac}.competitive-history-row .gain{color:#61d49b}.competitive-history-row .loss{color:#ef8c8c}.match-search{display:grid;gap:8px;margin:14px 0;padding:13px;background:#14232d;border:1px solid #536979;border-radius:6px;text-align:center}.match-search>div{font-weight:900;color:#e7bd72;letter-spacing:1px}.match-search small{color:#9eb0bb}.match-search>#matchCancel{background:#263744;border:1px solid #526979;color:#d9e3e9;padding:9px;border-radius:5px;cursor:pointer}.match-ready{margin:14px 0;padding:18px;background:#14232d;border:1px solid #d9b36d;border-radius:7px;text-align:center}.match-ready h3{color:#e7bd72;margin:8px}.match-ready p{color:#b4c1c9;font-size:12px}.match-ready-timer{font-size:48px;font-weight:900;color:#f0c979;font-variant-numeric:tabular-nums}.match-ready>div:last-child{display:flex;gap:9px}.match-ready button{flex:1;padding:12px;border:1px solid #d9b36d;border-radius:5px;background:#d9b36d;color:#18232b;font-weight:900;cursor:pointer}.match-ready button:last-child{background:#263744;color:#e8eef2;border-color:#526979}.match-ready button:disabled{opacity:.5;cursor:wait}.match-ready[hidden],.match-search[hidden]{display:none!important}</style>
-</head>
+<style>
+#aimLabPanel{position:fixed;z-index:150;top:18px;right:18px;width:min(380px,calc(100vw - 36px));padding:14px 16px;background:linear-gradient(145deg,#10232def,#07131bef);border:1px solid #45cce688;border-radius:9px;color:#e9fbff;font:700 11px Arial,sans-serif;box-shadow:0 12px 40px #0008;pointer-events:auto}
+#aimLabPanel .aimlab-title{font-size:19px;letter-spacing:2px;color:#8ceeff}#aimLabPanel .aimlab-title small{display:block;margin-top:4px;font-size:9px;letter-spacing:1.5px;color:#91a9b5}
+#aimLabPanel .aimlab-stats{margin:12px 0;color:#d7edf3;font-size:10px;letter-spacing:.5px}#aimLabPanel .aimlab-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#aimLabPanel button{padding:10px 8px;border:1px solid #426575;border-radius:5px;background:#152b36;color:#cfe7ee;font-weight:900;cursor:pointer}#aimLabPanel button b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:4px;background:#243f4b;color:#8ceeff}
+#aimLabPanel button.active{border-color:#5ce5ff;background:#126076;color:#fff;box-shadow:0 0 14px #2bc9e455}#aimLabPanel .aimlab-hint{display:block;margin-top:11px;color:#8faab5;font-size:9px;line-height:1.5}
+@media(max-width:600px){#aimLabPanel{top:8px;right:8px;width:min(290px,calc(100vw - 16px));padding:10px}#aimLabPanel .aimlab-title{font-size:15px}#aimLabPanel .aimlab-tools{gap:5px}#aimLabPanel button{padding:8px 5px;font-size:9px}}
+</style></head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
   <header class="cs-topbar">
@@ -79,6 +86,7 @@
       <button class="map-tile" data-select-map="urban"><span class="map-tile-art art-urban"></span><span class="map-tile-name">URBAN MAZE</span><small>ГОРОД · CLOSE QUARTERS</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="sandstone"><span class="map-tile-art art-sand"></span><span class="map-tile-name">SANDSTONE YARD</span><small>ПУСТЫНЯ · CLASSIC</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="custom"><span class="map-tile-art art-factory"></span><span class="map-tile-name">МОЯ КАРТА <i>NEW</i></span><small>GITHUB RELEASE · GLB</small><em>ЗАГРУЖАЕТСЯ ИЗ RELEASE</em></button>
+      <button class="map-tile" data-select-map="aimlab"><span class="map-tile-art art-urban"></span><span class="map-tile-name">AIM LAB <i>NEW</i></span><small>ТРЕНИРОВКА · TARGET RANGE</small><em>АРКАДНЫЕ МИШЕНИ</em></button>
     </main>
   </div>
   <footer class="map-select-footer"><span>REBORN · ЛОКАЛЬНЫЙ СЕРВЕР</span><span id="mapSelectChosen">ВЫБРАНО: IRONWORKS</span><button id="mapSelectGo" type="button">GO <b>→</b></button></footer>
@@ -265,8 +273,8 @@ function renderMode(){const one=selectedMode==='1v1';modeButtons.one.classList.t
 function chooseMode(mode){if(window.rebornGameLoaded)return;if(mode!=='1v1'&&mode!=='4v4')return;selectedMode=mode;localStorage.setItem('rebornMode',mode);renderMode();}
 modeButtons.one.addEventListener('click',()=>chooseMode('1v1'));
 modeButtons.four.addEventListener('click',()=>chooseMode('4v4'));
-let selectedMap=['urban','factory','custom'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
-function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory','custom'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
+let selectedMap=['urban','factory','custom','aimlab'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
+function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory','custom','aimlab'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
 renderTeam();
 renderMode();
 const play=document.querySelector('#start');
@@ -287,7 +295,7 @@ function closeMapSelection(){mapSelection.classList.remove('visible');mapSelecti
 const mapSelection=document.querySelector('#mapSelectionScreen');
 function renderMapTiles(){
   document.querySelectorAll('[data-select-map]').forEach(tile=>tile.classList.toggle('selected',tile.dataset.selectMap===selectedMap));
-  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА'}[selectedMap]);
+  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА',aimlab:'AIM LAB'}[selectedMap]);
 }
 document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
 document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
@@ -297,11 +305,11 @@ async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612121800');
+    await import('./src/main.js?v=202612121900');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loadingText.textContent=selectedMap==='custom'?'Загружаем GLB-карту и текстуры…':'Запускаем матч…';
