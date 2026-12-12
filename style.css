@@ -1123,8 +1123,11 @@ canvas{width:100%!important;height:100%!important}
 
 /* Animated 3D operator in the main menu */
 #menu .menu-home-v3 .home-operator-stage{display:block!important;position:relative;isolation:isolate}
-#menu .home-operator-stage .operator-art-v3{display:none!important}
-#menu .home-operator-stage canvas.menu-character-canvas{position:absolute!important;inset:0!important;z-index:3!important;width:100%!important;height:100%!important;display:block!important}
+#menu .home-operator-stage .operator-art-v3{display:block!important;opacity:1;transition:opacity .18s ease}
+#menu .home-operator-stage canvas.menu-character-canvas{position:absolute!important;inset:0!important;z-index:3!important;width:100%!important;height:100%!important;display:block!important;opacity:0;transition:opacity .18s ease}
+#menu .home-operator-stage canvas.menu-operator-canvas{opacity:0;transition:opacity .18s ease}
+#menu .home-operator-stage.operator-model-ready .operator-art-v3{opacity:0}
+#menu .home-operator-stage.operator-model-ready canvas.menu-character-canvas,#menu .home-operator-stage.operator-model-ready canvas.menu-operator-canvas{opacity:1}
 @media(max-width:760px){#menu .menu-home-v3 .home-operator-stage{display:none!important}}
 
 
