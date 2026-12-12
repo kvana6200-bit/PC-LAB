@@ -49,6 +49,7 @@ export class MatchRoom {
   constructor(state, env){ this.state=state; this.env=env; this.sockets=new Map(); }
   async fetch(request){
     const url=new URL(request.url);
+    if(url.pathname.startsWith("/mm/")) return this.matchmakingFetch(request,url);
     if(url.pathname==="/create"&&request.method==="POST"){
       const body=await request.json();
       const existing=await this.state.storage.get("room");
@@ -99,6 +100,58 @@ export class MatchRoom {
     }
     return new Response("Not found",{status:404});
   }
+  async matchmakingFetch(request,url){
+    const key="matchmaking_state";let state=await this.state.storage.get(key)||{entries:[],ready:null,results:{}};
+    const body=request.method==="POST"?await request.json().catch(()=>({})):({}),user=body.user||{},id=String(user.id||body.userId||"");
+    if(url.pathname==="/mm/queue"&&request.method==="POST"){
+      if(!id)return json({error:"Не удалось определить игрока."},400);
+      if(state.ready?.players?.[id])return json({error:"Ожидай подтверждения найденного матча."},409);
+      if(state.results?.[id])return json({status:"found",...state.results[id]});
+      const mode=body.mode==="4v4"?"4v4":"1v1";
+      if(!state.entries.some(p=>p.id===id))state.entries.push({id,username:String(user.username||"Игрок"),mode,elo:Math.max(0,Number(user.competitive_elo)||1000),joinedAt:Date.now()});
+      await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);
+      return json({status:state.ready?.players?.[id]?"ready":"searching",count:state.entries.filter(p=>p.mode===mode).length});
+    }
+    if(url.pathname==="/mm/cancel"&&request.method==="POST"){
+      state.entries=state.entries.filter(p=>p.id!==id);
+      if(state.ready?.players?.[id]){const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});state.ready=null;await this.state.storage.deleteAlarm();}
+      delete state.results[id];await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);return json({ok:true});
+    }
+    if(url.pathname==="/mm/status"&&request.method==="POST"){
+      if(state.results?.[id])return json({status:"found",...state.results[id]});
+      if(state.ready?.players?.[id])return json({status:"ready",expiresAt:state.ready.expiresAt,accepted:!!state.ready.players[id].accepted,players:Object.keys(state.ready.players).length});
+      const entry=state.entries.find(p=>p.id===id);return json({status:entry?"searching":"idle",position:entry?state.entries.filter(p=>p.mode===entry.mode&&p.joinedAt<=entry.joinedAt).length:0,players:entry?state.entries.filter(p=>p.mode===entry.mode).length:0});
+    }
+    if(url.pathname==="/mm/ready"&&request.method==="POST"){
+      const player=state.ready?.players?.[id];if(!player)return json({error:"Подтверждение уже недоступно."},404);
+      player.accepted=body.accepted===true;
+      if(!player.accepted){const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});state.ready=null;await this.state.storage.deleteAlarm();await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);return json({status:"cancelled"});}
+      if(Object.values(state.ready.players).every(p=>p.accepted)){
+        const ready=state.ready;state.ready=null;await this.state.storage.deleteAlarm();
+        try{
+          const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+          const players=ready.group.slice().sort((a,b)=>a.elo-b.elo),teams=new Map();players.forEach((p,i)=>teams.set(p.id,i%2===0?"CT":"T"));
+          const first=players[0],stub=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
+          let response=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:ready.mode,competitive:ready.mode==="4v4",map:"factory",player:{id:first.id,username:first.username,team:teams.get(first.id)}})});
+          if(!response.ok)throw new Error("create room failed");
+          let roomData=await response.json();
+          for(const p of players.slice(1)){response=await stub.fetch("https://room.internal/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,player:{id:p.id,username:p.username,team:teams.get(p.id)}})});if(!response.ok)throw new Error("join room failed");roomData=await response.json();}
+          for(const p of players){const ticket=randomToken();await stub.fetch("https://room.internal/ticket",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({playerId:p.id,ticket})});state.results[p.id]={room:roomData.room,wsPath:"/api/rooms/"+code+"/ws",wsTicket:ticket,playerId:p.id};}
+        }catch(error){for(const p of ready.group)state.entries.push({...p,joinedAt:Date.now()});}
+      }
+      await this.state.storage.put(key,state);return json({status:state.results[id]?"found":"ready",...(state.results[id]||{}),expiresAt:state.ready?.expiresAt||null});
+    }
+    return json({error:"Not found"},404);
+  }
+  async tryMatchmaking(state,key){
+    if(state.ready)return;
+    for(const mode of ["4v4","1v1"]){const size=mode==="4v4"?8:2,group=state.entries.filter(p=>p.mode===mode).sort((a,b)=>a.joinedAt-b.joinedAt);if(group.length<size)continue;
+      const selected=group.slice(0,size);state.entries=state.entries.filter(p=>!selected.some(x=>x.id===p.id));
+      state.ready={mode,group:selected,expiresAt:Date.now()+15000,players:Object.fromEntries(selected.map(p=>[p.id,{entry:p,accepted:false}]))};
+      await this.state.storage.put(key,state);await this.state.storage.setAlarm(state.ready.expiresAt);return;
+    }await this.state.storage.put(key,state);
+  }
+  async alarm(){const key="matchmaking_state",state=await this.state.storage.get(key);if(!state?.ready)return;const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});state.ready=null;await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);}
   async finishDuel(room,winnerTeam){
     if(!room?.duelId||room.duelCompleted)return;
     const winner=room.players.find(p=>p.team===winnerTeam),loser=room.players.find(p=>p.team!==winnerTeam);
@@ -198,6 +251,12 @@ export default {
     if(!cors["Access-Control-Allow-Origin"]&&request.headers.has("Origin")) return json({error:"Origin not allowed"},403);
     try{
 
+      if(request.method==="POST"&&["/api/matchmaking/queue","/api/matchmaking/cancel","/api/matchmaking/status","/api/matchmaking/ready"].includes(path)){
+        const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт для поиска матча."},401,cors);
+        const body=await readJson(request),stub=env.ROOMS.get(env.ROOMS.idFromName("GLOBAL_MATCHMAKING"));
+        const response=await stub.fetch("https://matchmaking.internal/mm/"+path.split("/").pop(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:auth.user,...body})});
+        const data=await response.json();return json(data,response.status,cors);
+      }
       if(request.method==="POST"&&(path==="/api/rooms/create"||path==="/api/rooms/join")){
         const auth=await authenticatedUser(request,env);
         if(!auth)return json({error:"Войди в аккаунт для сетевой игры."},401,cors);
