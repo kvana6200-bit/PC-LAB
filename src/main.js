@@ -425,11 +425,11 @@ if(selectedMap==='aimlab'){
 function updateAimLabTargets(now){for(const t of aimLabTargets){const d=t.userData;t.position.x=d.baseX+Math.sin(now*.0012+d.phase)*d.amp;t.position.y=d.baseY+Math.sin(now*.0018+d.phase)*.28;t.rotation.y=now*.00035+d.phase;}}
 function resetAimLabTarget(t){const lanes=[[-15,-13],[-8,-18],[0,-14],[8,-19],[15,-12],[-18,-3],[-9,-5],[0,-1],[9,-5],[18,-2]];const [x,z]=lanes[Math.floor(Math.random()*lanes.length)];t.userData.baseX=x;t.userData.baseZ=z;t.userData.baseY=1.8+Math.random()*3.2;t.userData.phase=Math.random()*6.28;t.position.set(x,t.userData.baseY,z);}
 function aimLabRefresh(){if(!aimLabPanel)return;const accuracy=aimLabShots?Math.round(aimLabHits/aimLabShots*100):0;aimLabPanel.querySelector('[data-aim-stats]').textContent=`ПОПАДАНИЯ ${aimLabHits} · ВЫСТРЕЛЫ ${aimLabShots} · ТОЧНОСТЬ ${accuracy}%`;aimLabPanel.querySelectorAll('[data-blaster]').forEach((b,i)=>b.classList.toggle('active',i===aimLabBlaster));}
-function aimLabSelect(i){aimLabBlaster=Math.max(0,Math.min(3,i));aimLabRefresh();notify('МОДУЛЬ: '+aimLabBlasters[aimLabBlaster].name);}
-function createAimLabPanel(){if(aimLabPanel)aimLabPanel.remove();aimLabPanel=document.createElement('section');aimLabPanel.id='aimLabPanel';aimLabPanel.innerHTML=`<div class="aimlab-title">AIM LAB <small>АРКАДНАЯ ТРЕНИРОВКА</small></div><div class="aimlab-stats" data-aim-stats></div><div class="aimlab-tools">${aimLabBlasters.map((b,i)=>`<button type="button" data-blaster="${i}"><b>${i+1}</b> ${b.name}</button>`).join('')}</div><small class="aimlab-hint">1–4 — выбор модуля · ЛКМ — попадать по сферам · ESC — меню</small>`;document.body.append(aimLabPanel);aimLabPanel.querySelectorAll('[data-blaster]').forEach(b=>b.addEventListener('click',()=>aimLabSelect(Number(b.dataset.blaster))));aimLabRefresh();}
+function aimLabSelect(i){aimLabBlaster=Math.max(0,Math.min(3,i));makeAimLabEmitter();aimLabRefresh();notify('МОДУЛЬ: '+aimLabBlasters[aimLabBlaster].name);}
+function createAimLabPanel(){if(aimLabPanel)aimLabPanel.remove();aimLabPanel=document.createElement('section');aimLabPanel.id='aimLabPanel';aimLabPanel.innerHTML=`<div class="aimlab-title">AIM LAB <small>АРКАДНАЯ ТРЕНИРОВКА</small></div><div class="aimlab-stats" data-aim-stats></div><div class="aimlab-tools">${aimLabBlasters.map((b,i)=>`<button type="button" data-blaster="${i}"><b>${i+1}</b> ${b.name}</button>`).join('')}</div><small class="aimlab-hint">1–4 — выбор модуля · ЛКМ — попадать по сферам · ESC — меню · НЕ ВЛИЯЕТ НА РЕЙТИНГ</small>`;document.body.append(aimLabPanel);aimLabPanel.querySelectorAll('[data-blaster]').forEach(b=>b.addEventListener('click',()=>aimLabSelect(Number(b.dataset.blaster))));aimLabRefresh();}
 function aimLabShoot(){const now=performance.now(),p=aimLabBlasters[aimLabBlaster];if(now-aimLabLastShot<p.delay)return;aimLabLastShot=now;aimLabShots++;raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*p.spread,(Math.random()-.5)*p.spread),camera);raycaster.far=90;const hits=raycaster.intersectObjects(aimLabTargets,true);if(hits.length){const target=aimLabTargets.find(t=>t===hits[0].object.parent);if(target){aimLabHits++;resetAimLabTarget(target);}}aimLabRefresh();}
 function clearAimLabPanel(){if(aimLabPanel){aimLabPanel.remove();aimLabPanel=null;}aimLabActive=false;if(aimLabEmitter){camera.remove(aimLabEmitter);aimLabEmitter=null;}}
-function makeAimLabEmitter(){if(aimLabEmitter)camera.remove(aimLabEmitter);const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.42),new THREE.MeshStandardMaterial({color:0x263b48,metalness:.5,roughness:.35}));body.position.z=-.12;g.add(body);const core=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),new THREE.MeshBasicMaterial({color:0x4beaff}));core.position.set(0,.015,-.36);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,6,16),new THREE.MeshBasicMaterial({color:0xc2faff}));ring.position.copy(core.position);g.add(ring);g.position.set(.32,-.22,-.48);camera.add(g);aimLabEmitter=g;}
+function makeAimLabEmitter(){if(aimLabEmitter)camera.remove(aimLabEmitter);const g=new THREE.Group();const palettes=[{body:0x164d61,glow:0x4beaff},{body:0x51402c,glow:0xffc46b},{body:0x3c315d,glow:0xbba0ff},{body:0x174c3e,glow:0x72ffd1}];const p=palettes[aimLabBlaster]||palettes[0];const bodyMat=new THREE.MeshStandardMaterial({color:p.body,metalness:.48,roughness:.34});const glowMat=new THREE.MeshBasicMaterial({color:p.glow});const body=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,aimLabBlaster===2?.62:.42),bodyMat);body.position.z=-.12;g.add(body);if(aimLabBlaster===0){const core=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),glowMat);core.position.set(0,.015,-.39);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.12,.018,6,16),glowMat);ring.position.copy(core.position);g.add(ring);}else if(aimLabBlaster===1){for(let i=-1;i<=1;i++){const node=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.16,8),glowMat);node.rotation.x=Math.PI/2;node.position.set(i*.075,.015,-.38);g.add(node);}}else if(aimLabBlaster===2){const lens=new THREE.Mesh(new THREE.CylinderGeometry(.09,.055,.12,12),glowMat);lens.rotation.x=Math.PI/2;lens.position.z=-.46;g.add(lens);const ring=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,6,20),glowMat);ring.position.z=-.39;g.add(ring);}else{const wave=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,6,20),glowMat);wave.position.z=-.39;g.add(wave);const core=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),glowMat);core.position.z=-.39;g.add(core);}g.position.set(.32,-.22,-.48);camera.add(g);aimLabEmitter=g;}
 document.addEventListener('keydown',e=>{if(!aimLabActive)return;const n=Number(e.key);if(n>=1&&n<=4){e.preventDefault();e.stopImmediatePropagation();aimLabSelect(n-1);}},true);
 const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
@@ -1032,7 +1032,7 @@ function assignRoundSpawns(){
 }
 function freeSpawn(exclude=null){return chooseSpawn(Math.random()<.5?'blue':'red',exclude);}
 const selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
-const isOnlineMatch=!!window.fableOnlinePlayerId;
+const isOnlineMatch=selectedMap!=='aimlab'&&!!window.fableOnlinePlayerId;
 const playerTeam=localStorage.getItem('rebornTeam')==='red'?'red':'blue';
 const enemyTeam=playerTeam==='blue'?'red':'blue';
 const allyBotCount=(isOnlineMatch||selectedMap==='aimlab')?0:(selectedMode==='1v1'?0:3);
@@ -1178,7 +1178,7 @@ function setWeapon(n){
     ammo=0;reserve=0;
   }
   syncWeaponModels();
-  window.fableOnlineSend?.({type:'action',action:'weapon',weapon:n});
+  if(!aimLabActive)window.fableOnlineSend?.({type:'action',action:'weapon',weapon:n});
   hudUpdate();
 }
 function reload(){
@@ -1600,7 +1600,7 @@ function animate(now){
   onlineStateClock+=dt;
   if(onlineStateClock>=.08){
     onlineStateClock=0;
-    if(matchActive&&!matchEnded&&playerAlive){
+    if(matchActive&&!matchEnded&&playerAlive&&!aimLabActive){
       window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,eyeHeight:move.crouch?1.12:1.7,crouching:move.crouch,grounded,weapon,health,armor,ammo,reserve,alive:playerAlive});
     }
   }
