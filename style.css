@@ -1243,3 +1243,13 @@ canvas{width:100%!important;height:100%!important}
 .news-image-custom span,.news-image-custom b{position:relative;z-index:1}
 .news-image-tournament{background:linear-gradient(135deg,#20545b,#18333e 52%,#101820)}
 .news-image-factory{background:linear-gradient(135deg,#6e593e,#303b3c 48%,#111a20)}
+
+
+/* Remove the unwanted horizontal scrollbar in the main menu while preserving news scrolling. */
+html,body{overflow-x:hidden!important}
+#menu.main-menu.cs-menu,
+#menu.main-menu.cs-menu>.cs-menu-body,
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3,
+#menu .menu-home-v3,
+#menu .home-operator-stage{min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+#menu .home-left-column{min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important}
