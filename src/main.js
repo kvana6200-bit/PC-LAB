@@ -128,7 +128,7 @@ function getRemotePlayer(id){
   const pgrip=new THREE.Mesh(new THREE.BoxGeometry(.09,.20,.12),darkMat);pgrip.position.set(0,-.13,.07);pgrip.rotation.x=-.16;pistol.add(pgrip);weaponModel.add(pistol);
   const knife=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.045,.36),new THREE.MeshStandardMaterial({color:0xb8c3c9,metalness:.85,roughness:.25}));blade.position.z=-.18;knife.add(blade);
   const handle=new THREE.Mesh(new THREE.BoxGeometry(.075,.07,.17),darkMat);handle.position.z=.08;knife.add(handle);weaponModel.add(knife);
-  root.scale.setScalar(1.06);scene.add(root);remote={root,flash,weaponModel,rifle,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
+  root.scale.setScalar(1.06);scene.add(root);remote={root,body,head,legs,flash,weaponModel,rifle,pistol,knife,target:new THREE.Vector3(),yaw:0,flashUntil:0,weapon:2,moving:false,modelRequested:false};remotePlayers.set(id,remote);setRemoteWeapon(remote,2);return remote;
 }
 function setRemoteWeapon(remote,id){
   if(!remote?.weaponModel)return;
@@ -143,8 +143,11 @@ window.addEventListener('fable-online-message',event=>{
   const data=event.detail;if(!data)return;
   if(data.type==='state'&&data.playerId){
     const remote=getRemotePlayer(data.playerId);
-    remote.target.set(Number(data.x)||0,0,Number(data.z)||0);
+    const eyeHeight=clamp(Number(data.eyeHeight)||1.7,1.0,1.9);
+    remote.target.set(Number(data.x)||0,clamp((Number(data.y)||1.7)-eyeHeight,-10,30),Number(data.z)||0);
+    remote.moving=!!data.moving;remote.crouching=!!data.crouching;
     remote.yaw=Number(data.yaw)||0;remote.health=Number(data.health)||0;remote.armor=Number(data.armor)||0;setRemoteWeapon(remote,Number(data.weapon)||0);remote.ammo=Number(data.ammo)||0;remote.reserve=Number(data.reserve)||0;remote.alive=data.alive!==false;remote.root.visible=remote.alive;
+    if(!remote.modelRequested){remote.modelRequested=true;attachRemoteTeamModel(remote,window.fableOnlineTeams?.[data.playerId]||"CT");}
   }else if(data.type==='action'&&data.action==='hit'&&data.targetId===window.fableOnlinePlayerId){
     damagePlayer(Math.max(1,Math.min(100,Number(data.damage)||0)),data.playerId);notify('УРОН: '+Math.max(1,Math.min(100,Number(data.damage)||0)));
   }else if(data.type==='action'&&data.playerId&&data.action==='weapon'){const remote=getRemotePlayer(data.playerId);setRemoteWeapon(remote,Number(data.weapon)||0);}else if(data.type==='action'&&data.playerId&&data.action==='reload'){const remote=getRemotePlayer(data.playerId);remote.reloading=true;}else if(data.type==='action'&&data.playerId&&data.action==='fire'){
@@ -156,10 +159,15 @@ window.addEventListener('fable-online-message',event=>{
 let onlineStateClock=0;let onlineTimeoutSent=false;
 function updateOnlinePlayers(dt,now){
   for(const remote of remotePlayers.values()){
-    remote.root.position.lerp(remote.target,Math.min(1,dt*14));
+    remote.root.position.lerp(remote.target,Math.min(1,dt*16));
     let delta=remote.yaw-remote.root.rotation.y;
     delta=Math.atan2(Math.sin(delta),Math.cos(delta));
-    remote.root.rotation.y+=delta*Math.min(1,dt*12);
+    remote.root.rotation.y+=delta*Math.min(1,dt*14);
+    if(remote.mixer)remote.mixer.update(dt);
+    if(remote.characterActions){
+      const next=remote.moving?(remote.characterActions.run||remote.characterActions.walk):(remote.characterActions.idle||remote.characterActions.walk);
+      if(next&&remote.currentAction!==next){remote.currentAction?.fadeOut(.12);next.reset().fadeIn(.12).play();remote.currentAction=next;}
+    }
     if(now>=remote.flashUntil)remote.flash.visible=false;
   }
 }
@@ -880,6 +888,27 @@ function attachTeamModel(bot,team){
     }
   });
 }
+function attachRemoteTeamModel(remote,team){
+  const promise=teamModelPromises[team==="red"||team==="T"?"red":"blue"];
+  if(!promise)return;
+  promise.then(gltf=>{
+    if(!gltf||!remote.root.parent||remote.characterModel)return;
+    const model=cloneSkinnedModel(gltf.scene);model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+    const scale=2.04/Math.max(.01,size.y),sx=scale*1.07,sz=scale*1.07;
+    model.scale.set(sx,scale,sz);
+    model.position.set(-(bounds.min.x+bounds.max.x)*.5*sx,-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*.5*sz);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material)o.material=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();}});
+    remote.root.add(model);remote.characterModel=model;
+    for(const part of [remote.body,remote.head,remote.legs])if(part)part.visible=false;
+    if(gltf.animations?.length){
+      remote.mixer=new THREE.AnimationMixer(model);
+      const clips=gltf.animations,find=names=>clips.find(c=>names.some(n=>c.name.toLowerCase().includes(n)));
+      const idle=find(["idle","stand")||clips[0],walk=find(["walk"]),run=find(["run"])||walk||idle;
+      remote.characterActions={idle:idle?remote.mixer.clipAction(idle):null,walk:walk?remote.mixer.clipAction(walk):null,run:run?remote.mixer.clipAction(run):null};
+    }
+  }).catch(error=>console.warn("Remote player model load failed:",error));
+}
 function setTeamCharacterAnimation(bot,name){
   if(!bot.characterActions)return;
   const next=bot.characterActions[name]||bot.characterActions.idle||bot.characterActions.walk;
@@ -1543,7 +1572,7 @@ function animate(now){
   if(onlineStateClock>=.08){
     onlineStateClock=0;
     if(matchActive&&!matchEnded&&playerAlive){
-      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,weapon,health,armor,ammo,reserve,alive:playerAlive});
+      window.fableOnlineSend?.({type:'state',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:camera.rotation.y,pitch:camera.rotation.x,moving:move.forward||move.back||move.left||move.right,eyeHeight:move.crouch?1.12:1.7,crouching:move.crouch,grounded,weapon,health,armor,ammo,reserve,alive:playerAlive});
     }
   }
   if(matchActive&&roundFreezeSeconds>0){
