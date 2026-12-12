@@ -33,6 +33,7 @@ function showProfile(user){
  $("accountName").textContent=user.username;$("accountStatus").textContent="АККАУНТ ПОДКЛЮЧЁН";
  $("accountAvatar").textContent=(user.username||"P").slice(0,1).toUpperCase();$("accountAvatarLarge").textContent=(user.username||"P").slice(0,1).toUpperCase();
  $("accountProfileName").textContent=user.username;$("accountWins").textContent=Number(user.wins)||0;$("accountKills").textContent=Number(user.kills)||0;$("accountLosses").textContent=Number(user.losses)||0;
+ const c=user.competitive||{elo:1000,level:4,matches:0,calibrationMatches:0,calibrated:false};$("competitiveProfileStats").innerHTML="<b>СОРЕВНОВАТЕЛЬНЫЙ РАНГ · УРОВЕНЬ "+Number(c.level||1)+"</b><div>"+Number(c.elo||1000)+" ELO</div><small>"+(c.calibrated?"Калибровка завершена":"Калибровка: "+Number(c.calibrationMatches||0)+"/10 матчей")+" · Матчей: "+Number(c.matches||0)+"</small>";
 }
 function showGuest(){
  currentUser=null;stopFriendPresence();renderFriends([],[]);formView.hidden=false;profileView.hidden=true;
@@ -136,6 +137,11 @@ document.addEventListener("click",async e=>{
   }catch(error){friendMessage(error.message,true);target.disabled=false;}return;
  }
 });
+
+const leaderboardModal=$("leaderboardModal");
+async function openLeaderboard(){leaderboardModal.classList.add("visible");leaderboardModal.setAttribute("aria-hidden","false");$("leaderboardRows").innerHTML='<div class="friend-empty">Загружаем рейтинг…</div>';try{const data=await request("/api/competitive/leaderboard",{method:"GET"});const players=data.players||[];$("leaderboardRows").innerHTML=players.length?players.map(p=>'<div class="leaderboard-row"><span class="place">#'+p.place+'</span><div><b>'+escapeText(p.username)+'</b><small>УРОВЕНЬ '+p.level+' · '+p.wins+' ПОБЕД / '+p.losses+' ПОРАЖЕНИЙ</small></div><strong>'+p.elo+' ELO</strong></div>').join(""):'<div class="friend-empty">Пока нет сыгранных соревновательных матчей.</div>';}catch(error){$("leaderboardRows").textContent=error.message;}}
+$("leaderboardOpen")?.addEventListener("click",openLeaderboard);$("leaderboardClose")?.addEventListener("click",()=>{leaderboardModal.classList.remove("visible");leaderboardModal.setAttribute("aria-hidden","true");});leaderboardModal?.addEventListener("click",e=>{if(e.target===leaderboardModal){leaderboardModal.classList.remove("visible");leaderboardModal.setAttribute("aria-hidden","true");}});
+window.addEventListener("fable-competitive-updated",()=>{if(currentUser)request("/api/me",{method:"GET"}).then(d=>{if(d.user)showProfile(d.user);}).catch(()=>{});});
 function openModal(){modal.classList.add("visible");modal.setAttribute("aria-hidden","false");if(!apiReady())showMessage("Сервер аккаунтов ещё не настроен.",true);else if(!currentUser)$("accountUsername").focus();}
 function closeModal(){modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");}
 $("accountOpen").addEventListener("click",openModal);$("accountClose").addEventListener("click",closeModal);
