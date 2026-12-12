@@ -1568,7 +1568,7 @@ function animate(now){
       if(collides(camera.position.x,oldZ))camera.position.x=oldX;
       if(collides(camera.position.x,camera.position.z))camera.position.z=oldZ;
       velocityY-=16*dt;camera.position.y+=velocityY*dt;
-      const floorEye=move.crouch?1.12:1.7;
+      const floorEye=(selectedMap==='custom'?customMapGroundY(camera.position.x,camera.position.z):0)+(move.crouch?1.12:1.7);
       if(camera.position.y<floorEye){camera.position.y=floorEye;velocityY=0;grounded=true;}
       if(grounded)camera.position.y+=(floorEye-camera.position.y)*Math.min(1,dt*16);
       if(grounded&&moving)playerWalkPhase+=dt*(move.shift?13:move.crouch?6:9);
