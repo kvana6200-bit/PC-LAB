@@ -237,9 +237,20 @@ function stonePillar(x,z,h=4){
   deco(x,h+.12,z,1.15,.24,1.15,lightStone);
   deco(x,.16,z,1.12,.32,1.12,lightStone);
 }
+const aimLabTargets=[];let aimLabActive=false,aimLabBlaster=0,aimLabShots=0,aimLabHits=0,aimLabLastShot=0,aimLabPanel=null,aimLabEmitter=null;
+const aimLabBlasters=[{name:'PULSE',delay:115,spread:.0018},{name:'BURST',delay:260,spread:.0008},{name:'FOCUS',delay:420,spread:.00015},{name:'WAVE',delay:680,spread:.008}];
 const storedMap=localStorage.getItem('rebornMap');
-const selectedMap=['urban','factory','custom'].includes(storedMap)?storedMap:'sandstone';
-if(selectedMap==='urban'){
+const selectedMap=['urban','factory','custom','aimlab'].includes(storedMap)?storedMap:'sandstone';
+if(selectedMap==='aimlab'){
+ const floor=material(0x182b36),wall=material(0x263e4b),trim=material(0x3e6474);
+ scene.background=new THREE.Color(0x0b1720);scene.fog=new THREE.Fog(0x0b1720,48,105);
+ sun.color.setHex(0x76d9ed);sun.intensity=1.05;sun.position.set(-12,28,8);
+ block(0,-.22,0,56,.44,56,floor,false);
+ block(0,4,-28,56,8,1,wall);block(0,4,28,56,8,1,wall);block(-28,4,0,1,8,56,wall);block(28,4,0,1,8,56,wall);
+ for(const z of [-20,-10,0,10,20]){block(0,.012,z,52,.025,.12,trim,false);for(const x of [-24,24])block(x,1.4,z,1.1,2.8,1.1,wall);}
+ for(const x of [-22,-11,0,11,22]){const lamp=new THREE.PointLight(0x39c8e8,.65,18,2);lamp.position.set(x,6,-3);scene.add(lamp);}
+ ctSpawnPoints=[[0,20],[-2,20],[2,20],[0,17]];tSpawnPoints=[[0,20],[-2,20],[2,20],[0,17]];
+}else if(selectedMap==='urban'){
   // URBAN MAZE — walkable floor cells traced from the complete 800x800 top-down reference.
   const urbanMaskData=atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIwAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAH/4AAAAB///+AAAAAf////4AP///4AAAAD/z///gA////gAAAAf/P//+AD/A/+AAAAA/////4AP8D///wAAB///wP/z/wP///gAAH///A////A////AAAf///////8D///+AAD//////4/wf///8AAf//////j+D////wAB//////+PwP+AA/AAP//////gGA/wAD8AAf/////+AAD/AAPwAB//////4AAP8AA/AAB//////gAA/wAB8AAH/////+AAD/AAHwAAf/////4AAP8AP/AAB///wB/gAA/wB//8AH///AH+AAD/AH//wAf//8D/4AAP8Af//AB///wMfgAA/wB//8AH///Aw+AAD/AH//wAf//8Dz4AAP/AP/4AB///gP/gAA/8A//gAHGMeA//AAf/wA/+AAEAwAD/+AD//AA/4AAYHAAP/////8AD/gABh+AA//////wAP4YAHP4AH//////AA/DgAf//gf/////8AD8OAB//+B//////wAPw4AP//4H//////AA//gA///gf/////8AD/+AB//+B//////wAP/4AH5P4H//////AA/jgAAAf8ef////8AD8OAAAB/55/////wAPw4AD///ngHD///AA/DgAP//+eAcP//4AD8GAA////4Dwf/+AAPwAAD////gfh//gAA/AAAP///+A+P/+H//8AAA////4D4//4f//wAAD////gPj//h///AAAP///+AeP/+H//8AAA////wB4//4f//wAAD///PAPggAB//8AAAP//8/j/wAAH//wAAA///z///AAAfngAAAD///P//8z/B+eAAAAP//8/////+H54AAAA///wf////4f/AAAeAAH/Af////h/8AAB4gAf+AH///+H/wAAHgAB/4Af///4f/AAAeD///gB////hh8AAB4P//+AH///8GD4AAH////4Af///AAHwAAf////gB///8AAfAAB////+AH///wAB8AAH////4Af///AAHwAAf////gB///8///AAB////+AH////yP8AAH/P//4Af////I/wAAAAAD/gB////8z/AAAAAAH+AH//////8AAAAAAf4Af///P//wAAAAAD//////8///AAAAAAP//////+H/wAAAAAAf//////4f/AAAAAAA//////+GPwAAAAAAB//////wAAAAAAAAAD//////AAAAAAAAAAP/////8AAAAAAAAAA//////wAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
   const urbanMask=new Uint8Array(urbanMaskData.length);
@@ -405,6 +416,21 @@ if(selectedMap==='sandstone'){
 
 
 // Пользовательская карта из GitHub Releases. Для неё нужен отдельный GLB-файл.
+if(selectedMap==='aimlab'){
+ const targetMat=new THREE.MeshStandardMaterial({color:0x35d7ed,emissive:0x0b7d92,emissiveIntensity:.8,metalness:.25,roughness:.28});
+ const ringMat=new THREE.MeshBasicMaterial({color:0xb8f7ff});
+ const lanes=[[-15,-13],[-8,-18],[0,-14],[8,-19],[15,-12],[-18,-3],[-9,-5],[0,-1],[9,-5],[18,-2]];
+ for(let i=0;i<8;i++){const group=new THREE.Group();group.add(new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),targetMat.clone()));const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,6,24),ringMat);ring.rotation.x=Math.PI/2;group.add(ring);const [x,z]=lanes[i%lanes.length];group.position.set(x,2.2+(i%3)*1.25,z);group.userData={baseX:x,baseY:group.position.y,baseZ:z,phase:i*1.7,amp:1.2+(i%3)*.35};mapRoot.add(group);aimLabTargets.push(group);}
+}
+function updateAimLabTargets(now){for(const t of aimLabTargets){const d=t.userData;t.position.x=d.baseX+Math.sin(now*.0012+d.phase)*d.amp;t.position.y=d.baseY+Math.sin(now*.0018+d.phase)*.28;t.rotation.y=now*.00035+d.phase;}}
+function resetAimLabTarget(t){const lanes=[[-15,-13],[-8,-18],[0,-14],[8,-19],[15,-12],[-18,-3],[-9,-5],[0,-1],[9,-5],[18,-2]];const [x,z]=lanes[Math.floor(Math.random()*lanes.length)];t.userData.baseX=x;t.userData.baseZ=z;t.userData.baseY=1.8+Math.random()*3.2;t.userData.phase=Math.random()*6.28;t.position.set(x,t.userData.baseY,z);}
+function aimLabRefresh(){if(!aimLabPanel)return;const accuracy=aimLabShots?Math.round(aimLabHits/aimLabShots*100):0;aimLabPanel.querySelector('[data-aim-stats]').textContent=`ПОПАДАНИЯ ${aimLabHits} · ВЫСТРЕЛЫ ${aimLabShots} · ТОЧНОСТЬ ${accuracy}%`;aimLabPanel.querySelectorAll('[data-blaster]').forEach((b,i)=>b.classList.toggle('active',i===aimLabBlaster));}
+function aimLabSelect(i){aimLabBlaster=Math.max(0,Math.min(3,i));aimLabRefresh();notify('МОДУЛЬ: '+aimLabBlasters[aimLabBlaster].name);}
+function createAimLabPanel(){if(aimLabPanel)aimLabPanel.remove();aimLabPanel=document.createElement('section');aimLabPanel.id='aimLabPanel';aimLabPanel.innerHTML=`<div class="aimlab-title">AIM LAB <small>АРКАДНАЯ ТРЕНИРОВКА</small></div><div class="aimlab-stats" data-aim-stats></div><div class="aimlab-tools">${aimLabBlasters.map((b,i)=>`<button type="button" data-blaster="${i}"><b>${i+1}</b> ${b.name}</button>`).join('')}</div><small class="aimlab-hint">1–4 — выбор модуля · ЛКМ — попадать по сферам · ESC — меню</small>`;document.body.append(aimLabPanel);aimLabPanel.querySelectorAll('[data-blaster]').forEach(b=>b.addEventListener('click',()=>aimLabSelect(Number(b.dataset.blaster))));aimLabRefresh();}
+function aimLabShoot(){const now=performance.now(),p=aimLabBlasters[aimLabBlaster];if(now-aimLabLastShot<p.delay)return;aimLabLastShot=now;aimLabShots++;raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*p.spread,(Math.random()-.5)*p.spread),camera);raycaster.far=90;const hits=raycaster.intersectObjects(aimLabTargets,true);if(hits.length){const target=aimLabTargets.find(t=>t===hits[0].object.parent);if(target){aimLabHits++;resetAimLabTarget(target);}}aimLabRefresh();}
+function clearAimLabPanel(){if(aimLabPanel){aimLabPanel.remove();aimLabPanel=null;}aimLabActive=false;if(aimLabEmitter){camera.remove(aimLabEmitter);aimLabEmitter=null;}}
+function makeAimLabEmitter(){if(aimLabEmitter)camera.remove(aimLabEmitter);const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.42),new THREE.MeshStandardMaterial({color:0x263b48,metalness:.5,roughness:.35}));body.position.z=-.12;g.add(body);const core=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),new THREE.MeshBasicMaterial({color:0x4beaff}));core.position.set(0,.015,-.36);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,6,16),new THREE.MeshBasicMaterial({color:0xc2faff}));ring.position.copy(core.position);g.add(ring);g.position.set(.32,-.22,-.48);camera.add(g);aimLabEmitter=g;}
+document.addEventListener('keydown',e=>{if(!aimLabActive)return;const n=Number(e.key);if(n>=1&&n<=4){e.preventDefault();e.stopImmediatePropagation();aimLabSelect(n-1);}},true);
 const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
 let customMapFloorMeshes=[];
@@ -1251,6 +1277,7 @@ function clearShot(from,to){
 }
 function shoot(){
   if((!controls.isLocked&&!touchControlsActive)||!matchActive||matchEnded||!playerAlive||roundFreezeSeconds>0)return;
+  if(aimLabActive){aimLabShoot();return;}
   const now=performance.now(),def=weaponDefs[weapon];
   if(now-lastShot<def.delay||reloading)return;
   lastShot=now;
@@ -1317,9 +1344,11 @@ async function startMatch(){
     catch(error){console.error(error);notify('ОШИБКА КАРТЫ: '+error.message);throw error;}
   }
   setLoop('menu_music',false);
-  kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
+  aimLabActive=selectedMap==='aimlab';aimLabShots=0;aimLabHits=0;aimLabLastShot=0;aimLabBlaster=0;
+  kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=aimLabActive?0:15;roundFreezeSeconds=aimLabActive?0:6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=!aimLabActive&&weapon!==3;arms.visible=!aimLabActive;knife.visible=!aimLabActive&&weapon===3;matchSeconds=aimLabActive?3600:100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
-  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');
+  const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);hudUpdate();playSound('round_start',.8);
+  if(aimLabActive){createAimLabPanel();makeAimLabEmitter();for(const t of aimLabTargets)resetAimLabTarget(t);notify('AIM LAB · ПОПАДАЙ ПО СВЕТЯЩИМСЯ СФЕРАМ');}else{clearAimLabPanel();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');}
   menu.style.display='none';hud.style.display='block';enterGameplay();
 }
 window.rebornStartMatch=startMatch;
@@ -1347,7 +1376,7 @@ function endRound(won){
   roundNumber++;setTimeout(()=>{if(matchEnded)return;health=100;armor=0;buySeconds=15;roundFreezeSeconds=6;resetRoundAmmo();setWeapon(weapon);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;kills=0;matchSeconds=100;const p=assignRoundSpawns();camera.position.set(p[0],1.7,p[1]);playerInvulnerableUntil=performance.now()+1800;matchActive=true;hudUpdate();enterGameplay();notify('ЗАКУПКА · СТАРТ ЧЕРЕЗ 6 СЕКУНД');},2200);
 }
 function endMatch(won){
-  if(matchEnded)return;matchEnded=true;matchActive=false;playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
+  if(matchEnded)return;matchEnded=true;matchActive=false;clearAimLabPanel();playSound(won?'round_win':'round_lose',.9);notify(won?'ПОБЕДА В МАТЧЕ':'ПОРАЖЕНИЕ');
   setTimeout(()=>{controls.unlock();setLoop('menu_music',true,.35);menu.style.display='grid';$('#menuTitle').textContent=won?'ПОБЕДА':'МАТЧ ОКОНЧЕН';$('#menuText').textContent='Результат: '+kills+' фрагов · '+deaths+' смертей. Нажми, чтобы сыграть ещё раз.';},1200);
 }
 function openExitConfirm(){
@@ -1364,7 +1393,7 @@ function closeExitConfirm(){
   if(matchActive&&!matchEnded&&playerAlive)enterGameplay();
 }
 function confirmExitMatch(){
-  exitConfirmOpen=false;pauseMenuOpen=false;matchActive=false;matchEnded=true;buyMenuOpen=false;
+  exitConfirmOpen=false;pauseMenuOpen=false;matchActive=false;matchEnded=true;clearAimLabPanel();buyMenuOpen=false;
   $('#exitConfirm').classList.remove('visible');$('#exitConfirm').setAttribute('aria-hidden','true');
   $('#buyMenu').classList.remove('open');$('#buyMenu').setAttribute('aria-hidden','true');
   controls.unlock();setLoop('menu_music',true,.35);hud.style.display='none';menu.style.display='grid';
@@ -1582,6 +1611,7 @@ function animate(now){
     if(roundFreezeSeconds===0){notify('БОЙ НАЧАЛСЯ');}
   }else if(matchActive&&buySeconds>0){buySeconds=Math.max(0,buySeconds-dt);if(buyMenuOpen)$('#buyTimer').textContent=formatTime(buySeconds);}
   if(matchActive&&buySeconds<=0&&buyMenuOpen){closeBuyMenu();notify('ВРЕМЯ ПОКУПКИ ЗАКОНЧИЛОСЬ');}
+  if(aimLabActive&&matchActive&&!matchEnded)updateAimLabTargets(now);
   if((controls.isLocked||touchControlsActive)&&matchActive&&!matchEnded&&roundFreezeSeconds<=0){
     const forward=Number(move.forward)-Number(move.back),side=Number(move.right)-Number(move.left);
     const movingInput=forward!==0||side!==0;
@@ -1606,8 +1636,8 @@ function animate(now){
     }
     if((mouseFireHeld||touchFireHeld)&&playerAlive)shoot();
     if(!playerAlive||(!forward&&!side))setLoop('footsteps',false);
-    updateBots(dt,now);matchSeconds-=dt;
-    if(matchSeconds<=0){if(isOnlineMatch){if(window.fableOnlineIsHost&&!onlineTimeoutSent){onlineTimeoutSent=true;window.fableOnlineSend?.({type:'round_timeout'});}}else endRound(bots.filter(b=>b.alive&&b.team===playerTeam).length+(playerAlive?1:0)>bots.filter(b=>b.alive&&b.team===enemyTeam).length);}
+    if(!aimLabActive)updateBots(dt,now);matchSeconds-=dt;
+    if(matchSeconds<=0){if(aimLabActive){matchSeconds=3600;}else if(isOnlineMatch){if(window.fableOnlineIsHost&&!onlineTimeoutSent){onlineTimeoutSent=true;window.fableOnlineSend?.({type:'round_timeout'});}}else endRound(bots.filter(b=>b.alive&&b.team===playerTeam).length+(playerAlive?1:0)>bots.filter(b=>b.alive&&b.team===enemyTeam).length);}
     // Weapon sway is cosmetic; the camera is never rotated by the firing animation.
     recoilKick=Math.max(0,recoilKick-dt*(weapon===1?1.15:1.7));
     recoilSide*=Math.max(0,1-dt*9);recoilRoll*=Math.max(0,1-dt*10);
