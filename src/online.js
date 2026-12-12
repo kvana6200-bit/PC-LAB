@@ -5,6 +5,7 @@ let mode="1v1",competitive=false,socket=null,room=null,isHost=false,queueTimer=n
 function token(){return localStorage.getItem("fableStrikeSession")||"";}
 function say(text,error=false){message.textContent=text;message.classList.toggle("error",error);}
 function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");say(token()?"":"Сначала войди в аккаунт.",!token());}
+function syncCompetitiveUI(){const groupJoin=document.querySelector(".online-join");if(groupJoin)groupJoin.hidden=competitive;const roomCodeLabel=$("onlineRoomCode")?.parentElement;if(roomCodeLabel)roomCodeLabel.hidden=!!room?.competitive;}
 function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
 function leaveRoom(){
  if(socket&&socket.readyState===WebSocket.OPEN){try{socket.send(JSON.stringify({type:"leave"}));}catch{}}
@@ -14,8 +15,8 @@ function leaveRoom(){
 }
 $("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListener("click",close);$("onlineLeave").addEventListener("click",leaveRoom);
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
-document.querySelectorAll("[data-online-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.onlineMode;competitive=false;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x===b));}));
-$("onlineCompetitive")?.addEventListener("click",()=>{mode="4v4";competitive=true;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x.id==="onlineCompetitive"));});
+document.querySelectorAll("[data-online-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.onlineMode;competitive=false;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x===b));syncCompetitiveUI();}));
+$("onlineCompetitive")?.addEventListener("click",()=>{mode="4v4";competitive=true;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x.id==="onlineCompetitive"));syncCompetitiveUI();});
 $("competitiveOpen")?.addEventListener("click",()=>{$("onlineOpen")?.click();$("onlineCompetitive")?.click();});
 $("duelsOpen")?.addEventListener("click",()=>{$("friendsOpen")?.click();});
 async function request(path,data){
@@ -60,7 +61,7 @@ async function cancelMatchSearch(){
  $("matchReady").hidden=true;$("matchSearch").hidden=true;say("Поиск отменён.");
 }
 async function connect(result,host=false){
- isHost=host;room=result.room;competitive=!!room.competitive;$("onlineStart").hidden=!isHost;$("onlineStart").disabled=!!room.competitive&&room.players.length!==8;window.fableOnlinePlayerId=result.playerId;window.fableOnlineIsHost=isHost;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+(room.competitive?"СОРЕВНОВАТЕЛЬНЫЙ · ":"")+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
+ isHost=host;room=result.room;competitive=!!room.competitive;syncCompetitiveUI();$("onlineStart").hidden=!isHost;$("onlineStart").disabled=!!room.competitive&&room.players.length!==8;window.fableOnlinePlayerId=result.playerId;window.fableOnlineIsHost=isHost;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+(room.competitive?"СОРЕВНОВАТЕЛЬНЫЙ · ":"")+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
  renderPlayers(room.players);$("onlineConnection").textContent="ПОДКЛЮЧЕНИЕ К СЕРВЕРУ…";
  const wsUrl=ACCOUNT_API.replace(/^http/,"ws")+result.wsPath;
  socket=new WebSocket(wsUrl+"?ticket="+encodeURIComponent(result.wsTicket)+"&player="+encodeURIComponent(result.playerId));
