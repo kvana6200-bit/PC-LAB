@@ -1266,3 +1266,39 @@ html,body{overflow:hidden!important;overscroll-behavior:none!important}
 #menu.main-menu.cs-menu>.cs-menu-body.menu-v3{overflow:hidden!important}
 #menu .menu-home-v3{overflow:hidden!important}
 #menu .home-left-column{overflow-y:auto!important;overflow-x:hidden!important}
+
+
+/* Final scrollbar fix: hide both tracks while preserving scrollable content. */
+html,body{
+  width:100%!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  overflow-x:clip!important;
+}
+#menu.main-menu.cs-menu{
+  left:0!important;right:0!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow:hidden!important;
+}
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3,
+#menu .menu-home-v3,
+#menu .home-operator-stage{
+  min-width:0!important;max-width:100%!important;
+  overflow-x:clip!important;
+}
+#menu .home-left-column{
+  min-width:0!important;max-width:100%!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+*{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+*::-webkit-scrollbar,
+*::-webkit-scrollbar:horizontal,
+*::-webkit-scrollbar:vertical{
+  width:0!important;height:0!important;
+  display:none!important;background:transparent!important;
+}
