@@ -54,7 +54,7 @@ export class MatchRoom {
       const body=await request.json();
       const existing=await this.state.storage.get("room");
       if(existing)return json({error:"Комната уже существует."},409);
-      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,competitive:!!body.competitive&&body.mode==="4v4",createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{},deaths:{}}};
+      const room={code:body.code,hostId:body.player.id,duelId:body.duelId||null,competitive:!!body.competitive&&body.mode==="4v4",autoStart:body.autoStart===true,createdAt:Date.now(),mode:body.mode==="4v4"?"4v4":"1v1",map:["factory","urban","sandstone"].includes(body.map)?body.map:"factory",players:[],match:{started:false,round:0,score:{CT:0,T:0},alive:{},kills:{},deaths:{}}};
       room.players.push({id:body.player.id,username:body.player.username,team:body.player.team==="T"?"T":"CT"});
       await this.state.storage.put("room",room);
       return json({room:safeRoom(room)},201);
@@ -96,6 +96,7 @@ export class MatchRoom {
       server.addEventListener("error",()=>this.onClose(id));
       server.send(JSON.stringify({type:"welcome",room:safeRoom(room),self:player}));
       this.broadcast({type:"presence",playerId:id,online:true});
+      if(room.autoStart&&!room.match?.started&&room.players.length===(room.mode==="4v4"?8:2)&&room.players.every(p=>this.sockets.has(p.id))){room.match={started:true,round:1,score:{CT:0,T:0},alive:Object.fromEntries(room.players.map(p=>[p.id,true])),kills:{},deaths:{},finalized:false};await this.state.storage.put("room",room);this.broadcast({type:"match_start",map:room.map,mode:room.mode,competitive:room.competitive,round:1,score:room.match.score,players:room.players.map(p=>({id:p.id,team:p.team}))});}
       return new Response(null,{status:101,webSocket:client});
     }
     return new Response("Not found",{status:404});
@@ -132,7 +133,7 @@ export class MatchRoom {
           const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
           const players=ready.group.slice().sort((a,b)=>a.elo-b.elo),teams=new Map();players.forEach((p,i)=>teams.set(p.id,i%2===0?"CT":"T"));
           const first=players[0],stub=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
-          let response=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:ready.mode,competitive:ready.mode==="4v4",map:"factory",player:{id:first.id,username:first.username,team:teams.get(first.id)}})});
+          let response=await stub.fetch("https://room.internal/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mode:ready.mode,competitive:ready.mode==="4v4",autoStart:true,map:["factory","urban","sandstone"][crypto.getRandomValues(new Uint32Array(1))[0]%3],player:{id:first.id,username:first.username,team:teams.get(first.id)}})});
           if(!response.ok)throw new Error("create room failed");
           let roomData=await response.json();
           for(const p of players.slice(1)){response=await stub.fetch("https://room.internal/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,player:{id:p.id,username:p.username,team:teams.get(p.id)}})});if(!response.ok)throw new Error("join room failed");roomData=await response.json();}
