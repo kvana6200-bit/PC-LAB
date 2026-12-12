@@ -300,7 +300,7 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612121405');
+    await import('./src/main.js?v=20261212121220');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
