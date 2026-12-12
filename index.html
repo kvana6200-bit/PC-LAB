@@ -15,6 +15,7 @@
 #aimLabPanel button{padding:10px 8px;border:1px solid #426575;border-radius:5px;background:#152b36;color:#cfe7ee;font-weight:900;cursor:pointer}#aimLabPanel button b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:4px;background:#243f4b;color:#8ceeff}
 #aimLabPanel button.active{border-color:#5ce5ff;background:#126076;color:#fff;box-shadow:0 0 14px #2bc9e455}#aimLabPanel .aimlab-hint{display:block;margin-top:11px;color:#8faab5;font-size:9px;line-height:1.5}
 @media(max-width:600px){#aimLabPanel{top:8px;right:8px;width:min(290px,calc(100vw - 16px));padding:10px}#aimLabPanel .aimlab-title{font-size:15px}#aimLabPanel .aimlab-tools{gap:5px}#aimLabPanel button{padding:8px 5px;font-size:9px}}
+#mapSelectionScreen .map-select-sidebar-bottom.aimlab-mode>*{display:none!important}#mapSelectionScreen .map-select-sidebar-bottom.aimlab-mode::after{content:'ОТДЕЛЬНАЯ ТРЕНИРОВКА · БЕЗ РЕЙТИНГА';display:block;color:#78dff0;font-size:11px;line-height:1.6;font-weight:900;max-width:145px}
 </style></head>
 <body>
 <div id="menu" class="overlay main-menu cs-menu">
@@ -295,7 +296,7 @@ function closeMapSelection(){mapSelection.classList.remove('visible');mapSelecti
 const mapSelection=document.querySelector('#mapSelectionScreen');
 function renderMapTiles(){
   document.querySelectorAll('[data-select-map]').forEach(tile=>tile.classList.toggle('selected',tile.dataset.selectMap===selectedMap));
-  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА',aimlab:'AIM LAB'}[selectedMap]);
+  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА',aimlab:'AIM LAB · БЕЗ РЕЙТИНГА'}[selectedMap]);const aim=selectedMap==='aimlab';document.querySelector('.map-select-sidebar-bottom').classList.toggle('aimlab-mode',aim);document.querySelector('.map-select-kind').innerHTML=aim?'AIM LAB · OFFLINE TRAINING <b>●</b>':'OFFLINE MATCHMAKING <b>●</b>';document.querySelector('.map-select-toolbar>div>span').textContent=aim?'Стрельба по движущимся мишеням · отдельная тренировка':'Выбери арену для локального матча';
 }
 document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
 document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
@@ -305,11 +306,11 @@ async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='aimlab'?'AIM LAB':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='aimlab'?'TARGET RANGE':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMap==='aimlab'?'SOLO · БЕЗ РЕЙТИНГА':selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=202612121900');
+    await import('./src/main.js?v=202612122015');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loadingText.textContent=selectedMap==='custom'?'Загружаем GLB-карту и текстуры…':'Запускаем матч…';
