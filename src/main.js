@@ -400,6 +400,7 @@ if(selectedMap==='sandstone'){
 const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
 let customMapFloorMeshes=[];
+let customMapMainFloor=null;
 const customMapGroundRay=new THREE.Raycaster();
 function customMapGroundY(x,z){
   if(selectedMap!=='custom'||!customMapFloorMeshes.length)return 0;
