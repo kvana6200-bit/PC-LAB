@@ -14,7 +14,7 @@ const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 15
 camera.position.set(0, 1.7, 18);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touchControlsActive ? 1 : 1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1 : 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
