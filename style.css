@@ -1214,3 +1214,24 @@ canvas{width:100%!important;height:100%!important}
 #menu.main-menu.cs-menu .cs-sidebar button{
   pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation;
 }
+
+
+/* Map-specific loading identities */
+#loadingScreen[data-map="factory"]{background:radial-gradient(ellipse at 68% 42%,#655039 0%,#252a29 43%,#080e13 100%)}
+#loadingScreen[data-map="factory"] .loading-card-wide{border-top-color:#d69b4c!important}
+#loadingScreen[data-map="factory"] #loadingMapName,#loadingScreen[data-map="factory"] .loading-details>small{color:#e2ad62}
+#loadingScreen[data-map="urban"]{background:radial-gradient(ellipse at 30% 35%,#52646d 0%,#26343d 45%,#080e13 100%)}
+#loadingScreen[data-map="urban"] .loading-card-wide{border-top-color:#83b4c5!important}
+#loadingScreen[data-map="urban"] #loadingMapName,#loadingScreen[data-map="urban"] .loading-details>small{color:#91c5d5}
+#loadingScreen[data-map="urban"] .loading-track i{background:#83b9cb}
+#loadingScreen[data-map="sandstone"]{background:radial-gradient(ellipse at 65% 38%,#8a6c49 0%,#3c3329 43%,#100e0b 100%)}
+#loadingScreen[data-map="sandstone"] .loading-card-wide{border-top-color:#d6b17b!important}
+#loadingScreen[data-map="sandstone"] #loadingMapName,#loadingScreen[data-map="sandstone"] .loading-details>small{color:#e2c18d}
+#loadingScreen[data-map="custom"]{background:radial-gradient(ellipse at 50% 40%,#315b68 0%,#1a2c35 48%,#080e13 100%)}
+#loadingScreen[data-map="custom"] .loading-card-wide{border-top-color:#61c6d6!important}
+#loadingScreen[data-map="custom"] #loadingMapName,#loadingScreen[data-map="custom"] .loading-details>small{color:#7ed9e4}
+#loadingScreen[data-map="custom"] .loading-track i{background:#61c6d6}
+#loadingScreen[data-map="aimlab"]{background:radial-gradient(ellipse at 50% 40%,#214d55 0%,#142a32 48%,#070d12 100%)}
+#loadingScreen[data-map="aimlab"] .loading-card-wide{border-top-color:#49d7bd!important}
+#loadingScreen[data-map="aimlab"] #loadingMapName,#loadingScreen[data-map="aimlab"] .loading-details>small{color:#62e5cb}
+#loadingScreen[data-map="aimlab"] .loading-track i{background:#49d7bd}
