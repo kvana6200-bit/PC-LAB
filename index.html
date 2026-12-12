@@ -304,10 +304,11 @@ async function beginMapLoading(){
     await import('./src/main.js?v=20261212144500');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
+    loadingText.textContent=selectedMap==='custom'?'Загружаем GLB-карту и текстуры…':'Запускаем матч…';
+    // Do not hide the loading screen until the selected map is ready.
+    await window.rebornStartMatch();
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
     loadingGame=false;
-    // Start the actual match immediately after the engine is ready.
-    window.rebornStartMatch();
     play.disabled=false;play.textContent='ИГРАТЬ';
   }catch(error){
     console.error('Game loading failed:',error);
