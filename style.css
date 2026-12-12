@@ -1202,3 +1202,15 @@ canvas{width:100%!important;height:100%!important}
  #menu .factory-scene-v3,#menu .factory-scene-v3:after,#menu .factory-haze{animation:none!important}
 }
 @media(max-width:760px){#menu .factory-scene-v3{animation:none}}
+
+
+/* Fix: keep the menu's online, competitive and duel controls above decorative layers. */
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3>.cs-sidebar{
+  position:relative!important;z-index:200!important;pointer-events:auto!important;isolation:isolate;
+}
+#menu.main-menu.cs-menu>.cs-menu-body.menu-v3>.cs-sidebar>*{
+  position:relative;z-index:201;pointer-events:auto!important;
+}
+#menu.main-menu.cs-menu .cs-sidebar button{
+  pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation;
+}
