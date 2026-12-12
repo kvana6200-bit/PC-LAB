@@ -86,7 +86,7 @@
     <div class="settings-head"><div><small>REBORN · ПАРАМЕТРЫ</small><h2 id="settingsHeading">НАСТРОЙКИ</h2></div><button id="closeSettings" class="settings-close" aria-label="Закрыть">×</button></div>
     <div class="settings-group"><label for="sensitivity">ЧУВСТВИТЕЛЬНОСТЬ МЫШИ <b id="sensitivityValue">0.8</b></label><input id="sensitivity" type="range" min="0.3" max="1.5" step="0.1" value="0.8"><small>Скорость поворота камеры</small></div>
     <div class="settings-group"><label for="fov">УГОЛ ОБЗОРА (FOV) <b id="fovValue">76°</b></label><input id="fov" type="range" min="70" max="100" step="1" value="76"><small>Ширина обзора во время матча</small></div>
-    <div class="settings-group"><label for="graphics">КАЧЕСТВО ГРАФИКИ</label><select id="graphics"><option value="0.75">Низкое · максимум FPS</option><option value="1">Среднее · баланс</option><option value="1.25">Высокое · чётче изображение</option></select><small>Влияет на разрешение рендеринга, не на размер окна</small></div>
+    <div class="settings-group"><label for="graphics">КАЧЕСТВО ГРАФИКИ</label><select id="graphics"><option value="0.75">Низкое · максимум FPS (облегчённые модели)</option><option value="1">Среднее · баланс</option><option value="1.25">Высокое · чётче изображение</option></select><small>Влияет на разрешение рендеринга, не на размер окна</small></div>
     <div class="settings-section-title">ЗВУК</div>
     <div class="settings-group"><label for="masterVolume">ОБЩАЯ ГРОМКОСТЬ <b id="masterVolumeValue">100%</b></label><input id="masterVolume" type="range" min="0" max="100" step="5" value="100"></div>
     <div class="settings-group"><label for="musicVolume">МУЗЫКА МЕНЮ <b id="musicVolumeValue">35%</b></label><input id="musicVolume" type="range" min="0" max="100" step="5" value="35"></div>
@@ -300,7 +300,7 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=20261212121220');
+    await import('./src/main.js?v=20261212122030');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
