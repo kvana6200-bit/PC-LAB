@@ -399,6 +399,21 @@ if(selectedMap==='sandstone'){
 // Пользовательская карта из GitHub Releases. Для неё нужен отдельный GLB-файл.
 const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
+let customMapFloorMeshes=[];
+const customMapGroundRay=new THREE.Raycaster();
+function customMapGroundY(x,z){
+  if(selectedMap!=='custom'||!customMapFloorMeshes.length)return 0;
+  customMapGroundRay.set(new THREE.Vector3(x,100000,z),new THREE.Vector3(0,-1,0));
+  customMapGroundRay.far=200000;
+  const hits=customMapGroundRay.intersectObjects(customMapFloorMeshes,false);
+  for(const hit of hits){
+    if(!hit.face)continue;
+    const normal=hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
+    if(normal.y>.55)return hit.point.y;
+  }
+  return 0;
+}
+function playerSpawnY(x,z){return customMapGroundY(x,z)+1.7;}
 async function loadCustomMap(){
   if(customMapPromise)return customMapPromise;
   customMapPromise=new Promise((resolve,reject)=>{
@@ -431,6 +446,8 @@ async function loadCustomMap(){
         const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
         if(size.x<8||size.z<8)throw new Error('Карта слишком маленькая: проверь масштаб в Blender');
         mapRoot.position.set(-center.x,-bounds.min.y,-center.z);mapRoot.updateMatrixWorld(true);
+        customMapFloorMeshes=[];
+        model.traverse(object=>{if(object.isMesh&&!object.isSkinnedMesh){object.updateWorldMatrix(true,false);customMapFloorMeshes.push(object);}});
         // Автоматическая коллизия для стен и крупных объектов; пол остаётся проходимым.
         model.traverse(object=>{
           if(!object.isMesh||object.isSkinnedMesh||object.userData.noCollision||object.name.startsWith('NO_COLLISION'))return;
@@ -951,7 +968,7 @@ function assignRoundSpawns(){
   const occupied={blue:[],red:[]};
   for(const b of bots){
     const p=reserveSpawn(b.team,occupied);
-    scene.remove(b.root);b.root.position.set(p[0],0,p[1]);b.hp=100;b.alive=true;
+    scene.remove(b.root);b.root.position.set(p[0],customMapGroundY(p[0],p[1]),p[1]);b.hp=100;b.alive=true;
     scene.add(b.root);b.nextShot=performance.now()+1200;b.nextThink=0;b.path=[];b.pathTarget=null;b.pathCursor=0;b.pathAt=0;b.lastX=p[0];b.lastZ=p[1];b.stuckTime=0;
   }
   return reserveSpawn(playerTeam,occupied);
@@ -967,7 +984,7 @@ let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
   const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
-  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;attachTeamModel(bot,team);
+  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.root.position.y=customMapGroundY(p[0],p[1]);bot.team=team;attachTeamModel(bot,team);
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
@@ -1154,7 +1171,7 @@ function findBotPath(sx,sz,tx,tz){
 }
 function respawnPlayer(){
   const occupied=bots.filter(b=>b.alive&&b.team===playerTeam).map(b=>({x:b.root.position.x,z:b.root.position.z}));
-  const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],1.7,p[1]);velocityY=0;grounded=true;health=100;armor=0;
+  const p=chooseSpawn(playerTeam,null,occupied);camera.position.set(p[0],playerSpawnY(p[0],p[1]),p[1]);velocityY=0;grounded=true;health=100;armor=0;
   playerInvulnerableUntil=performance.now()+2200;hudUpdate();notify('ВОЗРОЖДЕНИЕ');
 }
 function damagePlayer(amount,killerId=null){
