@@ -417,7 +417,7 @@ async function loadCustomMap(){
           if(!object.isMesh||object.isSkinnedMesh||object.userData.noCollision||object.name.startsWith('NO_COLLISION'))return;
           const box=new THREE.Box3().setFromObject(object),dim=box.getSize(new THREE.Vector3());
           if(dim.y<1.15||dim.x>size.x*.78||dim.z>size.z*.78)return;
-          solids.push({minX:box.min.x-center.x,maxX:box.max.x-center.x,minZ:box.min.z-center.z,maxZ:box.max.z-center.z,mesh:object});
+          solids.push({minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z,mesh:object});
         });
         const minX=-size.x/2,maxX=size.x/2,minZ=-size.z/2,maxZ=size.z/2;
         const xGap=Math.max(3,size.x*.14),zGap=Math.max(2.5,size.z*.06);
