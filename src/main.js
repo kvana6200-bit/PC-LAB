@@ -14,7 +14,7 @@ const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 15
 camera.position.set(0, 1.7, 18);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1 : 1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 camera.rotation.order = 'YXZ';
@@ -22,6 +22,7 @@ const controls = new PointerLockControls(camera, renderer.domElement);
 
 const savedGameSettings=(()=>{try{return {...{sensitivity:0.8,fov:76,graphics:1,tabletMode:(matchMedia('(pointer: coarse)').matches||matchMedia('(max-width: 900px) and (hover: none)').matches)?1:0},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {sensitivity:0.8,fov:76,graphics:1,tabletMode:0}}})();
 const touchControlsActive = Number(savedGameSettings.tabletMode)===1;
+const lowGraphicsMode = Number(savedGameSettings.graphics)<=0.75;
 let touchLookPointer=null,touchLookX=0,touchLookY=0,touchFireHeld=false;
 let touchMovePointer=null,touchMoveOrigin=null;
 let touchControlsRoot=null;
@@ -731,7 +732,7 @@ const teamModelLoaders={
 };
 // На планшетах используем встроенных облегчённых персонажей: большие GLB-модели
 // могут не отрисоваться или исчерпать память мобильного GPU.
-const teamModelPromises=touchControlsActive?{
+const teamModelPromises=lowGraphicsMode?{
   blue:Promise.resolve(null),
   red:Promise.resolve(null)
 }:{
