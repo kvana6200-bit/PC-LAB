@@ -106,7 +106,7 @@ export class MatchRoom {
     if(url.pathname==="/mm/queue"&&request.method==="POST"){
       if(!id)return json({error:"Не удалось определить игрока."},400);
       if(state.ready?.players?.[id])return json({error:"Ожидай подтверждения найденного матча."},409);
-      if(state.results?.[id])return json({status:"found",...state.results[id]});
+      delete state.results[id];
       const mode=body.mode==="4v4"?"4v4":"1v1";
       if(!state.entries.some(p=>p.id===id))state.entries.push({id,username:String(user.username||"Игрок"),mode,elo:Math.max(0,Number(user.competitive_elo)||1000),joinedAt:Date.now()});
       await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);
@@ -254,7 +254,7 @@ export default {
       if(request.method==="POST"&&["/api/matchmaking/queue","/api/matchmaking/cancel","/api/matchmaking/status","/api/matchmaking/ready"].includes(path)){
         const auth=await authenticatedUser(request,env);if(!auth)return json({error:"Войди в аккаунт для поиска матча."},401,cors);
         const body=await readJson(request),stub=env.ROOMS.get(env.ROOMS.idFromName("GLOBAL_MATCHMAKING"));
-        const response=await stub.fetch("https://matchmaking.internal/mm/"+path.split("/").pop(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:auth.user,...body})});
+        const response=await stub.fetch("https://matchmaking.internal/mm/"+path.split("/").pop(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,user:auth.user})});
         const data=await response.json();return json(data,response.status,cors);
       }
       if(request.method==="POST"&&(path==="/api/rooms/create"||path==="/api/rooms/join")){
