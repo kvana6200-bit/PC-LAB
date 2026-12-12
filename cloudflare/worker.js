@@ -152,7 +152,22 @@ export class MatchRoom {
       await this.state.storage.put(key,state);await this.state.storage.setAlarm(state.ready.expiresAt);return;
     }await this.state.storage.put(key,state);
   }
-  async alarm(){const key="matchmaking_state",state=await this.state.storage.get(key);if(!state?.ready)return;const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});state.ready=null;await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);}
+  async alarm(){
+    const room=await this.state.storage.get("room");
+    if(room?.match?.roundEndedAt&&!room.match.started){
+      if(room.match.score.CT>=13||room.match.score.T>=13)return;
+      room.match.round=(room.match.round||1)+1;room.match.started=true;room.match.roundEndedAt=null;
+      room.match.alive=Object.fromEntries(room.players.map(p=>[p.id,true]));
+      await this.state.storage.put("room",room);
+      this.broadcast({type:"round_start",round:room.match.round,score:room.match.score});
+      return;
+    }
+    const key="matchmaking_state",state=await this.state.storage.get(key);
+    if(!state?.ready)return;
+    const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);
+    for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});
+    state.ready=null;await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);
+  }
   async finishDuel(room,winnerTeam){
     if(!room?.duelId||room.duelCompleted)return;
     const winner=room.players.find(p=>p.team===winnerTeam),loser=room.players.find(p=>p.team!==winnerTeam);
@@ -180,7 +195,7 @@ export class MatchRoom {
       await this.state.storage.put("room",room);this.broadcast({type:"presence",playerId:id,online:false,room:safeRoom(room)});return;
     }
     if(msg.type==="state"){
-      this.broadcast({type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving,weapon:clampNum(msg.weapon,0,10),health:clampNum(msg.health,0,100),armor:clampNum(msg.armor,0,100),ammo:clampNum(msg.ammo,0,200),reserve:clampNum(msg.reserve,0,500),alive:msg.alive!==false},id);return;
+      this.broadcast({type:"state",playerId:id,x:clampNum(msg.x,-500,500),y:clampNum(msg.y,-20,50),z:clampNum(msg.z,-500,500),yaw:clampNum(msg.yaw,-Math.PI*8,Math.PI*8),pitch:clampNum(msg.pitch,-1.55,1.55),moving:!!msg.moving,eyeHeight:clampNum(msg.eyeHeight,1,1.9),crouching:!!msg.crouching,grounded:msg.grounded!==false,weapon:clampNum(msg.weapon,0,10),health:clampNum(msg.health,0,100),armor:clampNum(msg.armor,0,100),ammo:clampNum(msg.ammo,0,200),reserve:clampNum(msg.reserve,0,500),alive:msg.alive!==false},id);return;
     }
     if(msg.type==="action"&&msg.action==="start"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
@@ -194,13 +209,13 @@ export class MatchRoom {
       if(killerId&&killerId!==id&&room.players.some(p=>p.id===killerId))match.kills[killerId]=(match.kills[killerId]||0)+1;
       await this.state.storage.put("room",room);this.broadcast({type:"player_death",playerId:id,killerId:killerId||null,kills:match.kills});
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
-      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){if(room.duelId)await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");if(room.competitive)await this.finishCompetitive(room,match.score.CT>match.score.T?"CT":"T");}this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
+      if(alive.CT===0||alive.T===0){const winner=alive.CT===0?"T":"CT";match.score[winner]=(match.score[winner]||0)+1;match.started=false;match.roundEndedAt=Date.now()+2300;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){match.roundEndedAt=null;if(room.duelId)await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");if(room.competitive)await this.finishCompetitive(room,match.score.CT>match.score.T?"CT":"T");}else await this.state.storage.setAlarm(match.roundEndedAt);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});}return;
     }
     if(msg.type==="round_timeout"){
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||room.hostId!==id||!match?.started)return;
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
       const winner=alive.CT===alive.T?null:(alive.CT>alive.T?"CT":"T");if(winner)match.score[winner]=(match.score[winner]||0)+1;
-      match.started=false;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){const matchWinner=match.score.CT>match.score.T?"CT":"T";if(room.duelId)await this.finishDuel(room,matchWinner);if(room.competitive)await this.finishCompetitive(room,matchWinner);}this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
+      match.started=false;match.roundEndedAt=Date.now()+2300;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){match.roundEndedAt=null;const matchWinner=match.score.CT>match.score.T?"CT":"T";if(room.duelId)await this.finishDuel(room,matchWinner);if(room.competitive)await this.finishCompetitive(room,matchWinner);}else await this.state.storage.setAlarm(match.roundEndedAt);this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
     }
     if(msg.type==="next_round"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
