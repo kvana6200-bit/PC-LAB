@@ -16,6 +16,8 @@ $("onlineOpen")?.addEventListener("click",open);$("onlineClose").addEventListene
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
 document.querySelectorAll("[data-online-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.onlineMode;competitive=false;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x===b));}));
 $("onlineCompetitive")?.addEventListener("click",()=>{mode="4v4";competitive=true;document.querySelectorAll("[data-online-mode],[data-online-competitive]").forEach(x=>x.classList.toggle("active",x.id==="onlineCompetitive"));});
+$("competitiveOpen")?.addEventListener("click",()=>{$("onlineOpen")?.click();$("onlineCompetitive")?.click();});
+$("duelsOpen")?.addEventListener("click",()=>{$("friendsOpen")?.click();});
 async function request(path,data){
  const response=await fetch(ACCOUNT_API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:JSON.stringify(data)});
  const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");return result;
