@@ -725,14 +725,25 @@ function spawnTracer(start,end,color=0xffd36a){
 }
 const bots = [];
 const botColors = [0x47616a,0x596c51,0x6a5142,0x45536f,0x75634a,0x4c6660];
-const ctModelLoader=new GLTFLoader();
-const ctModelPromise=ctModelLoader.loadAsync(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href).catch(error=>{
-  console.warn('CT character model could not be loaded:',error);
-  return null;
-});
+const teamModelLoaders={
+  blue:new GLTFLoader(),
+  red:new GLTFLoader()
+};
+const teamModelPromises={
+  blue:teamModelLoaders.blue.loadAsync(new URL('../assets/models/ct_agent_rigged.glb',import.meta.url).href).catch(error=>{
+    console.warn('CT character model could not be loaded:',error);
+    return null;
+  }),
+  red:teamModelLoaders.red.loadAsync(new URL('../assets/models/t_agent.glb',import.meta.url).href).catch(error=>{
+    console.warn('T character model could not be loaded:',error);
+    return null;
+  })
+};
 
-function attachCtModel(bot){
-  ctModelPromise.then(gltf=>{
+function attachTeamModel(bot,team){
+  const modelPromise=teamModelPromises[team];
+  if(!modelPromise)return;
+  modelPromise.then(gltf=>{
     if(!gltf||!bot.root.parent)return;
     const model=cloneSkinnedModel(gltf.scene);
     model.updateMatrixWorld(true);
@@ -754,11 +765,13 @@ function attachCtModel(bot){
       if(object.isMesh){
         object.castShadow=false;
         object.receiveShadow=false;
-        if(object.material){object.material=Array.isArray(object.material)?object.material.map(m=>m.clone()):object.material.clone();}
+        if(object.material)object.material=Array.isArray(object.material)?object.material.map(m=>m.clone()):object.material.clone();
       }
     });
     bot.root.add(model);
     bot.characterModel=model;
+    if(bot.slungGun)bot.slungGun.visible=false;
+    if(bot.sling)bot.sling.visible=false;
     if(gltf.animations?.length){
       bot.mixer=new THREE.AnimationMixer(model);
       const clips=gltf.animations;
@@ -772,7 +785,7 @@ function attachCtModel(bot){
         run:run?bot.mixer.clipAction(run):null
       };
       bot.currentCharacterAction=null;
-      setCtCharacterAnimation(bot,'idle');
+      setTeamCharacterAnimation(bot,'idle');
     }
     const hideHitMaterial=material=>{
       const hidden=material.clone();
@@ -787,7 +800,7 @@ function attachCtModel(bot){
     }
   });
 }
-function setCtCharacterAnimation(bot,name){
+function setTeamCharacterAnimation(bot,name){
   if(!bot.characterActions)return;
   const next=bot.characterActions[name]||bot.characterActions.idle||bot.characterActions.walk;
   if(!next||next===bot.currentCharacterAction)return;
@@ -827,7 +840,7 @@ globalThis.makeBot = function makeBot(index, x, z) {
     arm.position.set(side*.46,1.28,-.02); root.add(arm);arms.push(arm);
   }
   root.position.set(x,0,z); scene.add(root);
-  const bot = { root, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, visualHitParts:[torso,chest,head,...legs,...feet,...arms], index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
+  const bot = { root, slungGun, sling, alive:true, hp:100, nextShot:0, nextRespawn:0, nextThink:0, phase:Math.random()*6, legs, feet, arms, torso, chest, head, visualHitParts:[torso,chest,head,...legs,...feet,...arms], index, weaponName:botWeapon.name, team:index<3?'blue':'red', path:[],pathTarget:null,pathCursor:0,pathAt:0,lastX:x,lastZ:z,stuckTime:0 };
   bots.push(bot); return bot;
 }
 // Bot factory is attached directly to globalThis above.
@@ -893,7 +906,7 @@ let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
   const team=i<allyBotCount?playerTeam:enemyTeam,p=reserveSpawn(team,initialSpawnOccupancy);
-  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;if(team==='blue')attachCtModel(bot);
+  const bot=globalThis.makeBot(botIndex++,p[0],p[1]);bot.team=team;attachTeamModel(bot,team);
 }
 
 const menu=$('#menu'), hud=$('#hud'), toast=$('#toast');
@@ -1333,7 +1346,7 @@ function updateBots(dt,now){
     bot.phase+=dt*7;
     const combatRange=40;
     const movingBot=dist>combatRange;
-    if(bot.mixer){bot.mixer.update(dt);setCtCharacterAnimation(bot,movingBot?'run':'idle');}
+    if(bot.mixer){bot.mixer.update(dt);setTeamCharacterAnimation(bot,movingBot?'run':'idle');}
     const stride=movingBot?Math.sin(bot.phase)*.52:0;
     bot.legs[0].rotation.x=stride;bot.legs[1].rotation.x=-stride;
     bot.feet[0].rotation.x=-stride*.42;bot.feet[1].rotation.x=stride*.42;
