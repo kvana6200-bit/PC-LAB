@@ -397,7 +397,7 @@ if(selectedMap==='sandstone'){
 
 
 // Пользовательская карта из GitHub Releases. Для неё нужен отдельный GLB-файл.
-const CUSTOM_MAP_URL='https://github.com/kvana6200-bit/fablestrike2/releases/download/maps-v1/untitled.glb';
+const CUSTOM_MAP_URL='https://fable-strike-api.kvana6200.workers.dev/assets/custom-map.glb';
 let customMapPromise=null;
 async function loadCustomMap(){
   if(customMapPromise)return customMapPromise;
