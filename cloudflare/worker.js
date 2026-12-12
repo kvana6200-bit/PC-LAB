@@ -146,7 +146,7 @@ export class MatchRoom {
       const room=await this.state.storage.get("room"),match=room?.match;if(!room||room.hostId!==id||!match?.started)return;
       const alive={CT:0,T:0};for(const p of room.players)if(match.alive[p.id])alive[p.team]=(alive[p.team]||0)+1;
       const winner=alive.CT===alive.T?null:(alive.CT>alive.T?"CT":"T");if(winner)match.score[winner]=(match.score[winner]||0)+1;
-      match.started=false;await this.state.storage.put("room",room);if(room.duelId&&(match.score.CT>=13||match.score.T>=13))await this.finishDuel(room,match.score.CT>match.score.T?"CT":"T");this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
+      match.started=false;await this.state.storage.put("room",room);if(match.score.CT>=13||match.score.T>=13){const matchWinner=match.score.CT>match.score.T?"CT":"T";if(room.duelId)await this.finishDuel(room,matchWinner);if(room.competitive)await this.finishCompetitive(room,matchWinner);}this.broadcast({type:"round_end",winner,round:match.round,score:match.score,kills:match.kills});return;
     }
     if(msg.type==="next_round"){
       const room=await this.state.storage.get("room");if(!room||room.hostId!==id||room.match?.started)return;
