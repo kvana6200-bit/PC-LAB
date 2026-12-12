@@ -33,9 +33,16 @@ async function startMatchSearch(){
  if(socket)leaveRoom();
  queueMode=competitive?"4v4":(mode==="1v1"?"1v1":null);
  if(!queueMode)throw new Error("Автопоиск доступен для дуэлей 1 на 1 и соревновательного 4 на 4.");
- readySent=false;$("matchSearch").hidden=false;$("matchReady").hidden=true;$("matchSearchText").textContent="ИЩЕМ ИГРОКОВ…";$("matchSearchCount").textContent="Ожидание соперников";
- await queueRequest("queue",{mode:queueMode});
- queueTimer=setInterval(pollMatchSearch,1200);await pollMatchSearch();
+ readySent=false;$("matchSearch").hidden=false;$("matchReady").hidden=true;$("matchSearchButton").disabled=true;$("matchCancel").hidden=false;$("matchCancel").disabled=false;$("matchSearchText").textContent="ИЩЕМ ИГРОКОВ…";$("matchSearchCount").textContent="Ожидание соперников";
+ try{
+  await queueRequest("queue",{mode:queueMode});
+  $("matchSearchButton").disabled=false;
+  queueTimer=setInterval(pollMatchSearch,1200);await pollMatchSearch();
+ }catch(error){
+  $("matchSearchButton").disabled=false;$("matchSearch").hidden=false;$("matchReady").hidden=true;$("matchCancel").hidden=true;
+  $("matchSearchText").textContent="НЕ УДАЛОСЬ НАЧАТЬ ПОИСК";$("matchSearchCount").textContent="Нажми «НАЙТИ МАТЧ», чтобы попробовать снова.";
+  throw error;
+ }
 }
 async function pollMatchSearch(){
  try{
@@ -58,7 +65,9 @@ async function confirmMatch(accepted){
 }
 async function cancelMatchSearch(){
  stopQueueTimers();try{await queueRequest("cancel");}catch{}
- $("matchReady").hidden=true;$("matchSearch").hidden=true;say("Поиск отменён.");
+ $("matchReady").hidden=true;$("matchSearch").hidden=false;$("matchSearchButton").disabled=false;$("matchCancel").hidden=true;$("matchCancel").disabled=false;
+ $("matchSearchText").textContent="ПОИСК ОТМЕНЁН";$("matchSearchCount").textContent="Нажми «НАЙТИ МАТЧ», чтобы начать новый поиск.";
+ say("Поиск отменён. Можно сразу начать заново.");
 }
 async function connect(result,host=false){
  isHost=host;room=result.room;competitive=!!room.competitive;syncCompetitiveUI();$("onlineStart").hidden=!isHost;$("onlineStart").disabled=!!room.competitive&&room.players.length!==8;window.fableOnlinePlayerId=result.playerId;window.fableOnlineIsHost=isHost;roomBox.hidden=false;$("onlineRoomCode").textContent=room.code;$("onlineRoomInfo").textContent=room.mode+" · "+(room.competitive?"СОРЕВНОВАТЕЛЬНЫЙ · ":"")+room.map.toUpperCase()+" · "+room.players.length+"/"+room.maxPlayers;
