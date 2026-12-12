@@ -78,6 +78,7 @@
       <button class="map-tile selected" data-select-map="factory"><span class="map-tile-art art-factory"></span><span class="map-tile-name">IRONWORKS <i>NEW</i></span><small>ЗАВОД · INDUSTRIAL</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="urban"><span class="map-tile-art art-urban"></span><span class="map-tile-name">URBAN MAZE</span><small>ГОРОД · CLOSE QUARTERS</small><em>ДОСТУПНА</em></button>
       <button class="map-tile" data-select-map="sandstone"><span class="map-tile-art art-sand"></span><span class="map-tile-name">SANDSTONE YARD</span><small>ПУСТЫНЯ · CLASSIC</small><em>ДОСТУПНА</em></button>
+      <button class="map-tile" data-select-map="custom"><span class="map-tile-art art-factory"></span><span class="map-tile-name">МОЯ КАРТА <i>NEW</i></span><small>GITHUB RELEASE · GLB</small><em>ЗАГРУЖАЕТСЯ ИЗ RELEASE</em></button>
     </main>
   </div>
   <footer class="map-select-footer"><span>REBORN · ЛОКАЛЬНЫЙ СЕРВЕР</span><span id="mapSelectChosen">ВЫБРАНО: IRONWORKS</span><button id="mapSelectGo" type="button">GO <b>→</b></button></footer>
@@ -265,7 +266,7 @@ function chooseMode(mode){if(window.rebornGameLoaded)return;if(mode!=='1v1'&&mod
 modeButtons.one.addEventListener('click',()=>chooseMode('1v1'));
 modeButtons.four.addEventListener('click',()=>chooseMode('4v4'));
 let selectedMap=['urban','factory'].includes(localStorage.getItem('rebornMap'))?localStorage.getItem('rebornMap'):'sandstone';
-function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
+function chooseMap(map){if(window.rebornGameLoaded)return;if(!['sandstone','urban','factory','custom'].includes(map))return;selectedMap=map;localStorage.setItem('rebornMap',selectedMap);renderMapTiles();}
 renderTeam();
 renderMode();
 const play=document.querySelector('#start');
@@ -286,7 +287,7 @@ function closeMapSelection(){mapSelection.classList.remove('visible');mapSelecti
 const mapSelection=document.querySelector('#mapSelectionScreen');
 function renderMapTiles(){
   document.querySelectorAll('[data-select-map]').forEach(tile=>tile.classList.toggle('selected',tile.dataset.selectMap===selectedMap));
-  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD'}[selectedMap]);
+  document.querySelector('#mapSelectChosen').textContent='ВЫБРАНО: '+({factory:'IRONWORKS',urban:'URBAN MAZE',sandstone:'SANDSTONE YARD',custom:'МОЯ КАРТА'}[selectedMap]);
 }
 document.querySelectorAll('[data-select-map]').forEach(tile=>tile.addEventListener('click',()=>{chooseMap(tile.dataset.selectMap);renderMapTiles();}));
 document.querySelector('#mapSelectBack').addEventListener('click',closeMapSelection);
@@ -296,11 +297,11 @@ async function beginMapLoading(){
   if(loadingGame||gameLoaded)return;
   loadingGame=true;play.disabled=true;play.innerHTML='<span class="play-icon">…</span> ЗАГРУЗКА…';
   menu.style.display='none';loading.classList.add('visible');loading.setAttribute('aria-hidden','false');
-  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
+  loadingTitle.textContent='ПОДГОТОВКА МАТЧА';document.querySelector('#loadingMapName').textContent=selectedMap==='custom'?'МОЯ КАРТА':selectedMap==='factory'?'IRONWORKS':selectedMap==='urban'?'URBAN MAZE':'SANDSTONE YARD';document.querySelector('#loadingMapType').textContent=selectedMap==='custom'?'CUSTOM GLB':selectedMap==='factory'?'INDUSTRIAL':selectedMap==='urban'?'URBAN':'DESERT';document.querySelector('#loadingTeamSize').textContent=selectedMode.toUpperCase()+' · '+(selectedMode==='1v1'?'1 VS 1':'4 VS 4');loadingText.textContent='Загружаем игровой движок…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=20261212122030');
+    await import('./src/main.js?v=20261212144500');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loading.classList.remove('visible');loading.setAttribute('aria-hidden','true');
