@@ -46,15 +46,19 @@ if(stage){
       }
     }
     modelReady=true;
-    stage.classList.add('operator-model-ready');
   },undefined,error=>console.error('Menu character GLB failed:',error));
   const clock=new THREE.Clock();
+  let firstModelFrameRendered=false;
   function render(){
     requestAnimationFrame(render);
     if(!modelReady||!stage.isConnected||stage.clientWidth===0||stage.clientHeight===0)return;
     const dt=Math.min(clock.getDelta(),.05);
     if(mixer)mixer.update(dt);
     renderer.render(scene,camera);
+    if(!firstModelFrameRendered){
+      firstModelFrameRendered=true;
+      stage.classList.add('operator-model-ready');
+    }
   }
   render();
 }
