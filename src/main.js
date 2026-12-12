@@ -1581,6 +1581,11 @@ function animate(now){
     }
     hudClock+=dt;if(hudClock>.25){hudClock=0;$('#timer').textContent=formatTime(matchSeconds);}
   }
+  if(window.fableCheatESPEnabled){
+    const project=(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(camera);return {x:(p.x*.5+.5)*innerWidth,y:(-.5*p.y+.5)*innerHeight,z:p.z};};
+    const visibleBots=bots.filter(b=>b.alive&&b.team!==playerTeam).map(b=>({top:project(b.root.position.x,b.root.position.y+1.85,b.root.position.z),bottom:project(b.root.position.x,b.root.position.y+.05,b.root.position.z),hp:b.hp,team:b.team,distance:camera.position.distanceTo(b.root.position)})).map(b=>({...b,visible:b.top.z<1&&b.bottom.z<1&&b.top.z>-1}));
+    window.dispatchEvent(new CustomEvent('fable-cheat-frame',{detail:{online:isOnlineMatch,active:matchActive,bots:visibleBots}}));
+  }
   renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(renderer.domElement.parentElement===menuCharacterStage)sizeMenuCharacterView();else{renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchControlsActive?1:1.25));}});
