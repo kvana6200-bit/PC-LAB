@@ -241,6 +241,7 @@ const aimLabTargets=[];let aimLabActive=false,aimLabBlaster=0,aimLabShots=0,aimL
 const aimLabBlasters=[{name:'PULSE',delay:115,spread:.0018},{name:'BURST',delay:260,spread:.0008},{name:'FOCUS',delay:420,spread:.00015},{name:'WAVE',delay:680,spread:.008}];
 const storedMap=localStorage.getItem('rebornMap');
 const selectedMap=['urban','factory','custom','aimlab'].includes(storedMap)?storedMap:'sandstone';
+let ctSpawnPoints=[],tSpawnPoints=[];
 if(selectedMap==='aimlab'){
  const floor=material(0x182b36),wall=material(0x263e4b),trim=material(0x3e6474);
  scene.background=new THREE.Color(0x0b1720);scene.fog=new THREE.Fog(0x0b1720,48,105);
@@ -981,8 +982,10 @@ globalThis.makeBot = function makeBot(index, x, z) {
 // Bot factory is attached directly to globalThis above.
 // Four separated spawn positions per team for the selected arena.
 const spawnBlue=material(0x456f8b),spawnRed=material(0x986047);
-let ctSpawnPoints,tSpawnPoints;
-if(selectedMap==='urban'){
+if(selectedMap==='aimlab'){
+  ctSpawnPoints=[[0,20],[-2,20],[2,20],[0,17]];
+  tSpawnPoints=[[0,20],[-2,20],[2,20],[0,17]];
+}else if(selectedMap==='urban'){
   // Две разнесённые стартовые зоны на противоположных концах Urban Maze.
   block(-26,.08,-14,9,.16,7,spawnBlue,false);block(27,.08,30,9,.16,7,spawnRed,false);
   ctSpawnPoints=[[-28.8,-16],[-23.2,-16],[-28.8,-12],[-23.2,-12]];
