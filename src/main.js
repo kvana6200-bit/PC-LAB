@@ -230,7 +230,7 @@ function stonePillar(x,z,h=4){
   deco(x,.16,z,1.12,.32,1.12,lightStone);
 }
 const storedMap=localStorage.getItem('rebornMap');
-const selectedMap=['urban','factory'].includes(storedMap)?storedMap:'sandstone';
+const selectedMap=['urban','factory','custom'].includes(storedMap)?storedMap:'sandstone';
 if(selectedMap==='urban'){
   // URBAN MAZE — walkable floor cells traced from the complete 800x800 top-down reference.
   const urbanMaskData=atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIwAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAH/4AAAAB///+AAAAAf////4AP///4AAAAD/z///gA////gAAAAf/P//+AD/A/+AAAAA/////4AP8D///wAAB///wP/z/wP///gAAH///A////A////AAAf///////8D///+AAD//////4/wf///8AAf//////j+D////wAB//////+PwP+AA/AAP//////gGA/wAD8AAf/////+AAD/AAPwAB//////4AAP8AA/AAB//////gAA/wAB8AAH/////+AAD/AAHwAAf/////4AAP8AP/AAB///wB/gAA/wB//8AH///AH+AAD/AH//wAf//8D/4AAP8Af//AB///wMfgAA/wB//8AH///Aw+AAD/AH//wAf//8Dz4AAP/AP/4AB///gP/gAA/8A//gAHGMeA//AAf/wA/+AAEAwAD/+AD//AA/4AAYHAAP/////8AD/gABh+AA//////wAP4YAHP4AH//////AA/DgAf//gf/////8AD8OAB//+B//////wAPw4AP//4H//////AA//gA///gf/////8AD/+AB//+B//////wAP/4AH5P4H//////AA/jgAAAf8ef////8AD8OAAAB/55/////wAPw4AD///ngHD///AA/DgAP//+eAcP//4AD8GAA////4Dwf/+AAPwAAD////gfh//gAA/AAAP///+A+P/+H//8AAA////4D4//4f//wAAD////gPj//h///AAAP///+AeP/+H//8AAA////wB4//4f//wAAD///PAPggAB//8AAAP//8/j/wAAH//wAAA///z///AAAfngAAAD///P//8z/B+eAAAAP//8/////+H54AAAA///wf////4f/AAAeAAH/Af////h/8AAB4gAf+AH///+H/wAAHgAB/4Af///4f/AAAeD///gB////hh8AAB4P//+AH///8GD4AAH////4Af///AAHwAAf////gB///8AAfAAB////+AH///wAB8AAH////4Af///AAHwAAf////gB///8///AAB////+AH////yP8AAH/P//4Af////I/wAAAAAD/gB////8z/AAAAAAH+AH//////8AAAAAAf4Af///P//wAAAAAD//////8///AAAAAAP//////+H/wAAAAAAf//////4f/AAAAAAA//////+GPwAAAAAAB//////wAAAAAAAAAD//////AAAAAAAAAAP/////8AAAAAAAAAA//////wAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
@@ -393,6 +393,42 @@ if(selectedMap==='sandstone'){
   const sandstoneScale=.78;
   mapRoot.scale.setScalar(sandstoneScale);
   for(const s of solids){s.minX*=sandstoneScale;s.maxX*=sandstoneScale;s.minZ*=sandstoneScale;s.maxZ*=sandstoneScale;}
+}
+
+
+// Пользовательская карта из GitHub Releases. Для неё нужен отдельный GLB-файл.
+const CUSTOM_MAP_URL='https://github.com/kvana6200-bit/fablestrike2/releases/download/maps-v1/untitled.glb';
+let customMapPromise=null;
+async function loadCustomMap(){
+  if(customMapPromise)return customMapPromise;
+  customMapPromise=new Promise((resolve,reject)=>{
+    const loader=new GLTFLoader();
+    loader.load(CUSTOM_MAP_URL,gltf=>{
+      try{
+        mapRoot.clear();solids.length=0;mapRoot.scale.setScalar(1);mapRoot.position.set(0,0,0);
+        const model=gltf.scene;mapRoot.add(model);mapRoot.updateMatrixWorld(true);
+        const bounds=new THREE.Box3().setFromObject(model);
+        if(!Number.isFinite(bounds.min.x)||bounds.isEmpty())throw new Error('В GLB не найдена геометрия карты');
+        const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+        if(size.x<8||size.z<8)throw new Error('Карта слишком маленькая: проверь масштаб в Blender');
+        mapRoot.position.set(-center.x,-bounds.min.y,-center.z);mapRoot.updateMatrixWorld(true);
+        // Автоматическая коллизия для стен и крупных объектов; пол остаётся проходимым.
+        model.traverse(object=>{
+          if(!object.isMesh||object.isSkinnedMesh||object.userData.noCollision||object.name.startsWith('NO_COLLISION'))return;
+          const box=new THREE.Box3().setFromObject(object),dim=box.getSize(new THREE.Vector3());
+          if(dim.y<1.15||dim.x>size.x*.78||dim.z>size.z*.78)return;
+          solids.push({minX:box.min.x-center.x,maxX:box.max.x-center.x,minZ:box.min.z-center.z,maxZ:box.max.z-center.z,mesh:object});
+        });
+        const minX=-size.x/2,maxX=size.x/2,minZ=-size.z/2,maxZ=size.z/2;
+        const xGap=Math.max(3,size.x*.14),zGap=Math.max(2.5,size.z*.06);
+        ctSpawnPoints=[[minX+xGap,minZ+zGap],[minX+xGap,minZ-zGap],[minX+xGap+2,minZ+zGap],[minX+xGap+2,minZ-zGap]];
+        tSpawnPoints=[[maxX-xGap,maxZ-zGap],[maxX-xGap,maxZ+zGap],[maxX-xGap-2,maxZ-zGap],[maxX-xGap-2,maxZ+zGap]];
+        scene.background=new THREE.Color(0x9aa8ad);scene.fog=new THREE.Fog(0x9aa8ad,Math.max(55,size.x*.8),Math.max(110,size.x*2));
+        resolve();
+      }catch(error){customMapPromise=null;reject(error);}
+    },undefined,error=>{customMapPromise=null;reject(new Error('Не удалось загрузить GLB-карту: '+(error?.message||'ошибка сети')));});
+  });
+  return customMapPromise;
 }
 
 const GAME_DAMAGE = 20; // Единый базовый урон для всех игровых пушек и сторон.
@@ -1208,7 +1244,11 @@ function shoot(){
   }
   // Recoil moves the weapon model only; camera orientation remains controlled by mouse input.
 }
-function startMatch(){
+async function startMatch(){
+  if(selectedMap==='custom'){
+    try{notify('ЗАГРУЗКА ПОЛЬЗОВАТЕЛЬСКОЙ КАРТЫ…');await loadCustomMap();}
+    catch(error){console.error(error);notify('ОШИБКА КАРТЫ: '+error.message);return;}
+  }
   setLoop('menu_music',false);
   kills=0;deaths=0;health=100;armor=0;money=800;buySeconds=15;roundFreezeSeconds=6;hasHelmet=false;resetRoundAmmo(true);setWeapon(2);playerAlive=true;spectatorMode=false;spectatorBot=null;gun.visible=weapon!==3;arms.visible=true;knife.visible=weapon===3;matchSeconds=100;matchEnded=false;matchActive=true;roundNumber=1;roundsBlue=0;roundsRed=0;
   camera.rotation.order='YXZ';camera.rotation.set(0,0,0,'YXZ');recoilKick=0;recoilSide=0;recoilRoll=0;cameraRecoil=0;appliedCameraRecoil=0;shotBloom=0;
