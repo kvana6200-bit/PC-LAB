@@ -301,7 +301,7 @@ async function beginMapLoading(){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   try{
     loadingText.textContent='Создаём карту и расставляем ботов…';
-    await import('./src/main.js?v=20261212162000');
+    await import('./src/main.js?v=202612121800');
     if(typeof window.rebornStartMatch!=='function')throw new Error('Функция запуска матча не загрузилась');
     gameLoaded=true;window.rebornGameLoaded=true;
     loadingText.textContent=selectedMap==='custom'?'Загружаем GLB-карту и текстуры…':'Запускаем матч…';
@@ -395,6 +395,6 @@ window.rebornBeginMapLoading=beginMapLoading;
   </section>
 </div>
 <div id="leaderboardModal" class="account-modal" aria-hidden="true"><section class="account-panel leaderboard-panel" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle"><button id="leaderboardClose" class="account-close" type="button" aria-label="Закрыть">×</button><div class="account-kicker">FABLE STRIKE 2 · COMPETITIVE</div><h2 id="leaderboardTitle">ТАБЛИЦА ЛИДЕРОВ</h2><p class="account-subtitle">Рейтинг игроков по соревновательному ELO.</p><div id="leaderboardRows" class="leaderboard-rows"><div class="friend-empty">Загрузка рейтинга…</div></div></section></div>
-<script type="module" src="./src/online.js?v=202612121745"></script>
+<script type="module" src="./src/online.js?v=202612121800"></script>
 
 </body></html>
