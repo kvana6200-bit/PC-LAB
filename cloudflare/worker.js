@@ -302,7 +302,7 @@ export default {
         return json({profile:{id:row.id,username:row.username,createdAt:row.created_at,online:Number(row.last_seen||0)>Math.floor(Date.now()/1000)-90,wins,losses,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,matches:wins+losses,winRate:wins+losses?Math.round(wins/(wins+losses)*100):0,ratio:losses?Number((wins/losses).toFixed(2)):(wins?Number(wins.toFixed(2)):0),competitive:{elo,level:rankLevel(elo),...rankProgress(elo),matches:Number(row.competitive_matches)||0,wins:Number(row.competitive_wins)||0,losses:Number(row.competitive_losses)||0,calibrationMatches:calibration,calibrated:calibration>=CALIBRATION_MATCHES}}},200,cors);
       }
       if(path==="/api/competitive/leaderboard"&&request.method==="GET"){
-        const rows=await env.DB.prepare("SELECT id,username,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE competitive_matches>0 ORDER BY competitive_elo DESC,competitive_wins DESC,username ASC LIMIT 100").all();
+        const rows=await env.DB.prepare("SELECT id,username,competitive_elo,competitive_matches,competitive_wins,competitive_losses,calibration_matches FROM users WHERE competitive_matches>0 AND calibration_matches>=10 ORDER BY competitive_elo DESC,competitive_wins DESC,username ASC LIMIT 100").all();
         return json({players:(rows.results||[]).map((r,i)=>({place:i+1,id:r.id,username:r.username,elo:Number(r.competitive_elo)||1000,level:rankLevel(r.competitive_elo),matches:Number(r.competitive_matches)||0,wins:Number(r.competitive_wins)||0,losses:Number(r.competitive_losses)||0,calibrated:Number(r.calibration_matches)>=CALIBRATION_MATCHES}))},200,cors);
       }
       if(path==="/api/competitive/history"&&request.method==="GET"){
