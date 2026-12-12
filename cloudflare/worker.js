@@ -129,17 +129,7 @@ export class MatchRoom {
       if(!player.accepted){const accepted=Object.values(state.ready.players).filter(p=>p.accepted).map(p=>p.entry);for(const p of accepted)if(!state.entries.some(e=>e.id===p.id))state.entries.push({...p,joinedAt:Date.now()});state.ready=null;await this.state.storage.deleteAlarm();await this.state.storage.put(key,state);await this.tryMatchmaking(state,key);return json({status:"cancelled"});}
       if(Object.values(state.ready.players).every(p=>p.accepted)){
         const ready=state.ready;state.ready=null;await this.state.storage.deleteAlarm();
-        if(request.method==="GET"&&path==="/assets/custom-map.glb"){
-      const upstream=await fetch("https://github.com/kvana6200-bit/fablestrike2/releases/download/maps-v1/untitled.glb",{redirect:"follow"});
-      if(!upstream.ok)return json({error:"Не удалось получить карту из GitHub Releases",status:upstream.status},502,cors);
-      const headers=new Headers(cors);
-      headers.set("Content-Type","model/gltf-binary");
-      headers.set("Cache-Control","public, max-age=3600");
-      headers.set("Access-Control-Expose-Headers","Content-Length,Content-Type");
-      const length=upstream.headers.get("Content-Length");if(length)headers.set("Content-Length",length);
-      return new Response(upstream.body,{status:200,headers});
-    }
-    try{
+        try{
           const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
           const players=ready.group.slice().sort((a,b)=>a.elo-b.elo),teams=new Map();players.forEach((p,i)=>teams.set(p.id,i%2===0?"CT":"T"));
           const first=players[0],stub=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
@@ -260,6 +250,16 @@ export default {
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,"")||"/";
     if(request.method==="GET"&&path==="/api/health") return json({ok:true,service:"FABLE STRIKE 2 accounts",build:BUILD_VERSION,pbkdf2Iterations:ITERATIONS},200,cors);
     if(!cors["Access-Control-Allow-Origin"]&&request.headers.has("Origin")) return json({error:"Origin not allowed"},403);
+    if(request.method==="GET"&&path==="/assets/custom-map.glb"){
+      const upstream=await fetch("https://github.com/kvana6200-bit/fablestrike2/releases/download/maps-v1/untitled.glb",{redirect:"follow"});
+      if(!upstream.ok)return json({error:"Не удалось получить карту из GitHub Releases",status:upstream.status},502,cors);
+      const headers=new Headers(cors);
+      headers.set("Content-Type","model/gltf-binary");
+      headers.set("Cache-Control","public, max-age=3600");
+      headers.set("Access-Control-Expose-Headers","Content-Length,Content-Type");
+      const length=upstream.headers.get("Content-Length");if(length)headers.set("Content-Length",length);
+      return new Response(upstream.body,{status:200,headers});
+    }
     try{
 
       if(request.method==="POST"&&["/api/matchmaking/queue","/api/matchmaking/cancel","/api/matchmaking/status","/api/matchmaking/ready"].includes(path)){
