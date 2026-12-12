@@ -34,14 +34,50 @@ const urls = Object.fromEntries(
   Object.entries(sources).map(([name, file]) => [name, new URL('../sounds/' + file, import.meta.url).href])
 );
 const loops = new Map();
+const audioCache = new Map();
+const audioPools = new Map();
+const POOL_SIZE = 4;
+const prioritySounds = [
+  'gunshot_ak','gunshot_usp','gunshot_glock','gunshot_deagle',
+  'gunshot_m4a1s','gunshot_ump45','gunshot_p90',
+  'reload_ak','reload_glock','reload_deagle','reload_m4a1s',
+  'reload_ump45','reload_p90','weapon_switch','menu_click',
+  'footsteps','jump','player_hit'
+];
+
+function createAudio(name, preload='auto') {
+  const audio = new Audio(urls[name]);
+  audio.preload = preload;
+  audio.load();
+  return audio;
+}
+
+// Warm up frequently used effects as soon as this module is imported.
+// Browsers still enforce their normal autoplay policy; this only fetches audio.
+for (const name of prioritySounds) {
+  if (!urls[name]) continue;
+  const audio = createAudio(name, 'auto');
+  audioCache.set(name, audio);
+  audioPools.set(name, [audio, ...Array.from({length:POOL_SIZE-1},()=>createAudio(name,'auto'))]);
+}
+
+function getEffect(name) {
+  let pool = audioPools.get(name);
+  if (!pool) {
+    pool = [createAudio(name, 'auto'), ...Array.from({length:POOL_SIZE-1},()=>createAudio(name,'auto'))];
+    audioPools.set(name,pool);
+  }
+  return pool.find(audio => audio.paused || audio.ended) || pool[0].cloneNode();
+}
 
 function readAudioSettings(){try{return {...{masterVolume:100,musicVolume:35,effectsVolume:100},...JSON.parse(localStorage.getItem('rebornSettings')||'{}')}}catch{return {masterVolume:100,musicVolume:35,effectsVolume:100}}}
 export function playSound(name, volume = 0.7) {
   const url = urls[name];
   if (!url) return;
-  const audio = new Audio(url);
+  const audio = getEffect(name);
   const prefs=readAudioSettings();
   audio.volume = Math.max(0, Math.min(1, volume * (prefs.masterVolume/100) * (prefs.effectsVolume/100)));
+  try { audio.currentTime = 0; } catch {}
   audio.play().catch(() => {});
 }
 
@@ -50,7 +86,7 @@ export function setLoop(name, enabled, volume = 0.4) {
   if (!url) return;
   let audio = loops.get(name);
   if (!audio) {
-    audio = new Audio(url);
+    audio = createAudio(name, 'auto');
     audio.loop = true;
     loops.set(name, audio);
   }
