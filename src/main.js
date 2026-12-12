@@ -1035,8 +1035,8 @@ const selectedMode=localStorage.getItem('rebornMode')==='1v1'?'1v1':'4v4';
 const isOnlineMatch=!!window.fableOnlinePlayerId;
 const playerTeam=localStorage.getItem('rebornTeam')==='red'?'red':'blue';
 const enemyTeam=playerTeam==='blue'?'red':'blue';
-const allyBotCount=isOnlineMatch?0:(selectedMode==='1v1'?0:3);
-const enemyBotCount=isOnlineMatch?0:(selectedMode==='1v1'?1:4);
+const allyBotCount=(isOnlineMatch||selectedMap==='aimlab')?0:(selectedMode==='1v1'?0:3);
+const enemyBotCount=(isOnlineMatch||selectedMap==='aimlab')?0:(selectedMode==='1v1'?1:4);
 let botIndex=0;
 const initialSpawnOccupancy={blue:[],red:[]};
 for(let i=0;i<allyBotCount+enemyBotCount;i++){
@@ -1056,11 +1056,11 @@ let toastTimer=0;
 function notify(s){toast.textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',1800);}
 function addKillFeed(killerName,weaponName){const feed=$('#killFeed');if(!feed)return;const row=document.createElement('div');row.className='kill-row';const killer=document.createElement('b');killer.textContent=killerName;const icon=document.createElement('span');icon.className='kill-weapon';icon.textContent=weaponName==='USP-S'?'◆':'▰';const victim=document.createElement('span');victim.textContent='БОТ';row.append(killer,icon,victim);feed.prepend(row);while(feed.children.length>5)feed.lastElementChild.remove();setTimeout(()=>{row.classList.add('fade');setTimeout(()=>row.remove(),500);},5000);}
 function hudUpdate(){
-  $('#health').textContent=Math.round(health); $('#armor').textContent=Math.round(armor); $('#kills').textContent=kills; $('#deaths').textContent=deaths;
-  $('#ammo').textContent=weapon===3?'∞':ammo+' / '+reserve;
-  $('#weaponName').textContent=weaponDefs[weapon].name;
+  $('#health').textContent=Math.round(health); $('#armor').textContent=Math.round(armor); $('#kills').textContent=aimLabActive?aimLabHits:kills; $('#deaths').textContent=aimLabActive?Math.max(0,aimLabShots-aimLabHits):deaths;
+  $('#ammo').textContent=aimLabActive?'∞':weapon===3?'∞':ammo+' / '+reserve;
+  $('#weaponName').textContent=aimLabActive?aimLabBlasters[aimLabBlaster].name:weaponDefs[weapon].name;
   $('#timer').textContent=formatTime(matchSeconds);
-  $('#score').textContent=roundsBlue+' : '+roundsRed;$('#round').textContent='РАУНД '+roundNumber+' / 24';
+  $('#score').textContent=aimLabActive?'AIM LAB':roundsBlue+' : '+roundsRed;$('#round').textContent=aimLabActive?'ТРЕНИРОВКА': 'РАУНД '+roundNumber+' / 24';
 }
 function formatTime(s){const n=Math.max(0,Math.ceil(s));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 const buyItems={
